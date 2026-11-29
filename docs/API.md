@@ -12,7 +12,7 @@
 - Arrays vazios são `[]`; informação não disponível é `null`, e não `0` inventado. Respostas de erro têm formato uniforme.
 - A API não conhece trajetos de ruas, vendas, reservas, disponibilidade comercial real, previsão de preços ou medicamentos recomendados. O histórico demonstrativo (U09) usa dados fictícios persistidos da oferta exata.
 - Todos os exemplos deste documento são **dados artificiais apenas para especificação e teste**. Os IDs, CEPs, preços e datas de exemplo **não descrevem registros já gravados**.
-- Todos os formatos, rotas, critérios de desempate e códigos de erro abaixo dependem de aprovação da equipe em PR antes de virarem contrato implementado.
+- As rotas de busca e consulta por ID e seus erros documentados foram implementados pela U03; as demais rotas e critérios de desempate continuam propostos até aprovação e implementação nas unidades correspondentes.
 
 ## 2. Visão geral dos endpoints
 
@@ -27,7 +27,7 @@
 
 ## 3. GET `/api/v1/medicamentos?termo={texto}`
 
-**Entrada:** parâmetro de query `termo` obrigatório, string não vazia após remover espaços nas pontas. Busca parcial sem diferenciar maiúsculas/minúsculas **[PROPOSTA]**. Limite de 100 caracteres **[PROPOSTA]** para entrada previsível. Quando o campo está em branco, o cliente deve orientar a informar um termo; se requisitar em branco, o servidor retorna `400`.
+**Entrada:** parâmetro de query `termo` obrigatório, string não vazia após remover espaços nas pontas. A busca parcial sem diferenciar maiúsculas/minúsculas e o limite de 100 caracteres foram adotados na U03. Quando o campo está em branco, o cliente deve orientar a informar um termo; se requisitar em branco, o servidor retorna `400`.
 
 ```http
 GET /api/v1/medicamentos?termo=Dipi HTTP/1.1
@@ -75,7 +75,7 @@ Accept: application/json
 
 É importante **não** transformar dois registros de dosagens diferentes em um único medicamento. A seleção de um `id` acontece na interface antes de consultar suas ofertas (RF03/RN06).
 
-**Erros:** `400` se `termo` ausente/vazio/com mais de 100 caracteres; `503` se fonte de dados indisponível; `500` para erro inesperado tratado. Exemplos de erro na seção 7.
+**Erros:** `400` se `termo` ausente/vazio/com mais de 100 caracteres; `503` se fonte de dados indisponível; `500` para erro inesperado tratado. Respostas usam o envelope de erro da seção 7, sem detalhes internos.
 
 ## 4. GET `/api/v1/medicamentos/{id}`
 
@@ -100,7 +100,7 @@ Accept: application/json
 }
 ```
 
-**Erros:** `400` para ID fora do formato permitido (por exemplo, `abc` ou zero), `404` para ID válido não cadastrado, `503` para banco indisponível.
+**Erros:** `400` para ID fora do formato permitido (por exemplo, `abc` ou zero), `404` para ID válido não cadastrado, `503` para banco indisponível e `500` para erro inesperado tratado. Respostas usam o envelope de erro da seção 7, sem detalhes internos.
 
 ## 5. POST `/api/v1/medicamentos/{id}/comparacao`
 
@@ -358,7 +358,7 @@ O exemplo é **recorte de campos** da resposta `200`, não outro tipo de respost
 {
   "erro": {
     "codigo": "DADOS_INDISPONIVEIS",
-    "mensagem": "Não foi possível consultar as ofertas agora.",
+    "mensagem": "Não foi possível consultar os dados agora.",
     "detalhes": []
   }
 }
@@ -368,18 +368,18 @@ O exemplo é **recorte de campos** da resposta `200`, não outro tipo de respost
 
 ## 8. Modelo de dados e implementação em Java
 
-**Estado do código nesta branch — U01/#10:** o esquema tem as quatro tabelas do MVP, sem USUARIO, InnoDB, par medicamento/farmácia `UNIQUE`, preço `DECIMAL(10,2)` positivo, `DISPONIVEL` restrito a `0/1` e `DATA_ATUALIZACAO TIMESTAMP` automática, permitindo `NULL` desconhecido. Coordenadas permanecem `DECIMAL(10,7)`. A seed versionada fornece 6 medicamentos, 4 farmácias e 12 ofertas; os CEPs ficam em JSON, sem nova tabela. Instalação, migração, UTC e modo estrito em [database/README.md](../database/README.md). **Suíte SQL ampliada e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); não há API implementada.**
+**Estado do código nesta branch — U01/#10:** o esquema tem as quatro tabelas do MVP, sem USUARIO, InnoDB, par medicamento/farmácia `UNIQUE`, preço `DECIMAL(10,2)` positivo, `DISPONIVEL` restrito a `0/1` e `DATA_ATUALIZACAO TIMESTAMP` automática, permitindo `NULL` desconhecido. Coordenadas permanecem `DECIMAL(10,7)`. A seed versionada fornece 6 medicamentos, 4 farmácias e 12 ofertas; os CEPs ficam em JSON, sem nova tabela. Instalação, migração, UTC e modo estrito em [database/README.md](../database/README.md). **Suíte SQL ampliada e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); U01 não implementa endpoints.**
 
-**Fundação U02/#11:** `backend/` contém aplicação Spring Boot/JDBC e repositórios de leitura, incluindo `MEDICAMENTO.APRESENTACAO` como campo próprio. O esquema atualizado do PR #34 está na árvore deste merge. Evidências e limites da validação Java em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). Não há endpoints de negócio, motor de preços nem serialização HTTP implementados.
+**Fundação U02/#11:** `backend/` contém aplicação Spring Boot/JDBC e repositórios de leitura, incluindo `MEDICAMENTO.APRESENTACAO` como campo próprio. O esquema atualizado do PR #34 está na árvore deste merge. Evidências e limites da validação Java em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A U03 implementa busca e consulta por ID; comparação de ofertas, motor de preços e histórico seguem pendentes.
 
-**Separação prevista para os endpoints de negócio (ainda não implementados):**
+**Separação entre as camadas HTTP e de dados:**
 
-1. **Controller** recebe HTTP, valida campos e devolve códigos/JSON, sem fórmulas monetárias embutidas.
-2. **Service** filtra ofertas válidas/disponíveis, calcula resumo com decimal exato, ordena e calcula distâncias opcionalmente.
+1. **Controller** recebe HTTP, valida campos e devolve códigos/JSON, sem fórmulas monetárias embutidas; U03 já entrega os GET de busca e consulta por ID.
+2. **Service** valida termo/ID na U03; filtros de ofertas, resumo com decimal exato, ordenação e distância opcional pertencem às unidades futuras.
 3. **Repository** consulta medicamentos/farmácias/ofertas no MySQL com parâmetros vinculados, sem concatenar entradas do usuário em SQL.
 4. **DTOs** representam os contratos JSON definidos aqui, separando-os das entidades persistidas.
 
-O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md); controllers, services de negócio e DTOs HTTP continuam pendentes. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
+O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). A U03 implementa Controller, Service e DTOs HTTP da busca e consulta por ID; comparação de ofertas, preços, localização e histórico continuam pendentes. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
 
 ## 9. Critérios de aceitação do contrato
 

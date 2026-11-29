@@ -1,6 +1,6 @@
 # Backend PharmaFind
 
-Fundação Java 21 com Spring Boot, Spring Web, Spring JDBC (`JdbcTemplate`), Maven e MySQL Connector/J. Nesta etapa há repositórios de leitura; endpoints de negócio permanecem pendentes. Iniciar o processo sem banco não comprova persistência operacional.
+Backend Java 21 com Spring Boot, Spring Web, Spring JDBC (`JdbcTemplate`), Maven e MySQL Connector/J. A U03 fornece `GET /api/v1/medicamentos?termo={texto}` e `GET /api/v1/medicamentos/{id}`. A comparação de ofertas e o histórico permanecem pendentes. Iniciar o processo sem banco não comprova persistência operacional.
 
 ## Pré-requisitos e banco
 

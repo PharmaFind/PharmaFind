@@ -52,7 +52,8 @@
 - [IMPLEMENTADO/VERIFICADO POR CÓDIGO] `frontend/consulta.js` contém **dez medicamentos demonstrativos fixados no próprio JavaScript**; a página possui busca textual, filtros de tipo e farmácia, ordenação local por preço e cartões com botão demonstrativo que abre um `alert`, **sem consulta HTTP ao backend**. Não há seleção seguida de comparação de várias ofertas de um mesmo medicamento. `frontend/index.html` ainda inclui links de login e cadastro. A presença dos scripts não equivale à validação funcional no navegador.
 - [ESTADO LOCAL DA BRANCH U02] `backend/` contém aplicação Spring Boot, configuração JDBC e repositórios de leitura; esta presença não comprova compilação ou conexão MySQL. Endpoints de negócio e integração efetiva do frontend continuam pendentes. O JavaScript `frontend/script.js` obtém coordenadas pelo navegador e as registra em `console.log`, mas não calcula distâncias nem integra o GPS ao backend.
 - [CONFERÊNCIA LOCAL U02 EM 26/11/2026] O merge `21eec81` incorpora a `develop` em `53c7ae2` (PR #34): `database/PharmaFindDB.sql` define quatro tabelas, sem USUARIO, e inclui `APRESENTACAO` obrigatória. A branch U02 contém os repositórios Java correspondentes; evidências de execução em `backend/tests/RESULTADOS.md`. Não há endpoints de negócio nem integração do frontend.
-- [CONFIRMADO] **Não existe código mais recente fora do GitHub que deva ser integrado:** o repositório é o ponto de partida real da continuação.
+- [ATUALIZAÇÃO EM 29/11/2026 — `feature/15-interface-mvp`] A busca U03 e a comparação U04 já existem no backend; nesta branch, `frontend/consulta.js` consome ambas por HTTP, seleciona o ID exato, exibe resumo/estados vazios e apresenta avisos de fallback da ordenação por distância. CORS está limitado às origens locais documentadas no `backend/README.md`. `mvn -B -ntp clean test` e `mvn -B -ntp package` passaram no harness isolado com 45 testes, 0 falhas e 0 ignorados; a homologação também verificou 68 respostas HTTP. Os fluxos de interface anteriores foram exercitados no navegador com um stub HTTP local, não com Java/MySQL na mesma sessão. A implementação está submetida à PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana, merge ou fechamento da Issue; esta nota não altera a pendência de U05/U09.
+- [HISTÓRICO ANTERIOR À U06] A descrição anterior registrava que não havia código novo fora do GitHub. A implementação U06 passou a ser submetida pela PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43); esta nota histórica não substitui o estado atual da branch nem declara merge ou aceite.
 - [AÇÃO] Preservar o visual existente; implementar o novo fluxo por Issue e PR; tirar login/cadastro da navegação ativa sem atribuir a mudança a uma implementação já feita.
 
 ## 4. Stack e escolha de ferramentas
@@ -262,3 +263,18 @@ em instância temporária isolada; CT17 foi revertido e os hashes dos dados fora
 Evidências em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). Os registros anteriores
 datados permanecem históricos. Não há endpoints de negócio, motor de preços ou frontend integrado.
 Reprodução por outro integrante e revisão humana independente continuam pendentes.
+
+## Homologação final da interface U06 — 29/11/2026, PR #43
+
+Este registro sucede as descrições históricas de ausência de endpoints e os testes
+anteriores de interface com stub. A implementação de busca/seleção/comparação está
+publicada em `feature/15-interface-mvp`, na PR #43 para `develop`. A homologação final
+usa Brave, frontend HTTP, JAR Java e MySQL descartável simultaneamente; roteiro,
+matriz, hashes e capturas estão em [docs/U06-HOMOLOGACAO.md](docs/U06-HOMOLOGACAO.md).
+Respostas malformadas, concorrência e timeout têm testes complementares com stub,
+identificados separadamente. A validação do contrato e a preservação dos controles
+de ordenação corrigem os defeitos residuais do commit `42643dd`.
+
+Publicação e validação técnica não equivalem a revisão humana, merge ou encerramento
+da Issue #15. A consulta por preço funciona sem localização e após GPS negado;
+proximidade real continua dependente da U05, e histórico/gráfico da U09.

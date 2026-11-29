@@ -24,6 +24,10 @@ $env:DB_TEST_EXCLUSIVE = "true" # Somente após confirmar que o banco é exclusi
 
 `DB_URL` aceita propriedades Connector/J; ajuste host/porta à instância autorizada. Mantenha as variáveis somente na sessão/processos de teste, sem gravar segredos nas variáveis permanentes do Windows. As sessões configuram fuso `+00:00` e modo estrito. Os instantes são lidos como `Instant`; datas nulas permanecem `null`. Sem `DB_URL`, a configuração de execução mantém o padrão `pharmafind_demo`; isso não autoriza executar testes nesse banco.
 
+## Frontend local
+
+Para desenvolvimento, a interface estática usa `http://localhost:8080/api/v1` e o Live Server deve servir em `http://localhost:5501` ou `http://127.0.0.1:5501`. O controller libera CORS somente para essas duas origens, nos métodos `GET` e `POST`, com cabeçalho `Content-Type`. Se o host ou a porta do servidor estático mudar, atualize a allowlist e o teste de CORS; não use `*` nem trate essa configuração local como allowlist de produção.
+
 ## Compilar, testar e iniciar
 
 Primeiro, em um terminal sem `DB_URL` e sem `DB_TEST_EXCLUSIVE`, execute `mvn clean compile` e `mvn test`. Isso executa os testes independentes; a integração aparece como ignorada. Em seguida, configure as variáveis acima no terminal do banco descartável confirmado e execute:
@@ -80,3 +84,22 @@ Ao terminar, os processos próprios são encerrados; datadir, logs, XMLs Surefir
 No relatório, `raw` preserva o JSON HTTP original; decimais da cópia interpretada
 `response` são strings para preservar a precisão. Resultados reais e limites em
 [`tests/RESULTADOS.md`](tests/RESULTADOS.md).
+
+## Homologação integrada da U06 / PR #43
+
+Na raiz, execute `python -u backend/tests/homologar.py --browser`. O mesmo harness
+executa `node --check frontend/consulta.js`, os testes de contrato com `node --test`,
+os dois comandos Maven acima e os testes HTTP. Enquanto o JAR e o MySQL descartável
+estão ativos, serve `frontend/` na porta 5501 e controla Brave headless por CDP.
+As portas 8080 e 5501 devem estar livres; nenhum serviço existente é encerrado.
+Requer Brave no caminho padrão e `websocket-client`, já usado nos roteiros U10;
+Python/Node são ferramentas de teste, não dependências do frontend em execução.
+
+O navegador usa a URL real da aplicação, sem interceptação no fluxo principal.
+Somente cenários complementares de respostas inválidas, concorrência e timeout
+substituem `fetch`, restaurado antes dos testes de interrupção real dos serviços.
+O harness verifica os hashes após o navegador e após recuperar MySQL/API e encerra
+somente seus processos. Uma rodada completa aprovada exporta relatório resumido
+e quatro capturas para `docs/evidencias/u06/`; logs e datadir ficam em `%TEMP%`.
+`--reuse-jar` serve apenas para depurar o roteiro e não substitui a homologação final.
+Ver [matriz, resultados e limitações](../docs/U06-HOMOLOGACAO.md).

@@ -153,6 +153,17 @@ class MedicamentoControllerTest {
     }
 
     @Test
+    void rejeitaJsonMalformadoInclusiveConteudoAposObjeto() throws Exception {
+        for (String corpo : List.of("{", "[]", "{\"ordenacao\":{}}", "{} {}", "{} lixo")) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                            .post("/api/v1/medicamentos/1001/comparacao")
+                            .contentType("application/json").content(corpo))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.erro.codigo").value("PARAMETRO_INVALIDO"));
+        }
+    }
+
+    @Test
     void falhasDeDadosEInesperadasNaoExibemDetalhesInternos() throws Exception {
         when(service.buscar("Dipi")).thenThrow(new DataAccessResourceFailureException("senha-secreta"));
         when(service.buscar("outro")).thenThrow(new IllegalStateException("sql-interno"));

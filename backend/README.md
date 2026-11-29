@@ -49,6 +49,34 @@ CT17 altera temporariamente a oferta 3001 para R$ 9,49/indisponível, confere a 
 
 `ConexaoRepository.conexaoAtiva()` executa `SELECT 1`. Falhas de infraestrutura propagam as exceções controladas do Spring JDBC; não são convertidas em resultado vazio. O teste de integração consulta ainda `@@SESSION.time_zone` e `@@SESSION.sql_mode`, e valida a recuperação dos medicamentos, farmácias, ofertas, nulos e preços da seed.
 
-`ConexaoIndisponivelTest` usa o Connector/J real contra um socket de loopback sem protocolo MySQL, com `connectTimeout=1000` e `socketTimeout=1000`. Confere `CannotGetJdbcConnectionException` e causa SQLState de conexão nos quatro repositórios, sem interromper serviços. O mapeamento dessas exceções para respostas HTTP pertence às próximas unidades.
+`ConexaoIndisponivelTest` usa o Connector/J real contra um socket de loopback sem protocolo MySQL, com `connectTimeout=1000` e `socketTimeout=1000`. Confere `CannotGetJdbcConnectionException` e causa SQLState de conexão nos quatro repositórios, sem interromper serviços. U03/U04 mapeiam falhas de conexão para HTTP 503 com envelope uniforme, sem detalhes internos.
 
 Validação local de 26/11/2026: Temurin 21.0.13+9 LTS, Maven 3.10.2, Spring Boot 3.5.16, Spring JDBC 6.2.19 e Connector/J 9.7.0 (versões conferidas no JAR), MySQL Server 8.0.45 em instância temporária isolada. Compilação, 19 testes com integração habilitada, empacotamento e inicialização passaram. CT17 e hashes antes/depois confirmaram a reversão das escritas. Evidências, falhas de preparação e limites em [`tests/RESULTADOS.md`](tests/RESULTADOS.md). A reprodução por outro integrante ainda depende de execução independente.
+
+## Homologação U03/U04 com HTTP e MySQL reais
+
+Na raiz do repositório, com Java 21, Maven e Python 3 no PATH e MySQL Server/cliente
+instalados no caminho padrão do Windows:
+
+```powershell
+python -u backend/tests/homologar.py
+```
+
+Para outra instalação, informe `--mysql-bin 'C:/caminho/mysql/bin'`. Python é somente
+o orquestrador de testes, sem bibliotecas externas ou dependência na aplicação.
+O script cria uma instância nova em pasta temporária, restrita a `127.0.0.1`, sem
+conectar aos bancos existentes. Confere datadir/porta antes de criar `pharmafind_test`,
+carrega esquema e seed oficiais, executa `mvn -B -ntp clean test` e `mvn -B -ntp package`
+e inicia o JAR com conta de somente leitura. As credenciais aleatórias existem apenas
+em memória e no ambiente dos processos filhos; não são gravadas no relatório.
+
+CT01/CT03/CT20, CT02–CT07, precisão monetária, validações e falha real de conexão
+são verificados por HTTP. Fixtures adicionais de arredondamento, apresentações,
+caracteres especiais, horários com segundos e datas nulas ficam exclusivamente nesse
+banco descartável. Hashes das quatro tabelas comprovam a preservação pela API;
+o encerramento do MySQL próprio permite testar HTTP 503 sem parar serviços existentes.
+Ao terminar, os processos próprios são encerrados; datadir, logs, XMLs Surefire e
+`report.json` são preservados na pasta temporária informada na saída, inclusive em falha.
+No relatório, `raw` preserva o JSON HTTP original; decimais da cópia interpretada
+`response` são strings para preservar a precisão. Resultados reais e limites em
+[`tests/RESULTADOS.md`](tests/RESULTADOS.md).

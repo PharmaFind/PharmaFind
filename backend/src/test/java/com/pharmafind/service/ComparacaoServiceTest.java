@@ -47,6 +47,27 @@ class ComparacaoServiceTest {
     }
 
     @Test
+    void horariosComSegundosSaoExibidosEmHorasEMinutos() {
+        MedicamentoRepository medicamentos = mock(MedicamentoRepository.class);
+        when(medicamentos.buscarPorId(1001)).thenReturn(java.util.Optional.of(
+                new Medicamento(1001, "Dipirona", "Dipirona", "Analgésico",
+                        "500 mg", "Descrição", "20 comprimidos")));
+        OfertaRepository ofertas = mock(OfertaRepository.class);
+        FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
+        when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of(
+                new Oferta(1, 1001, 2001, new BigDecimal("8.99"), true, null)));
+        when(farmacias.buscarPorIds(List.of(2001))).thenReturn(List.of(
+                new Farmacia(2001, "Farmácia A", "Endereço", null, null, null,
+                        java.time.LocalTime.of(8, 15, 30), java.time.LocalTime.of(20, 45, 59), null)));
+
+        var farmacia = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
+                new MotorComparacao()).comparar("1001", null).ofertasDisponiveis().getFirst().farmacia();
+
+        assertEquals("08:15", farmacia.horarioAbertura());
+        assertEquals("20:45", farmacia.horarioFechamento());
+    }
+
+    @Test
     void localizacaoEFiltroPorDistanciaSaoInformadosComoPendenteDeU05() {
         MedicamentoRepository medicamentos = mock(MedicamentoRepository.class);
         when(medicamentos.buscarPorId(1001)).thenReturn(java.util.Optional.of(

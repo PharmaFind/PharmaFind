@@ -46,7 +46,7 @@ O sistema **não recomenda tratamentos, não vende, não reserva, não processa 
 |---|---|
 | Frontend | Na branch `feature/15-interface-mvp`, `frontend/consulta.js` busca medicamentos e consulta a comparação pela API; seleção usa o ID exato. A mudança está no PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana ou integração à `develop`. |
 | Banco MySQL | Quatro tabelas, `APRESENTACAO` própria e carga com 6 medicamentos, 4 farmácias e 12 ofertas; três CEPs mapeados em JSON. Evidências históricas SQL preservadas em [database/tests/RESULTADOS.md](database/tests/RESULTADOS.md). A integração JDBC foi validada em `pharmafind_test` isolado ([evidências U02](backend/tests/RESULTADOS.md)); revisão humana pendente. |
-| Backend Java / Spring Boot | Busca U03 e comparação U04 estão implementadas; a homologação isolada executada em 29/11 passou com 45 testes Maven, 0 falhas e 0 ignorados, além de 68 verificações HTTP. Distância U05 e histórico U09 permanecem pendentes. |
+| Backend Java / Spring Boot | Busca U03 e comparação U04 estão implementadas; a homologação isolada executada em 29/11 passou com 45 testes Maven, 0 falhas e 0 ignorados, além de 68 verificações HTTP. Localização/distância U05 está implementada nesta branch; histórico U09 permanece pendente. |
 | API e interface | U06 apresenta o fallback de distância informado pela API. A homologação final com Brave, Java e MySQL descartável, separada dos testes históricos com stub, está registrada em [docs/U06-HOMOLOGACAO.md](docs/U06-HOMOLOGACAO.md). |
 | Testes, agentes e ambiente | Build Maven e testes Java presentes em `backend/`; evidências e limites históricos em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). `AGENTS.md` documenta orientações para agentes, **não comprova um agente instalado**. |
 | Governança GitHub | `main` e `develop` protegidas por regras de PR/revisão. PRs #5–#8 foram integrados à `develop`; PR [#9](https://github.com/PharmaFind/PharmaFind/pull/9) foi **aprovado pela Tainá e integrado à `main` em 16/11/2026**. |
@@ -68,7 +68,7 @@ O estado da interface acima está publicado na branch da PR #43 e ainda não rep
 | Testes | JUnit/Spring Boot Test para backend; testes JavaScript e de interface a definir na U07. |
 | Organização | GitHub Issues, Kanban, branches `feature/*`, PR para `develop`, revisão humana. |
 
-As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface da branch publicada `feature/15-interface-mvp` consome os contratos U03/U04 descritos em [docs/API.md](docs/API.md); localização U05 e histórico U09 não fazem parte desta alteração. As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
+As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface integrada consome os contratos U03/U04/U05 descritos em [docs/API.md](docs/API.md); a U05 nesta branch oferece CEP/GPS opcionais e mantém a comparação por preço como fallback. Histórico U09 não faz parte desta alteração. As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
 
 ## 5. Como executar **o que realmente existe**
 

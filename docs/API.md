@@ -121,7 +121,7 @@ Accept: application/json
 
 `{}` e corpo ausente são aceitos como equivalentes (ordenar por preço, sem localização).
 
-Na U04, `{}` e corpo ausente são aceitos. `ordenacao` aceita `preco` ou `distancia`; até a U05, uma solicitação por distância é respondida por preço com aviso. Um objeto `localizacao` ainda não é resolvido: a resposta mantém `status: "nao_informada"`, distâncias `null` e avisa que a localização depende da U05.
+`{}` e corpo ausente são aceitos. `ordenacao` aceita `preco` ou `distancia`. Sem localização válida, solicitação por distância é respondida por preço com aviso. Com CEP mapeado ou GPS válido, `status: "calculavel"` e distâncias são calculadas apenas para farmácias com coordenadas válidas.
 
 O corpo deve conter um único documento JSON. Conteúdo adicional após o objeto
 (por exemplo, `{} {}` ou `{} lixo`) recebe `400 PARAMETRO_INVALIDO`.
@@ -138,7 +138,7 @@ O corpo deve conter um único documento JSON. Conteúdo adicional após o objeto
 }
 ```
 
-O CEP `72429-005` corresponde à entrada `72429005` do mapa versionado em `database/seeds/ceps-teste.json`, autorizada na U01 com ponto representativo de demonstração. A aceitação/normalização do hífen continua proposta. O comportamento proposto para CEP **bem formado mas não mapeado**, como `99999-999`, é retornar preços normalmente, com `status: "nao_mapeado"` (seção 6). O mapa também inclui `72444240` e `72620100`; [fontes e limitações](../database/seeds/README.md#ceps-e-pontos-de-teste). A resolução de CEP ainda depende da U05.
+O CEP `72429-005` corresponde à entrada `72429005` do mapa versionado em `database/seeds/ceps-teste.json`, autorizada na U01 com ponto representativo de demonstração. O servidor aceita oito dígitos com ou sem hífen e normaliza a entrada. CEP **bem formado mas não mapeado**, como `99999-999`, retorna preços normalmente, com `status: "nao_mapeado"` (seção 6). O mapa também inclui `72444240` e `72620100`; [fontes e limitações](../database/seeds/README.md#ceps-e-pontos-de-teste).
 
 ### 5.3 Requisição: usando GPS já consentido pelo navegador
 
@@ -155,18 +155,17 @@ O CEP `72429-005` corresponde à entrada `72429005` do mapa versionado em `datab
 
 Coordenadas acima são **somente exemplo de contrato**, não localização real de farmácia ou usuário. O front-end pede permissão **antes** da chamada. O backend **não assume** que permissão foi concedida por existir o campo; o consentimento é mediado pelo navegador e a equipe deve garantir que a interface só envie GPS após ação autorizada. Sem consentimento, o cliente envia `localizacao: null` ou oferece CEP.
 
-### 5.4 Validação de entrada — U04 e propostas U05
+### 5.4 Validação de entrada
 
-ID e ordenação são validados na U04. As regras de CEP/GPS abaixo permanecem
-propostas para U05; a localização recebida ainda é somente um campo reservado.
+ID e ordenação são validados na U04. As regras de CEP/GPS abaixo são aplicadas pela U05.
 
 | Campo | Regras |
 |---|---|
 | `id` | Inteiro positivo; `404` se válido mas inexistente; valor inválido → `400`. |
-| `ordenacao` | Opcional: `"preco"` (padrão) ou `"distancia"`; outro valor → `400`. Nesta entrega, `distancia` cai para preço com aviso (U05 pendente). |
-| `localizacao` | Campo aceito como reservado; nesta entrega não é processado. Distâncias permanecem `null` e a resposta informa dependência da U05. |
+| `ordenacao` | Opcional: `"preco"` (padrão) ou `"distancia"`; outro valor → `400`. Sem localização válida, `distancia` cai para preço com aviso. |
+| `localizacao` | Opcional. Aceita CEP mapeado ou GPS já consentido pelo cliente. |
 | `localizacao.origem` | Se informado, deve ser `"cep"` ou `"gps"`. |
-| `cep` | Oito algarismos, podendo receber hífen `NNNNN-NNN` **[PROPOSTA]**; validar e normalizar no servidor. CEP válido não cadastrado **não é erro de formato**. |
+| `cep` | Oito algarismos, podendo receber hífen `NNNNN-NNN`; validar e normalizar no servidor. CEP válido não cadastrado **não é erro de formato**. |
 | `latitude` | Número de `-90` a `90`; obrigatório para `origem: gps`. |
 | `longitude` | Número de `-180` a `180`; obrigatório para `origem: gps`. |
 | Coordenadas de farmácia | Só calcular distância quando as duas coordenadas existem e são válidas. Nunca usar `(0,0)` como substituto de ausência. |
@@ -302,7 +301,7 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 
 ## 6. Localização e distância
 
-### Estado da localização na resposta [PROPOSTA]
+### Estado da localização na resposta
 
 | `localizacao.status` | Significado | Resultado |
 |---|---|---|
@@ -323,7 +322,7 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 
 O exemplo é **recorte de campos** da resposta `200`, não outro tipo de resposta. As listas de ofertas e `resumo` seguem presentes como na seção 5.5.
 
-**Distância:** calcular em linha reta entre `(latitude, longitude)` do usuário e da farmácia, em quilômetros, por Haversine ou equivalente. Não utilizar ViaCEP como serviço de latitude/longitude: ele **não fornece coordenadas**. O arredondamento de distância a 2 casas e a ordenação de coordenadas ausentes por último são **propostas**. Pontos de teste e origem estão em `database/seeds/ceps-teste.json`; a farmácia fictícia 2004 fica sem coordenadas para verificar ausência de distância. O cálculo e a leitura do mapa pelo backend ainda dependem da U05/U02.
+**Distância:** calcular em linha reta entre `(latitude, longitude)` do usuário e da farmácia, em quilômetros, por Haversine. Não utilizar ViaCEP como serviço de latitude/longitude: ele **não fornece coordenadas**. A distância é arredondada a 2 casas com HALF_UP e farmácias sem distância são posicionadas por último na ordenação por proximidade. Pontos de teste e origem estão em `database/seeds/ceps-teste.json`; a farmácia fictícia 2004 fica sem coordenadas para verificar ausência de distância.
 
 **GPS negado/indisponível:** é um evento tratado **no navegador**, portanto não há resposta HTTP específica para “permissão negada”. O front-end deve oferecer CEP de teste ou consulta sem posição; **não simular coordenadas**.
 

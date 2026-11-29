@@ -1,6 +1,6 @@
 # ADR 005 — Localização opcional e distância em linha reta
 
-- **Status:** **Aceita para comportamento de produto**; mapa de teste U01 autorizado e versionado nesta branch, integração/fórmula ainda pendentes.
+- **Status:** **Aceita e implementada nesta branch**; mapa de teste U01 autorizado e integração Haversine disponível para revisão.
 - **Data de registro:** 12/11/2026; **mapeamento U01:** 17/11/2026.
 
 ## 1. Contexto
@@ -43,7 +43,7 @@ A lista e a origem dos pontos estão documentadas; a integração deverá consul
 
 ## 6. Status da decisão
 
-**Aceita:** localização opcional, consentimento, mapeamento limitado e linha reta. **Autorizado na U01:** JSON e pontos demonstrativos documentados; validações SQL de CEPs/coordenadas passaram na suíte ampliada ([evidência](../../database/tests/RESULTADOS.md)). **Pendente:** integração U05/U02, execução dos fluxos e revisão da fórmula/arredondamento/desempate. Não afirmar que a localização já funciona na aplicação.
+**Aceita:** localização opcional, consentimento, mapeamento limitado e linha reta. **Autorizado na U01:** JSON e pontos demonstrativos documentados; validações SQL de CEPs/coordenadas passaram na suíte ampliada ([evidência](../../database/tests/RESULTADOS.md)). **Implementado nesta branch:** resolução limitada de CEP, GPS consentido pelo frontend, Haversine com duas casas, fallback por preço e ordenação com coordenadas ausentes por último.
 
 **Complemento U01/#33 (23/11/2026):** o banco passou a rejeitar CEP que não seja NULL ou oito
 dígitos e coordenadas fora dos limites ou parcialmente preenchidas. Ausência de ambas continua

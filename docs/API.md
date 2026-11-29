@@ -368,18 +368,18 @@ O exemplo é **recorte de campos** da resposta `200`, não outro tipo de respost
 
 ## 8. Modelo de dados e implementação em Java
 
-**Estado do código nesta branch — U01/#10:** o esquema tem as quatro tabelas do MVP, sem USUARIO, InnoDB, par medicamento/farmácia `UNIQUE`, preço `DECIMAL(10,2)` positivo, `DISPONIVEL` restrito a `0/1` e `DATA_ATUALIZACAO TIMESTAMP` automática, permitindo `NULL` desconhecido. Coordenadas permanecem `DECIMAL(10,7)`. A seed versionada fornece 6 medicamentos, 4 farmácias e 12 ofertas; os CEPs ficam em JSON, sem nova tabela. Instalação, migração, UTC e modo estrito em [database/README.md](../database/README.md). **Suíte SQL ampliada e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); não há API implementada.**
+**Estado do código nesta branch — U01/#10:** o esquema tem as quatro tabelas do MVP, sem USUARIO, InnoDB, par medicamento/farmácia `UNIQUE`, preço `DECIMAL(10,2)` positivo, `DISPONIVEL` restrito a `0/1` e `DATA_ATUALIZACAO TIMESTAMP` automática, permitindo `NULL` desconhecido. Coordenadas permanecem `DECIMAL(10,7)`. A seed versionada fornece 6 medicamentos, 4 farmácias e 12 ofertas; os CEPs ficam em JSON, sem nova tabela. Instalação, migração, UTC e modo estrito em [database/README.md](../database/README.md). **Suíte SQL ampliada e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); U01 não implementa endpoints.**
 
 **Fundação U02/#11:** `backend/` contém aplicação Spring Boot/JDBC e repositórios de leitura, incluindo `MEDICAMENTO.APRESENTACAO` como campo próprio. O esquema atualizado do PR #34 está na árvore deste merge. Evidências e limites da validação Java em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A U03 implementa busca e consulta por ID; comparação de ofertas, motor de preços e histórico seguem pendentes.
 
-**Separação prevista para os endpoints de negócio (ainda não implementados):**
+**Separação entre as camadas HTTP e de dados:**
 
-1. **Controller** recebe HTTP, valida campos e devolve códigos/JSON, sem fórmulas monetárias embutidas.
-2. **Service** filtra ofertas válidas/disponíveis, calcula resumo com decimal exato, ordena e calcula distâncias opcionalmente.
+1. **Controller** recebe HTTP, valida campos e devolve códigos/JSON, sem fórmulas monetárias embutidas; U03 já entrega os GET de busca e consulta por ID.
+2. **Service** valida termo/ID na U03; filtros de ofertas, resumo com decimal exato, ordenação e distância opcional pertencem às unidades futuras.
 3. **Repository** consulta medicamentos/farmácias/ofertas no MySQL com parâmetros vinculados, sem concatenar entradas do usuário em SQL.
 4. **DTOs** representam os contratos JSON definidos aqui, separando-os das entidades persistidas.
 
-O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md); controllers, services de negócio e DTOs HTTP continuam pendentes. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
+O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). A U03 implementa Controller, Service e DTOs HTTP da busca e consulta por ID; comparação de ofertas, preços, localização e histórico continuam pendentes. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
 
 ## 9. Critérios de aceitação do contrato
 

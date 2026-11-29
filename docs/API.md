@@ -1,18 +1,18 @@
-# PharmaFind — Contratos HTTP/JSON propostos (alinhados à SPEC v1.1)
+# PharmaFind — Contratos HTTP/JSON do PharmaFind (alinhados à SPEC v1.1)
 
-**Status de toda esta API: PROPOSTA, NÃO IMPLEMENTADA.**  
+**Status:** busca e consulta por ID (U03) integradas à `develop`; comparação (U04) implementada nesta branch, aguardando revisão e integração; histórico (U09) permanece proposto.
 **Documento de referência:** [SPEC v1.1](SPEC.md). **Registro inicial:** 12/11/2026. **Refinamento:** 16/11/2026.  
-**Arquitetura-alvo aprovada pela coordenação em 23/11/2026:** Java 21 + Spring Boot / Spring Web + Spring JDBC + Maven + MySQL; API consumida por **HTML/CSS/JavaScript sem React/Vite**, conforme ADRs 001/004 e a não adoção de React registrada no ADR 006. Os contratos HTTP continuam pendentes. A branch U02 contém aplicação Spring Boot e repositórios JDBC de leitura, **sem endpoints de negócio**.
+**Arquitetura aprovada pela coordenação em 23/11/2026:** Java 21 + Spring Boot / Spring Web + Spring JDBC + Maven + MySQL; API consumida por **HTML/CSS/JavaScript sem React/Vite**, conforme ADRs 001/004 e a não adoção de React registrada no ADR 006. A comparação usa `BigDecimal` no motor; não altera dados.
 
 ## 1. Princípios
 
-- Base provisória: `/api/v1`; conteúdo `application/json; charset=utf-8`; valores monetários em reais, representados no JSON como **números decimais**, com cálculo exato no servidor (Java `BigDecimal` **proposto**).
+- Base: `/api/v1`; conteúdo `application/json; charset=utf-8`; valores monetários em reais, representados no JSON como **números decimais**, com cálculo exato no servidor usando Java `BigDecimal`.
 - Rotas de **leitura** para visitantes, **sem login e sem painel administrativo**. Preços/disponibilidade são modificados pela equipe **diretamente no MySQL**, fora desta API.
 - Nunca misturar medicamentos por nome parecido: a consulta de ofertas usa **ID exato**, inclusive quando as dosagens diferem (SPEC RN06).
 - Arrays vazios são `[]`; informação não disponível é `null`, e não `0` inventado. Respostas de erro têm formato uniforme.
 - A API não conhece trajetos de ruas, vendas, reservas, disponibilidade comercial real, previsão de preços ou medicamentos recomendados. O histórico demonstrativo (U09) usa dados fictícios persistidos da oferta exata.
 - Todos os exemplos deste documento são **dados artificiais apenas para especificação e teste**. Os IDs, CEPs, preços e datas de exemplo **não descrevem registros já gravados**.
-- As rotas de busca e consulta por ID e seus erros documentados foram implementados pela U03; as demais rotas e critérios de desempate continuam propostos até aprovação e implementação nas unidades correspondentes.
+- As rotas de busca e consulta por ID (U03) e de comparação (U04) estão implementadas; o endpoint de histórico continua proposto para U09.
 
 ## 2. Visão geral dos endpoints
 
@@ -20,10 +20,10 @@
 |---|---|---|---|
 | `GET` | `/api/v1/medicamentos?termo={texto}` | Buscar lista de medicamentos por nome completo ou parcial, sem ofertas. | RF01–RF03, RF25, RN06 |
 | `GET` | `/api/v1/medicamentos/{id}` | Ler detalhes de um medicamento específico para seleção. | RF03–RF04, RF26, RN06 |
-| `POST` | `/api/v1/medicamentos/{id}/comparacao` | **Consulta sem alteração de dados**: obter ofertas, resumo econômico e, opcionalmente, distância/ordenação. | RF05–RF23, RF30–RF34, RN01–RN12 |
+| `POST` | `/api/v1/medicamentos/{id}/comparacao` | **Consulta sem alteração de dados**: obter ofertas e resumo econômico; nesta etapa, localização/distância ficam indisponíveis e a ordenação aplicada é por preço. | RF05–RF23, RF30–RF34, RN01–RN12 |
 | `GET` | `/api/v1/medicamentos/{id}/historico?farmaciaId={id}` | Ler histórico temporal **fictício** de uma oferta medicamento/farmácia, sem modificar preços. | RF35–RF38, RN13/RN14, U09 (#19) |
 
-**Por que POST para comparação?** É uma **proposta** para transportar o GPS no corpo da requisição, em vez de expor coordenadas precisas na URL e no histórico convencional de parâmetros. O endpoint é de leitura (não cria pedido nem modifica ofertas). A equipe pode preferir outro desenho, desde que preserve privacidade, critérios de aceite e documentação.
+**Por que POST para comparação?** Transporta parâmetros opcionais no corpo, sem expor coordenadas precisas na URL. O endpoint é de leitura (não cria pedido nem modifica ofertas).
 
 ## 3. GET `/api/v1/medicamentos?termo={texto}`
 
@@ -119,7 +119,9 @@ Accept: application/json
 }
 ```
 
-Também se propõe aceitar `{}` como corpo equivalente (ordenar por preço, sem localização); **corpo ausente não deve quebrar o serviço** e poderá ser tratado como `{}` se a equipe aprovar.
+`{}` e corpo ausente são aceitos como equivalentes (ordenar por preço, sem localização).
+
+Na U04, `{}` e corpo ausente são aceitos. `ordenacao` aceita `preco` ou `distancia`; até a U05, uma solicitação por distância é respondida por preço com aviso. Um objeto `localizacao` ainda não é resolvido: a resposta mantém `status: "nao_informada"`, distâncias `null` e avisa que a localização depende da U05.
 
 ### 5.2 Requisição: usando CEP de teste
 
@@ -154,9 +156,9 @@ Coordenadas acima são **somente exemplo de contrato**, não localização real 
 
 | Campo | Regras |
 |---|---|
-| `id` | Inteiro positivo; `404` se válido mas inexistente. |
-| `ordenacao` | Opcional: `"preco"` (padrão) ou `"distancia"`; outro valor → `400`. |
-| `localizacao` | Opcional: `null`, ou objeto de CEP, ou objeto de GPS. Não misturar origens no mesmo objeto. |
+| `id` | Inteiro positivo; `404` se válido mas inexistente; valor inválido → `400`. |
+| `ordenacao` | Opcional: `"preco"` (padrão) ou `"distancia"`; outro valor → `400`. Nesta entrega, `distancia` cai para preço com aviso (U05 pendente). |
+| `localizacao` | Campo aceito como reservado; nesta entrega não é processado. Distâncias permanecem `null` e a resposta informa dependência da U05. |
 | `localizacao.origem` | Se informado, deve ser `"cep"` ou `"gps"`. |
 | `cep` | Oito algarismos, podendo receber hífen `NNNNN-NNN` **[PROPOSTA]**; validar e normalizar no servidor. CEP válido não cadastrado **não é erro de formato**. |
 | `latitude` | Número de `-90` a `90`; obrigatório para `origem: gps`. |
@@ -256,7 +258,8 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 - `menorPreco`, `mediaPreco` e `economiaPotencial` são valores monetários **numéricos**; a interface formata `R$ 8,99`. Os exemplos exibem duas casas, mas o JSON numérico não garante preservação textual de zeros finais: **a formatação é responsabilidade do cliente**.
 - `horarioAbertura`/`horarioFechamento`: `HH:mm` quando cadastrados, senão `null`. **Não** se declara “aberta agora” por comparação ingênua de horários.
 - `dataAtualizacao`: ISO 8601 com offset quando disponível, ou `null` para data desconhecida. A coluna `TIMESTAMP` e a política UTC estão definidas na etapa U01; a serialização Java continua não implementada. A data do exemplo é artificial, não um registro comprovado.
-- Para preço empatado, todas as ofertas disponíveis no menor valor podem receber `menorPreco: true` **[PROPOSTA]**; ordenação estável é `preco ASC`, depois `farmaciaId ASC`.
+- Para preço empatado, todas as ofertas disponíveis e válidas no menor valor recebem `menorPreco: true`; ordenação estável é `preco ASC`, depois `farmaciaId ASC`.
+- A média usa duas casas decimais com `HALF_UP`. Com uma oferta elegível, menor preço e média são o próprio preço e a economia é `0.00`. Sem oferta elegível, as três métricas são `null`.
 - O campo `farmacia` retorna somente dados demonstrativos de exibição. No futuro, a equipe pode decidir um contrato separado para detalhes; **não há endpoint administrativo** no MVP.
 
 ### 5.6 Resposta 200 — nenhuma oferta cadastrada
@@ -288,7 +291,7 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 }
 ```
 
-**Todas as ofertas indisponíveis:** mesmo envelope, `totalOfertas > 0`, `totalDisponiveis: 0`, `ofertasDisponiveis: []`, array `ofertasIndisponiveis` preenchido e **métricas `null`**. Mensagem deve explicar que há ofertas registradas, mas nenhuma disponível; não confundir com ausência de medicamentos na busca.
+**Todas as ofertas indisponíveis:** mesmo envelope, `totalOfertas > 0`, `totalDisponiveis: 0`, `ofertasDisponiveis: []`, array `ofertasIndisponiveis` preenchido e **métricas `null`**. O aviso explica que há ofertas registradas, mas nenhuma disponível; não confundir com ausência de medicamentos na busca.
 
 ## 6. Localização e distância
 
@@ -370,16 +373,16 @@ O exemplo é **recorte de campos** da resposta `200`, não outro tipo de respost
 
 **Estado do código nesta branch — U01/#10:** o esquema tem as quatro tabelas do MVP, sem USUARIO, InnoDB, par medicamento/farmácia `UNIQUE`, preço `DECIMAL(10,2)` positivo, `DISPONIVEL` restrito a `0/1` e `DATA_ATUALIZACAO TIMESTAMP` automática, permitindo `NULL` desconhecido. Coordenadas permanecem `DECIMAL(10,7)`. A seed versionada fornece 6 medicamentos, 4 farmácias e 12 ofertas; os CEPs ficam em JSON, sem nova tabela. Instalação, migração, UTC e modo estrito em [database/README.md](../database/README.md). **Suíte SQL ampliada e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); U01 não implementa endpoints.**
 
-**Fundação U02/#11:** `backend/` contém aplicação Spring Boot/JDBC e repositórios de leitura, incluindo `MEDICAMENTO.APRESENTACAO` como campo próprio. O esquema atualizado do PR #34 está na árvore deste merge. Evidências e limites da validação Java em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A U03 implementa busca e consulta por ID; comparação de ofertas, motor de preços e histórico seguem pendentes.
+**U02–U04:** `backend/` contém aplicação Spring Boot/JDBC e repositórios de leitura, incluindo `MEDICAMENTO.APRESENTACAO` como campo próprio. A U03 implementa busca e consulta por ID. A U04 implementa comparação por ID exato, motor monetário independente, DTOs da resposta e consulta SQL parametrizada de ofertas/farmácias. O histórico segue pendente para U09. Evidências de build/testes da U04 serão registradas no PR e em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md).
 
 **Separação entre as camadas HTTP e de dados:**
 
 1. **Controller** recebe HTTP, valida campos e devolve códigos/JSON, sem fórmulas monetárias embutidas; U03 já entrega os GET de busca e consulta por ID.
-2. **Service** valida termo/ID na U03; filtros de ofertas, resumo com decimal exato, ordenação e distância opcional pertencem às unidades futuras.
+2. **Service** valida termo/ID na U03 e orquestra a comparação na U04; o motor independente calcula métricas com `BigDecimal`. Localização/distância pertencem à U05.
 3. **Repository** consulta medicamentos/farmácias/ofertas no MySQL com parâmetros vinculados, sem concatenar entradas do usuário em SQL.
 4. **DTOs** representam os contratos JSON definidos aqui, separando-os das entidades persistidas.
 
-O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). A U03 implementa Controller, Service e DTOs HTTP da busca e consulta por ID; comparação de ofertas, preços, localização e histórico continuam pendentes. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
+O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). A localização e distância seguem pendentes para U05; o histórico, para U09. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
 
 ## 9. Critérios de aceitação do contrato
 
@@ -389,7 +392,7 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 | **CA-API02** | `POST /comparacao` retorna estatísticas corretas para 8.99/10.99 e exclui 7.50 indisponível. | CT02; RF31/RF32/RN07 |
 | **CA-API03** | Sem oferta: `[]`/`null`, sem valores numéricos inventados. | CT05/CT06; RN08 |
 | **CA-API04** | Sem localização e GPS negado não impedem preços. | CT08/CT12; RN10 |
-| **CA-API05** | CEP inválido dá `400`; CEP correto mas não mapeado dá `200` + aviso. | CT10/CT11; RF33 |
+| **CA-API05** | CEP inválido dá `400`; CEP correto mas não mapeado dá `200` + aviso. | CT10/CT11; RF33; pendente U05 |
 | **CA-API06** | ID inexistente dá `404`; falha de banco dá `503` sem rastros internos. | CT14; RNF38 |
 | **CA-API07** | Entrada é validada também no servidor e consulta SQL é parametrizada. | CT15; RNF23/RNF24 |
 | **CA-API08** | A resposta mantém nomes/preços/datas fictícios e identifica indisponibilidade. | CT02/CT17; RF20/RF30/RF31 |
@@ -397,14 +400,14 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 | **CA-API10** | Variação nominal e percentual corretas apenas com dois pontos de datas distintas e preço inicial positivo; caso contrário `null`. | SPEC CT21/CT22; RF37/RF38/RN14 |
 | **CA-API11** | A consulta de histórico não gera valores aleatórios; dados fictícios persistidos e estados vazios estão documentados e verificados. | SPEC CT22/CT24; U09 |
 
-**Status dos testes:** acima são **cenários a executar**, não resultados observados. A implementação deve anexar evidências reais nos PRs; nenhum teste foi executado como parte da redação documental.
+**Status dos testes:** CT02–CT07 têm testes unitários do motor na U04. CT08–CT13, CT18 e CT19 de localização permanecem pendentes para U05. Os demais cenários precisam ser executados na unidade correspondente; resultados reais da U04 constarão em `backend/tests/RESULTADOS.md`.
 
 ## 10. Decisões em aberto
 
 - Aprovar rotas, nomes de campos, limites de busca e formato de erros deste contrato.
 - Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. Versões e testes da fundação JDBC estão em [backend/README.md](../backend/README.md); validação dos contratos HTTP e testes de negócio/frontend continuam pendentes. O professor informou que Spring Boot é permitido.
-- Fixar regras de preço válido, empate, arredondamento da média e da distância com atualização explícita da SPEC.
-- A integração JDBC de leitura com a massa fictícia foi validada na U02 ([evidência Java](../backend/tests/RESULTADOS.md)); a suíte SQL ampliada e o inicializador/reaplicação da U01 têm [evidência própria](../database/tests/RESULTADOS.md). Implementar e testar o contrato HTTP e o mapeamento SQL/JSON permanece pendente.
+- Localização/distância e arredondamento correspondente pertencem à U05; o comportamento temporário da comparação sem localização está descrito na seção 5.
+- A integração JDBC de leitura com a massa fictícia foi validada na U02 ([evidência Java](../backend/tests/RESULTADOS.md)); a suíte SQL ampliada e o inicializador/reaplicação da U01 têm [evidência própria](../database/tests/RESULTADOS.md). A U04 implementa o contrato HTTP e o mapeamento SQL/JSON; build, testes e limites ficam registrados em `backend/tests/RESULTADOS.md`.
 - Integrar o mapa local de CEPs/pontos de teste já versionado e documentado; nenhuma cobertura geográfica universal é prometida.
 - Definir eventual política de cache/logs que evite retenção indevida de GPS; exigir HTTPS se houver publicação em produção.
 

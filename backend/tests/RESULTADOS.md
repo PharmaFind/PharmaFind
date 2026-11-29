@@ -204,3 +204,9 @@ scripts temporários permanecem locais em `backend/target/`, ignorados pelo Git 
 O histórico e a autoria dos commits originais foram mantidos. Revisão independente e reprodução
 por outro integrante continuam pendentes; não há autorização para aprovar, integrar remotamente
 ou encerrar a Issue #11.
+
+## Implementação U04 — comparação de ofertas — 28/11/2026
+
+- `git diff --check`: passou após corrigir o espaço em branco detectado na documentação.
+- `mvn test` (diretório `backend/`): não executado. O comando `mvn` não está disponível; a verificação de `java`, `mvn`, `mvnw`, `.mvn` e variáveis `JAVA`/`MAVEN` não encontrou toolchain ou Maven Wrapper.
+- Build, testes unitários novos CT02–CT07 e integração MySQL permanecem sem execução neste ambiente. A compilação e os testes precisam ser executados com JDK 21 e Maven disponíveis.

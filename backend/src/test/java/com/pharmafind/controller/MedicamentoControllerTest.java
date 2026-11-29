@@ -20,6 +20,8 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
@@ -176,5 +178,22 @@ class MedicamentoControllerTest {
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.erro.codigo").value("ERRO_INTERNO"))
                 .andExpect(jsonPath("$.erro.mensagem").value("Ocorreu um erro inesperado."));
+    }
+
+    @Test
+    void corsAceitaSomenteAsOrigensLocaisDoFrontend() throws Exception {
+        for (String origem : List.of("http://localhost:5501", "http://127.0.0.1:5501")) {
+            mvc.perform(options("/api/v1/medicamentos/1001/comparacao")
+                            .header("Origin", origem)
+                            .header("Access-Control-Request-Method", "POST")
+                            .header("Access-Control-Request-Headers", "content-type"))
+                    .andExpect(status().isOk())
+                    .andExpect(header().string("Access-Control-Allow-Origin", origem));
+        }
+
+        mvc.perform(options("/api/v1/medicamentos/1001/comparacao")
+                        .header("Origin", "http://example.com")
+                        .header("Access-Control-Request-Method", "POST"))
+                .andExpect(status().isForbidden());
     }
 }

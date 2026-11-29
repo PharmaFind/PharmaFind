@@ -1,6 +1,6 @@
 # PharmaFind — Contratos HTTP/JSON do PharmaFind (alinhados à SPEC v1.1)
 
-**Status:** busca e consulta por ID (U03, PR #39) e comparação (U04, PR #40) integradas à `develop`; homologação e correções em `feature/12-13-homologacao-backend`, com evidências em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). Histórico (U09) permanece proposto.
+**Status:** busca e consulta por ID (U03, PR #39) e comparação (U04, PR #40) integradas à `develop`; homologação e correções em `feature/12-13-homologacao-backend`, com evidências em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A integração da interface U06 está somente na branch local `feature/15-interface-mvp`, sem revisão ou merge. Histórico (U09) permanece proposto.
 **Documento de referência:** [SPEC v1.1](SPEC.md). **Registro inicial:** 12/11/2026. **Refinamento:** 16/11/2026.  
 **Arquitetura aprovada pela coordenação em 23/11/2026:** Java 21 + Spring Boot / Spring Web + Spring JDBC + Maven + MySQL; API consumida por **HTML/CSS/JavaScript sem React/Vite**, conforme ADRs 001/004 e a não adoção de React registrada no ADR 006. A comparação usa `BigDecimal` no motor; não altera dados.
 
@@ -411,7 +411,7 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 ## 10. Decisões em aberto
 
 - Aprovar o contrato e os campos do histórico U09 antes da implementação.
-- Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. Versões e reprodução estão em [backend/README.md](../backend/README.md); build, testes e HTTP de U03/U04 com MySQL real estão registrados em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). Testes integrados com frontend continuam pendentes. O professor informou que Spring Boot é permitido.
+- Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. A integração de busca/comparação do frontend está na branch local `feature/15-interface-mvp`, ainda sem revisão ou merge. A interface foi exercitada no navegador contra um stub HTTP; um fluxo de navegador contra Java/MySQL na mesma execução permanece pendente. Versões e reprodução estão em [backend/README.md](../backend/README.md); evidências U03/U04 estão em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). O professor informou que Spring Boot é permitido.
 - Localização/distância e arredondamento correspondente pertencem à U05; o comportamento temporário da comparação sem localização está descrito na seção 5.
 - A integração JDBC de leitura com a massa fictícia foi validada na U02 ([evidência Java](../backend/tests/RESULTADOS.md)); a suíte SQL ampliada e o inicializador/reaplicação da U01 têm [evidência própria](../database/tests/RESULTADOS.md). A U04 implementa o contrato HTTP e o mapeamento SQL/JSON; build, testes e limites ficam registrados em `backend/tests/RESULTADOS.md`.
 - Integrar o mapa local de CEPs/pontos de teste já versionado e documentado; nenhuma cobertura geográfica universal é prometida.

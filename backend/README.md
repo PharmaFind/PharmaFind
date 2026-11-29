@@ -24,6 +24,10 @@ $env:DB_TEST_EXCLUSIVE = "true" # Somente após confirmar que o banco é exclusi
 
 `DB_URL` aceita propriedades Connector/J; ajuste host/porta à instância autorizada. Mantenha as variáveis somente na sessão/processos de teste, sem gravar segredos nas variáveis permanentes do Windows. As sessões configuram fuso `+00:00` e modo estrito. Os instantes são lidos como `Instant`; datas nulas permanecem `null`. Sem `DB_URL`, a configuração de execução mantém o padrão `pharmafind_demo`; isso não autoriza executar testes nesse banco.
 
+## Frontend local
+
+Para desenvolvimento, a interface estática usa `http://localhost:8080/api/v1` e o Live Server deve servir em `http://localhost:5501` ou `http://127.0.0.1:5501`. O controller libera CORS somente para essas duas origens, nos métodos `GET` e `POST`, com cabeçalho `Content-Type`. Se o host ou a porta do servidor estático mudar, atualize a allowlist e o teste de CORS; não use `*` nem trate essa configuração local como allowlist de produção.
+
 ## Compilar, testar e iniciar
 
 Primeiro, em um terminal sem `DB_URL` e sem `DB_TEST_EXCLUSIVE`, execute `mvn clean compile` e `mvn test`. Isso executa os testes independentes; a integração aparece como ignorada. Em seguida, configure as variáveis acima no terminal do banco descartável confirmado e execute:

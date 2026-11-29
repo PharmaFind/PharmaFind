@@ -40,19 +40,19 @@ O sistema **não recomenda tratamentos, não vende, não reserva, não processa 
 
 **Fora da entrega:** autenticação/cadastro no fluxo público, painel administrativo de farmácias, pagamentos, pedidos, integração automática de preços reais, recomendações clínicas, favoritos, alertas, previsão de preços, score combinado preço/distância, geocodificação de qualquer CEP e rotas por ruas.
 
-## 3. Estado do código — conferência da branch U02 em 26/11/2026
+## 3. Estado do código — atualização local em 29/11/2026
 
-| Componente | Estado **verificado por inspeção de arquivos** |
+| Componente | Estado **verificado por inspeção e validações executadas** |
 |---|---|
-| Frontend | Páginas HTML/CSS/JavaScript e busca demonstrativa com dados fixos em `frontend/consulta.js`. **Ainda não consome API Java** (o frontend estático HTML/CSS/JS foi mantido como escolha). |
+| Frontend | Na branch local `feature/15-interface-mvp`, `frontend/consulta.js` busca medicamentos e consulta a comparação pela API; seleção usa o ID exato. Esta mudança ainda não foi revisada nem integrada. |
 | Banco MySQL | Quatro tabelas, `APRESENTACAO` própria e carga com 6 medicamentos, 4 farmácias e 12 ofertas; três CEPs mapeados em JSON. Evidências históricas SQL preservadas em [database/tests/RESULTADOS.md](database/tests/RESULTADOS.md). A integração JDBC foi validada em `pharmafind_test` isolado ([evidências U02](backend/tests/RESULTADOS.md)); revisão humana pendente. |
-| Backend Java / Spring Boot | Fundação Spring Boot/JDBC de leitura em `backend/`: compilação, 19 testes com MySQL habilitado, empacotamento e inicialização do JAR passaram em 26/11/2026. Endpoints de negócio ainda pendentes. |
-| API, comparação persistida, distância calculada e gráfico | **Planejados, não implementados** na integração atual. |
-| Testes, agentes e ambiente | Build Maven e testes Java presentes em `backend/`; execuções e limitações em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). Testes de integração do frontend permanecem pendentes. `AGENTS.md` documenta orientações para agentes, **não comprova um agente instalado**. |
+| Backend Java / Spring Boot | Busca U03 e comparação U04 estão implementadas; a homologação isolada executada em 29/11 passou com 45 testes Maven, 0 falhas e 0 ignorados, além de 68 verificações HTTP. Distância U05 e histórico U09 permanecem pendentes. |
+| API e interface | U06 envia ordenação por distância quando solicitada e apresenta o fallback informado pela API. A verificação de navegador usou um stub HTTP local; ainda não foi feito um fluxo de navegador contra Java/MySQL na mesma execução. |
+| Testes, agentes e ambiente | Build Maven e testes Java presentes em `backend/`; evidências e limites históricos em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). `AGENTS.md` documenta orientações para agentes, **não comprova um agente instalado**. |
 | Governança GitHub | `main` e `develop` protegidas por regras de PR/revisão. PRs #5–#8 foram integrados à `develop`; PR [#9](https://github.com/PharmaFind/PharmaFind/pull/9) foi **aprovado pela Tainá e integrado à `main` em 16/11/2026**. |
 | Trabalho rastreado | Unidades U01–U08 em Issues #10–#17, histórico U09 [#19](https://github.com/PharmaFind/PharmaFind/issues/19), auditoria frontend U10 [#20](https://github.com/PharmaFind/PharmaFind/issues/20) e revisão documental [#18](https://github.com/PharmaFind/PharmaFind/issues/18). Responsáveis de implementação ainda não confirmados. |
 
-Os estados de implementação decorrem da inspeção dos arquivos; o resultado da suíte SQL tem evidência própria vinculada acima. Isso não comprova execução da aplicação integrada.
+O estado da interface acima é local à branch e ainda não representa merge, revisão humana ou fechamento da Issue. Os resultados de testes referem-se somente aos comandos executados em 29/11; não alteram estados de Issues.
 
 ## 4. Arquitetura escolhida para orientar o desenvolvimento
 
@@ -68,19 +68,15 @@ Os estados de implementação decorrem da inspeção dos arquivos; o resultado d
 | Testes | JUnit/Spring Boot Test para backend; testes JavaScript e de interface a definir na U07. |
 | Organização | GitHub Issues, Kanban, branches `feature/*`, PR para `develop`, revisão humana. |
 
-As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). O frontend deverá consumir a API descrita em [docs/API.md](docs/API.md). As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
+As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface da branch local `feature/15-interface-mvp` consome os contratos U03/U04 descritos em [docs/API.md](docs/API.md); localização U05 e histórico U09 não fazem parte desta alteração. As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
 
 ## 5. Como executar **o que realmente existe**
 
-### Frontend legado demonstrativo
+### Frontend HTML/JavaScript integrado à API (U06, branch local)
 
-```bash
-git clone https://github.com/PharmaFind/PharmaFind.git
-cd PharmaFind
-git switch develop
-```
+Esta integração existe somente na cópia local da branch `feature/15-interface-mvp`; ainda não está disponível ao clonar `develop`. Sem trocar de branch, inicie um servidor estático local (por exemplo, o **Live Server** do VS Code na porta `5501`) e abra `http://localhost:5501/frontend/consulta.html` quando a raiz servida for o repositório, ou `http://localhost:5501/consulta.html` quando for `frontend/`. Não abra a página por `file://`. A consulta precisa do backend ativo em `http://localhost:8080` e de uma base configurada conforme [`backend/README.md`](backend/README.md). A API permite para desenvolvimento somente as origens `http://localhost:5501` e `http://127.0.0.1:5501`.
 
-Abra `frontend/index.html` no navegador ou use um servidor estático local, por exemplo o **Live Server** do VS Code, apontando para `frontend/`. A página `frontend/consulta.html` usa uma lista fixa em `frontend/consulta.js`, ainda sem acesso HTTP ao backend. Os botões de oferta são demonstrativos. Alguns elementos de autenticação/CEP pertencem à interface legada e serão revisados em U06/U10.
+Na branch local, a busca chama `GET /api/v1/medicamentos?termo=...`; selecionar uma apresentação chama `POST /api/v1/medicamentos/{id}/comparacao`. Métricas nulas aparecem como “Não calculável”, ofertas indisponíveis ficam separadas e avisos/falhas da API são apresentados sem detalhes internos. Distância real e histórico permanecem fora desta integração.
 
 O backend e os comandos Maven estão em [`backend/README.md`](backend/README.md). A aplicação pode iniciar sem banco; isso não comprova persistência operacional. Os testes JDBC efetivamente executados em banco descartável estão em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md).
 
@@ -121,7 +117,7 @@ PharmaFind/
 └── README.md
 ```
 
-O diretório `backend/` contém a fundação Java/JDBC. As páginas HTML/CSS/JS ainda precisam consumir uma API de negócio, que permanece pendente; o layout será evoluído pelas Issues U02/U06 conforme os resultados reais.
+O diretório `backend/` contém a API Java/JDBC U03/U04. A integração de interface U06 está na branch local `feature/15-interface-mvp`, ainda sem revisão ou merge. A interface de distância e o histórico pertencem às Issues U05/U09.
 
 ## 7. Equipe
 
@@ -156,4 +152,4 @@ Foram adicionadas apresentação própria e identidade única do medicamento, do
 e integridade diária de histórico. Bases existentes usam 003a/003b; remover USUARIO exige etapa
 separada, tabela vazia, ausência de dependências, backup e aprovação do alvo não descartável.
 Ver [migração e recuperação](database/README.md) e [execuções reais](database/tests/RESULTADOS.md).
-Nenhum banco preexistente da equipe foi migrado por esta entrega. A fundação JDBC da U02 foi validada separadamente em instância descartável; integração HTTP/frontend permanece pendente.
+Nenhum banco preexistente da equipe foi migrado por esta entrega. A API JDBC foi homologada em instância descartável; a interface U06 foi exercitada no navegador contra um stub local, não contra a API Java/MySQL na mesma sessão.

@@ -16,7 +16,7 @@ Adotar **Java 21 + Spring Boot + Spring Web + Spring JDBC (`JdbcTemplate`) + Mav
 - **Repository:** consultar tabelas MySQL por comandos SQL parametrizados.
 - **DTOs:** contratos de saída independentes da estrutura interna do banco, conforme [API](../API.md).
 
-As rotas de pesquisa, detalhes, comparação e histórico da [API](../API.md) ainda são **propostas**, não endpoints já implementados. Não adicionar autenticação, painel de farmácias ou processamento de compras por causa desta decisão.
+As rotas U03 de pesquisa/detalhes e U04 de comparação da [API](../API.md) estão implementadas; a rota de histórico continua **proposta** para U09. Não adicionar autenticação, painel de farmácias ou processamento de compras por causa desta decisão.
 
 ## 3. Justificativa
 

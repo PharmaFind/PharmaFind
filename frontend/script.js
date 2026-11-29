@@ -13,6 +13,12 @@ const saveCep = document.getElementById('saveCep');
 
 let fundoInerte = [];
 
+function publicarLocalizacao(localizacao, mensagem) {
+  window.pharmafindLocalizacao = localizacao;
+  window.dispatchEvent(new CustomEvent('pharmafind-location-change', { detail: localizacao }));
+  criarAvisoAcessivel(mensagem);
+}
+
 function criarAvisoAcessivel(mensagem) {
   let aviso = document.getElementById('toastStatus');
 
@@ -84,13 +90,23 @@ if (allow) {
     fecharPopupLocalizacao();
 
     if (!navigator.geolocation) {
-      criarAvisoAcessivel('Localização indisponível. A comparação por distância ainda não está integrada; a consulta continua por preço.');
+      publicarLocalizacao(null, 'Localização indisponível. A consulta continua por preço.');
       return;
     }
 
     navigator.geolocation.getCurrentPosition(
-      () => criarAvisoAcessivel('Localização autorizada pelo navegador. A comparação por distância ainda não está integrada.'),
-      () => criarAvisoAcessivel('GPS negado ou indisponível. Você pode consultar normalmente ou informar o CEP.')
+      (posicao) => publicarLocalizacao({
+        origem: 'gps',
+        latitude: posicao.coords.latitude,
+        longitude: posicao.coords.longitude
+      }, 'Localização autorizada. Distâncias aproximadas em linha reta serão exibidas.'),
+      (erro) => publicarLocalizacao(
+        null,
+        erro.code === 1
+          ? 'GPS recusado. Você pode informar o CEP ou consultar normalmente.'
+          : 'GPS indisponível ou expirado. Você pode informar o CEP ou consultar normalmente.'
+      ),
+      { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 }
     );
   });
 }
@@ -122,17 +138,14 @@ if (saveCep && cepInput && cepBox) {
     }
 
     const cepFormatado = `${cep.substring(0, 5)}-${cep.substring(5)}`;
-    localStorage.setItem('pharmafindCep', cepFormatado);
     cepInput.value = cepFormatado;
     cepBox.hidden = true;
-    criarAvisoAcessivel(`CEP ${cepFormatado} registrado. A comparação por distância ainda não está integrada.`);
+    publicarLocalizacao(
+      { origem: 'cep', cep: cepFormatado },
+      `CEP ${cepFormatado} aplicado. O sistema verificará se está na base de testes.`
+    );
     cepOpen?.focus();
   });
-}
-
-if (cepInput) {
-  const cepSalvo = localStorage.getItem('pharmafindCep');
-  if (cepSalvo) cepInput.value = cepSalvo;
 }
 
 

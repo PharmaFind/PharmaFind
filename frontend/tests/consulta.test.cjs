@@ -11,7 +11,7 @@ const context = vm.createContext({
     if (!elements.has(id)) elements.set(id, { value: '', replaceChildren() {}, setAttribute() {}, addEventListener() {} });
     return elements.get(id);
   } },
-  window: { location: { search: '' } }, URLSearchParams, AbortController, AbortSignal,
+  window: { location: { search: '' }, addEventListener() {} }, URLSearchParams, AbortController, AbortSignal,
   fetch() { throw new Error('Rede não esperada nestes testes de contrato'); }
 });
 vm.runInContext(fs.readFileSync(source, 'utf8'), context);
@@ -91,6 +91,11 @@ test('formatos de horário completo, parcial e ausente', () => {
   assert.equal(run("formatarHorarioFarmacia('08:00', null)"), 'Horário: abre às 08:00');
   assert.equal(run("formatarHorarioFarmacia(null, '20:00')"), 'Horário: fecha às 20:00');
   assert.equal(run('formatarHorarioFarmacia(null, null)'), 'Horário não informado');
+});
+test('distância nula é omitida e distância conhecida usa linha reta', () => {
+  assert.equal(run('formatarDistancia(null)'), null);
+  assert.equal(run('formatarDistancia(1.5)'), '1,50 km em linha reta');
+  assert.throws(() => run('formatarDistancia(-1)'));
 });
 test('instante convertido para São Paulo e data ausente', () => {
   assert.match(run("formatarDataAtualizacao('2026-11-12T01:00:00Z')"), /11\/11\/2026.*22:00/);

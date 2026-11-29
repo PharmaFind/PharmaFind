@@ -172,6 +172,14 @@ function formatarPreco(valor) {
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 }
 
+function formatarDistancia(valor) {
+  if (valor === null) return null;
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
+    throw new Error("A API retornou uma distância inválida.");
+  }
+  return `${valor.toFixed(2).replace(".", ",")} km em linha reta`;
+}
+
 function formatarDataAtualizacao(valor) {
   if (valor === null) return "Data de atualização não disponível";
   const data = new Date(valor);
@@ -339,7 +347,7 @@ function criarControlesComparacao(medicamento) {
   seletor.setAttribute("aria-describedby", "avisoOrdenacao");
   [
     ["preco", "Menor preço"],
-    ["distancia", "Distância (pode usar preço até U05)"]
+    ["distancia", "Distância em linha reta"]
   ].forEach(([valor, texto]) => {
     const opcao = document.createElement("option");
     opcao.value = valor;
@@ -404,6 +412,10 @@ function criarCartaoOferta(oferta) {
       formatarHorarioFarmacia(oferta.farmacia.horarioAbertura, oferta.farmacia.horarioFechamento)),
     criarElemento("p", "product-description", formatarDataAtualizacao(oferta.dataAtualizacao))
   );
+  const distancia = formatarDistancia(oferta.distanciaKm);
+  if (distancia) {
+    dados.appendChild(criarElemento("p", "product-description", distancia));
+  }
   if (oferta.menorPreco && oferta.disponivel) {
     dados.appendChild(criarElemento("p", "best-price-badge", "Menor preço"));
   }
@@ -470,7 +482,10 @@ async function consultarComparacao(medicamento) {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ordenacao: ordenacaoSelecionada, localizacao: null }),
+        body: JSON.stringify({
+          ordenacao: ordenacaoSelecionada,
+          localizacao: window.pharmafindLocalizacao || null
+        }),
         signal: controller.signal
       }
     );
@@ -528,6 +543,12 @@ function pesquisarAoDigitar() {
 
 if (searchForm) searchForm.addEventListener("submit", pesquisarNovamente);
 if (searchInput) searchInput.addEventListener("input", pesquisarAoDigitar);
+
+window.addEventListener("pharmafind-location-change", () => {
+  if (medicamentoSelecionado) {
+    void consultarComparacao(medicamentoSelecionado);
+  }
+});
 
 const termoInicial = new URLSearchParams(window.location.search).get("termo");
 if (termoInicial && searchInput) searchInput.value = termoInicial.trim().slice(0, 100);

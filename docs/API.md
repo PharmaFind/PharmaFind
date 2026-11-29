@@ -1,6 +1,6 @@
 # PharmaFind — Contratos HTTP/JSON do PharmaFind (alinhados à SPEC v1.1)
 
-**Status:** busca e consulta por ID (U03, PR #39) e comparação (U04, PR #40) integradas à `develop`; homologação e correções em `feature/12-13-homologacao-backend`, com evidências em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A integração da interface U06 está somente na branch local `feature/15-interface-mvp`, sem revisão ou merge. Histórico (U09) permanece proposto.
+**Status:** busca e consulta por ID (U03, PR #39) e comparação (U04, PR #40) integradas à `develop`; homologação e correções em `feature/12-13-homologacao-backend`, com evidências em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A integração U06 está na branch `feature/15-interface-mvp` submetida ao PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana ou merge. Histórico (U09) permanece proposto.
 **Documento de referência:** [SPEC v1.1](SPEC.md). **Registro inicial:** 12/11/2026. **Refinamento:** 16/11/2026.  
 **Arquitetura aprovada pela coordenação em 23/11/2026:** Java 21 + Spring Boot / Spring Web + Spring JDBC + Maven + MySQL; API consumida por **HTML/CSS/JavaScript sem React/Vite**, conforme ADRs 001/004 e a não adoção de React registrada no ADR 006. A comparação usa `BigDecimal` no motor; não altera dados.
 

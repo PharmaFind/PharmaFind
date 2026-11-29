@@ -160,7 +160,7 @@ const heroSearchButton = document.getElementById('heroSearchButton');
 
 function pesquisarMedicamentoNaConsulta() {
   if (!heroMedicineSearch) return;
-  const termo = heroMedicineSearch.value.trim();
+  const termo = heroMedicineSearch.value.trim().slice(0, 100);
   window.location.href = termo
     ? `consulta.html?termo=${encodeURIComponent(termo)}`
     : 'consulta.html';

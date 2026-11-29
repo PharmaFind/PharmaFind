@@ -6,7 +6,7 @@
 **Documentos de Visão de origem:** [histórico e versões em Markdown](visao/README.md) (registros históricos, sem substituir esta SPEC).
 **Contratos detalhados:** [`docs/API.md`](API.md). **Decisões técnicas:** [`docs/ADR/`](ADR/).
 
-> **Leitura obrigatória:** esta SPEC descreve o comportamento do produto, não comprova a implementação atual. A fundação U02 e os endpoints U03 (PR #39) e U04 (PR #40) estão integrados à `develop`; execução e limites constam em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A integração de busca/comparação do frontend está na branch local `feature/15-interface-mvp`, ainda sem revisão ou merge; localização U05 e histórico U09 permanecem pendentes. Requisitos originários do Documento de Visão preservam seus IDs; novos requisitos derivados de decisões do `CONTEXTO.md` recebem IDs a partir de RF31. As definições técnicas sinalizadas como **[PROPOSTA]** exigem validação da equipe.
+> **Leitura obrigatória:** esta SPEC descreve o comportamento do produto, não comprova a implementação atual. A fundação U02 e os endpoints U03 (PR #39) e U04 (PR #40) estão integrados à `develop`; execução e limites constam em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A integração U06 está na branch `feature/15-interface-mvp` submetida ao PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana ou merge; localização U05 e histórico U09 permanecem pendentes. Requisitos originários do Documento de Visão preservam seus IDs; novos requisitos derivados de decisões do `CONTEXTO.md` recebem IDs a partir de RF31. As definições técnicas sinalizadas como **[PROPOSTA]** exigem validação da equipe.
 
 ## 1. Problema, objetivo e fronteira
 

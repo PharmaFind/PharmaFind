@@ -44,15 +44,15 @@ O sistema **não recomenda tratamentos, não vende, não reserva, não processa 
 
 | Componente | Estado **verificado por inspeção e validações executadas** |
 |---|---|
-| Frontend | Na branch local `feature/15-interface-mvp`, `frontend/consulta.js` busca medicamentos e consulta a comparação pela API; seleção usa o ID exato. Esta mudança ainda não foi revisada nem integrada. |
+| Frontend | Na branch `feature/15-interface-mvp`, `frontend/consulta.js` busca medicamentos e consulta a comparação pela API; seleção usa o ID exato. A mudança está no PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana ou integração à `develop`. |
 | Banco MySQL | Quatro tabelas, `APRESENTACAO` própria e carga com 6 medicamentos, 4 farmácias e 12 ofertas; três CEPs mapeados em JSON. Evidências históricas SQL preservadas em [database/tests/RESULTADOS.md](database/tests/RESULTADOS.md). A integração JDBC foi validada em `pharmafind_test` isolado ([evidências U02](backend/tests/RESULTADOS.md)); revisão humana pendente. |
 | Backend Java / Spring Boot | Busca U03 e comparação U04 estão implementadas; a homologação isolada executada em 29/11 passou com 45 testes Maven, 0 falhas e 0 ignorados, além de 68 verificações HTTP. Distância U05 e histórico U09 permanecem pendentes. |
-| API e interface | U06 envia ordenação por distância quando solicitada e apresenta o fallback informado pela API. A verificação de navegador usou um stub HTTP local; ainda não foi feito um fluxo de navegador contra Java/MySQL na mesma execução. |
+| API e interface | U06 envia ordenação por distância quando solicitada e apresenta o fallback informado pela API. Foram realizados testes de sintaxe, testes MVC do controller e verificações manuais anteriores com stub HTTP; o fluxo integrado de navegador com Java/MySQL ainda não foi executado nesta sessão. |
 | Testes, agentes e ambiente | Build Maven e testes Java presentes em `backend/`; evidências e limites históricos em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). `AGENTS.md` documenta orientações para agentes, **não comprova um agente instalado**. |
 | Governança GitHub | `main` e `develop` protegidas por regras de PR/revisão. PRs #5–#8 foram integrados à `develop`; PR [#9](https://github.com/PharmaFind/PharmaFind/pull/9) foi **aprovado pela Tainá e integrado à `main` em 16/11/2026**. |
 | Trabalho rastreado | Unidades U01–U08 em Issues #10–#17, histórico U09 [#19](https://github.com/PharmaFind/PharmaFind/issues/19), auditoria frontend U10 [#20](https://github.com/PharmaFind/PharmaFind/issues/20) e revisão documental [#18](https://github.com/PharmaFind/PharmaFind/issues/18). Responsáveis de implementação ainda não confirmados. |
 
-O estado da interface acima é local à branch e ainda não representa merge, revisão humana ou fechamento da Issue. Os resultados de testes referem-se somente aos comandos executados em 29/11; não alteram estados de Issues.
+O estado da interface acima está publicado na branch da PR #43 e ainda não representa merge, revisão humana ou fechamento da Issue. Os resultados de testes referem-se somente aos comandos e verificações efetivamente executados; não alteram estados de Issues.
 
 ## 4. Arquitetura escolhida para orientar o desenvolvimento
 

@@ -203,4 +203,32 @@ class ComparacaoServiceTest {
         assertTrue(resposta.ofertasDisponiveis().getFirst().distanciaKm().compareTo(BigDecimal.ZERO) >= 0);
     }
 
+    @Test
+    void distanciaEmpatadaDesempataPorFarmacia() {
+        MedicamentoRepository medicamentos = mock(MedicamentoRepository.class);
+        when(medicamentos.buscarPorId(1001)).thenReturn(java.util.Optional.of(
+                new Medicamento(1001, "Dipirona", "Dipirona", "Analgésico",
+                        "500 mg", "Descrição", "20 comprimidos")));
+        OfertaRepository ofertas = mock(OfertaRepository.class);
+        when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of(
+                new Oferta(1, 1001, 2003, new BigDecimal("8.99"), true, null),
+                new Oferta(2, 1001, 2001, new BigDecimal("10.99"), true, null)));
+        FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
+        when(farmacias.buscarPorIds(List.of(2003, 2001))).thenReturn(List.of(
+                new Farmacia(2001, "Farmácia A", "A", null,
+                        new BigDecimal("-15.9932000"), new BigDecimal("-48.0534000"), null, null, null),
+                new Farmacia(2003, "Farmácia C", "C", null,
+                        new BigDecimal("-15.9932000"), new BigDecimal("-48.0534000"), null, null, null)));
+        var distancia = new DistanciaService();
+
+        var resposta = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia)
+                .comparar("1001", new ComparacaoRequest("distancia",
+                        new ComparacaoRequest.Localizacao("gps", null,
+                                new BigDecimal("-15.9932"), new BigDecimal("-48.0534"))));
+
+        assertEquals(List.of(2001, 2003),
+                resposta.ofertasDisponiveis().stream().map(oferta -> oferta.farmaciaId()).toList());
+    }
+
 }

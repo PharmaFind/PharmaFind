@@ -266,6 +266,7 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 - `dataAtualizacao`: ISO 8601 com offset quando disponível, ou `null` para data desconhecida. A coluna `TIMESTAMP` e a política UTC estão definidas na etapa U01; a U04 serializa o instante em UTC (`Z`). A data do exemplo é artificial, não um registro comprovado.
 - Para preço empatado, todas as ofertas disponíveis e válidas no menor valor recebem `menorPreco: true`; ordenação estável é `preco ASC`, depois `farmaciaId ASC`.
 - A média usa duas casas decimais com `HALF_UP`. Com uma oferta elegível, menor preço e média são o próprio preço e a economia é `0.00`. Sem oferta elegível, as três métricas são `null`.
+- A U06 valida o envelope antes de renderizar: preços positivos e finitos dentro do limite de `DECIMAL(10,2)`, contagens coerentes com as listas, IDs únicos, disponibilidade e destaques compatíveis. Horários devem representar horas reais; datas devem representar instantes válidos com offset, ou `null`. A interface confere os destaques contra o menor preço recebido, sem recalcular média, economia ou ranking. JSON inválido e estrutura incompatível são comunicados separadamente das falhas de rede; requisições sem resposta têm limite de 15 segundos.
 - O campo `farmacia` retorna somente dados demonstrativos de exibição. No futuro, a equipe pode decidir um contrato separado para detalhes; **não há endpoint administrativo** no MVP.
 
 ### 5.6 Resposta 200 — nenhuma oferta cadastrada
@@ -406,12 +407,12 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 | **CA-API10** | Variação nominal e percentual corretas apenas com dois pontos de datas distintas e preço inicial positivo; caso contrário `null`. | SPEC CT21/CT22; RF37/RF38/RN14 |
 | **CA-API11** | A consulta de histórico não gera valores aleatórios; dados fictícios persistidos e estados vazios estão documentados e verificados. | SPEC CT22/CT24; U09 |
 
-**Status dos testes:** CT01/CT03/CT20 e CT02–CT07 foram verificados em U03/U04 por testes Java e HTTP com MySQL real; resultados em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). CT08 foi verificado apenas no comportamento U04 sem localização. CT09–CT13, CT18 e CT19 de localização permanecem pendentes para U05.
+**Status dos testes:** CT01/CT03/CT20 e CT02–CT07 têm testes Java e HTTP com MySQL real em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A homologação U06 acrescenta navegador integrado, CT08 sem posição, CT12 com GPS negado e CT18 com fallback por preço: [resultados e reprodução](U06-HOMOLOGACAO.md). Cálculo real de distância e demais critérios de localização continuam dependentes da U05.
 
 ## 10. Decisões em aberto
 
 - Aprovar o contrato e os campos do histórico U09 antes da implementação.
-- Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. A integração de busca/comparação do frontend está na branch local `feature/15-interface-mvp`, ainda sem revisão ou merge. A interface foi exercitada no navegador contra um stub HTTP; um fluxo de navegador contra Java/MySQL na mesma execução permanece pendente. Versões e reprodução estão em [backend/README.md](../backend/README.md); evidências U03/U04 estão em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). O professor informou que Spring Boot é permitido.
+- Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. A integração de busca/comparação está publicada em `feature/15-interface-mvp`, PR #43, sujeita à revisão humana e ao merge. Testes históricos com stub e testes finais com navegador/Java/MySQL simultâneos estão distinguidos em [U06-HOMOLOGACAO.md](U06-HOMOLOGACAO.md). Versões e reprodução estão em [backend/README.md](../backend/README.md). O professor informou que Spring Boot é permitido.
 - Localização/distância e arredondamento correspondente pertencem à U05; o comportamento temporário da comparação sem localização está descrito na seção 5.
 - A integração JDBC de leitura com a massa fictícia foi validada na U02 ([evidência Java](../backend/tests/RESULTADOS.md)); a suíte SQL ampliada e o inicializador/reaplicação da U01 têm [evidência própria](../database/tests/RESULTADOS.md). A U04 implementa o contrato HTTP e o mapeamento SQL/JSON; build, testes e limites ficam registrados em `backend/tests/RESULTADOS.md`.
 - Integrar o mapa local de CEPs/pontos de teste já versionado e documentado; nenhuma cobertura geográfica universal é prometida.

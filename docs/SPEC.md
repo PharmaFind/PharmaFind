@@ -10,6 +10,14 @@
 
 ## 1. Problema, objetivo e fronteira
 
+**Homologação U06 em 29/11/2026:** o fluxo de busca/seleção/comparação da PR #43 tem
+execução integrada de Brave, Java e MySQL descartável registrada em
+[U06-HOMOLOGACAO.md](U06-HOMOLOGACAO.md). Os testes históricos com stub não são
+usados como prova dessa integração. A validação de respostas não recalcula as
+métricas no frontend; os controles de ordenação permanecem no DOM durante a carga.
+O parecer cobre o fluxo por preço, GPS negado e fallback, mantendo a dependência
+da U05 para proximidade real. Revisão humana e merge continuam etapas separadas.
+
 ### Problema
 
 Consumidores precisam consultar farmácias separadamente para descobrir quanto custa um medicamento e onde há ofertas próximas. A tarefa é dispersa e dificulta comparação objetiva.
@@ -41,7 +49,7 @@ Autenticação/cadastro (inclusive telas legadas como parte do fluxo ativo), pai
 | HTML, CSS, JavaScript; Java e MySQL | **[CONFIRMADO]** | Linguagens e base persistente definidas pela equipe. |
 | Dados de farmácias e preços fictícios, região Gama e arredores | **[CONFIRMADO]** | Não alegar farmácias ou preços comerciais reais. |
 | Layout do front-end existente | **[CONFIRMADO]** | Manter identidade e adaptar navegação/consulta. |
-| Stack-alvo | **[APROVADA PELA COORDENAÇÃO EM 23/11 / PR EM REVISÃO]** | HTML + CSS + JavaScript; Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven; MySQL. Chart.js pode atender a U09 em JS puro. ADR 001/004 aceitos para implementação; ADR 006 registra React não adotado no MVP. **Não implementada de ponta a ponta.** |
+| Stack-alvo | **[APROVADA PELA COORDENAÇÃO EM 23/11 / PR EM REVISÃO]** | HTML + CSS + JavaScript; Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven; MySQL. Fluxo por preço integrado na PR #43, com [homologação U06](U06-HOMOLOGACAO.md). Localização U05 e gráfico U09 seguem pendentes. ADR 001/004 aceitos; ADR 006 registra React não adotado no MVP. |
 | Dados de disponibilidade e data da oferta | **[IMPLEMENTADO NESTA BRANCH]** | Campos, validações, migração em duas etapas e seed de 6 medicamentos/4 farmácias/12 ofertas. Suíte ampliada, limpeza protegida e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); revisão humana pendente. |
 | CEPs e respectivas coordenadas | **[MAPA DE TESTE VERSIONADO]** | Três CEPs reais em `database/seeds/ceps-teste.json`, com pontos representativos e origem documentada. Dados não certificam geocodificação postal; integração depende da U05/U02. |
 | API HTTP v1 documentada aqui | **[U03/U04 IMPLEMENTADAS]** | Busca/seleção e comparação integradas pelos PRs #39/#40; evidências de execução em backend/tests/RESULTADOS.md. Localização U05 e contrato de histórico U09 seguem pendentes. |

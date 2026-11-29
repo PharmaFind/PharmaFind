@@ -40,14 +40,14 @@ O sistema **não recomenda tratamentos, não vende, não reserva, não processa 
 
 **Fora da entrega:** autenticação/cadastro no fluxo público, painel administrativo de farmácias, pagamentos, pedidos, integração automática de preços reais, recomendações clínicas, favoritos, alertas, previsão de preços, score combinado preço/distância, geocodificação de qualquer CEP e rotas por ruas.
 
-## 3. Estado do código — atualização local em 29/11/2026
+## 3. Estado do código — PR #43, 29/11/2026
 
 | Componente | Estado **verificado por inspeção e validações executadas** |
 |---|---|
 | Frontend | Na branch `feature/15-interface-mvp`, `frontend/consulta.js` busca medicamentos e consulta a comparação pela API; seleção usa o ID exato. A mudança está no PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana ou integração à `develop`. |
 | Banco MySQL | Quatro tabelas, `APRESENTACAO` própria e carga com 6 medicamentos, 4 farmácias e 12 ofertas; três CEPs mapeados em JSON. Evidências históricas SQL preservadas em [database/tests/RESULTADOS.md](database/tests/RESULTADOS.md). A integração JDBC foi validada em `pharmafind_test` isolado ([evidências U02](backend/tests/RESULTADOS.md)); revisão humana pendente. |
 | Backend Java / Spring Boot | Busca U03 e comparação U04 estão implementadas; a homologação isolada executada em 29/11 passou com 45 testes Maven, 0 falhas e 0 ignorados, além de 68 verificações HTTP. Distância U05 e histórico U09 permanecem pendentes. |
-| API e interface | U06 envia ordenação por distância quando solicitada e apresenta o fallback informado pela API. Foram realizados testes de sintaxe, testes MVC do controller e verificações manuais anteriores com stub HTTP; o fluxo integrado de navegador com Java/MySQL ainda não foi executado nesta sessão. |
+| API e interface | U06 apresenta o fallback de distância informado pela API. A homologação final com Brave, Java e MySQL descartável, separada dos testes históricos com stub, está registrada em [docs/U06-HOMOLOGACAO.md](docs/U06-HOMOLOGACAO.md). |
 | Testes, agentes e ambiente | Build Maven e testes Java presentes em `backend/`; evidências e limites históricos em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). `AGENTS.md` documenta orientações para agentes, **não comprova um agente instalado**. |
 | Governança GitHub | `main` e `develop` protegidas por regras de PR/revisão. PRs #5–#8 foram integrados à `develop`; PR [#9](https://github.com/PharmaFind/PharmaFind/pull/9) foi **aprovado pela Tainá e integrado à `main` em 16/11/2026**. |
 | Trabalho rastreado | Unidades U01–U08 em Issues #10–#17, histórico U09 [#19](https://github.com/PharmaFind/PharmaFind/issues/19), auditoria frontend U10 [#20](https://github.com/PharmaFind/PharmaFind/issues/20) e revisão documental [#18](https://github.com/PharmaFind/PharmaFind/issues/18). Responsáveis de implementação ainda não confirmados. |
@@ -68,15 +68,15 @@ O estado da interface acima está publicado na branch da PR #43 e ainda não rep
 | Testes | JUnit/Spring Boot Test para backend; testes JavaScript e de interface a definir na U07. |
 | Organização | GitHub Issues, Kanban, branches `feature/*`, PR para `develop`, revisão humana. |
 
-As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface da branch local `feature/15-interface-mvp` consome os contratos U03/U04 descritos em [docs/API.md](docs/API.md); localização U05 e histórico U09 não fazem parte desta alteração. As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
+As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface da branch publicada `feature/15-interface-mvp` consome os contratos U03/U04 descritos em [docs/API.md](docs/API.md); localização U05 e histórico U09 não fazem parte desta alteração. As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
 
 ## 5. Como executar **o que realmente existe**
 
-### Frontend HTML/JavaScript integrado à API (U06, branch local)
+### Frontend HTML/JavaScript integrado à API (U06, PR #43)
 
-Esta integração existe somente na cópia local da branch `feature/15-interface-mvp`; ainda não está disponível ao clonar `develop`. Sem trocar de branch, inicie um servidor estático local (por exemplo, o **Live Server** do VS Code na porta `5501`) e abra `http://localhost:5501/frontend/consulta.html` quando a raiz servida for o repositório, ou `http://localhost:5501/consulta.html` quando for `frontend/`. Não abra a página por `file://`. A consulta precisa do backend ativo em `http://localhost:8080` e de uma base configurada conforme [`backend/README.md`](backend/README.md). A API permite para desenvolvimento somente as origens `http://localhost:5501` e `http://127.0.0.1:5501`.
+Esta integração está publicada na branch `feature/15-interface-mvp`, na PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43); a disponibilidade em `develop` depende do merge humano. Nessa branch, inicie um servidor estático local (por exemplo, o **Live Server** do VS Code na porta `5501`) e abra `http://localhost:5501/frontend/consulta.html` quando a raiz servida for o repositório, ou `http://localhost:5501/consulta.html` quando for `frontend/`. Não abra a página por `file://`. A consulta precisa do backend ativo em `http://localhost:8080` e de uma base configurada conforme [`backend/README.md`](backend/README.md). A API permite para desenvolvimento somente as origens `http://localhost:5501` e `http://127.0.0.1:5501`.
 
-Na branch local, a busca chama `GET /api/v1/medicamentos?termo=...`; selecionar uma apresentação chama `POST /api/v1/medicamentos/{id}/comparacao`. Métricas nulas aparecem como “Não calculável”, ofertas indisponíveis ficam separadas e avisos/falhas da API são apresentados sem detalhes internos. Distância real e histórico permanecem fora desta integração.
+Na branch da PR, a busca chama `GET /api/v1/medicamentos?termo=...`; selecionar uma apresentação chama `POST /api/v1/medicamentos/{id}/comparacao`. Métricas nulas aparecem como “Não calculável”, ofertas indisponíveis ficam separadas e avisos/falhas da API são apresentados sem detalhes internos. Distância real e histórico permanecem fora desta integração.
 
 O backend e os comandos Maven estão em [`backend/README.md`](backend/README.md). A aplicação pode iniciar sem banco; isso não comprova persistência operacional. Os testes JDBC efetivamente executados em banco descartável estão em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md).
 
@@ -117,7 +117,7 @@ PharmaFind/
 └── README.md
 ```
 
-O diretório `backend/` contém a API Java/JDBC U03/U04. A integração de interface U06 está na branch local `feature/15-interface-mvp`, ainda sem revisão ou merge. A interface de distância e o histórico pertencem às Issues U05/U09.
+O diretório `backend/` contém a API Java/JDBC U03/U04. A integração de interface U06 está publicada na branch `feature/15-interface-mvp`, ainda sujeita à revisão humana e ao merge da PR #43. A interface de distância e o histórico pertencem às Issues U05/U09.
 
 ## 7. Equipe
 
@@ -152,4 +152,4 @@ Foram adicionadas apresentação própria e identidade única do medicamento, do
 e integridade diária de histórico. Bases existentes usam 003a/003b; remover USUARIO exige etapa
 separada, tabela vazia, ausência de dependências, backup e aprovação do alvo não descartável.
 Ver [migração e recuperação](database/README.md) e [execuções reais](database/tests/RESULTADOS.md).
-Nenhum banco preexistente da equipe foi migrado por esta entrega. A API JDBC foi homologada em instância descartável; a interface U06 foi exercitada no navegador contra um stub local, não contra a API Java/MySQL na mesma sessão.
+Nenhum banco preexistente da equipe foi migrado por esta entrega. Os testes históricos com stub não comprovavam integração. A rodada final U06 usa navegador, Java e MySQL simultaneamente em ambiente descartável: [reprodução e resultados](docs/U06-HOMOLOGACAO.md).

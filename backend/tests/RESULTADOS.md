@@ -397,3 +397,18 @@ que cria novos identificadores de commit. O código correspondente é
 incluindo os que não foram alterados. Os commits locais originais são preservados em
 `feature/12-13-homologacao-backend-local`; a feature solicitada acompanha a publicação.
 O PR descreve os commits efetivamente publicados. Não houve force push ou reset.
+
+## Homologação final U06 / PR #43 — 29/11/2026
+
+A rodada integrada acrescenta Brave headless e frontend HTTP ao harness deste
+diretório, mantendo MySQL descartável com identidade conferida e conta SELECT
+no JAR. O comando é `python -u backend/tests/homologar.py --browser`; ele executa
+os testes JavaScript, `mvn -B -ntp clean test`, `mvn -B -ntp package`, HTTP real,
+CORS e navegador, incluindo interrupção/recuperação dos serviços próprios.
+
+Os resultados finais, a matriz e as falhas de preparação estão em
+[U06-HOMOLOGACAO.md](../../docs/U06-HOMOLOGACAO.md); o relatório resumido fica em
+[docs/evidencias/u06/report.json](../../docs/evidencias/u06/report.json).
+As contagens anteriores permanecem históricas. Os testes controlados com stub
+são complementares; não substituem a execução simultânea de navegador, Java e
+MySQL registrada na rodada final. Revisão humana e merge não foram executados.

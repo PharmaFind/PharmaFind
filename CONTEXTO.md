@@ -263,3 +263,18 @@ em instância temporária isolada; CT17 foi revertido e os hashes dos dados fora
 Evidências em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). Os registros anteriores
 datados permanecem históricos. Não há endpoints de negócio, motor de preços ou frontend integrado.
 Reprodução por outro integrante e revisão humana independente continuam pendentes.
+
+## Homologação final da interface U06 — 29/11/2026, PR #43
+
+Este registro sucede as descrições históricas de ausência de endpoints e os testes
+anteriores de interface com stub. A implementação de busca/seleção/comparação está
+publicada em `feature/15-interface-mvp`, na PR #43 para `develop`. A homologação final
+usa Brave, frontend HTTP, JAR Java e MySQL descartável simultaneamente; roteiro,
+matriz, hashes e capturas estão em [docs/U06-HOMOLOGACAO.md](docs/U06-HOMOLOGACAO.md).
+Respostas malformadas, concorrência e timeout têm testes complementares com stub,
+identificados separadamente. A validação do contrato e a preservação dos controles
+de ordenação corrigem os defeitos residuais do commit `42643dd`.
+
+Publicação e validação técnica não equivalem a revisão humana, merge ou encerramento
+da Issue #15. A consulta por preço funciona sem localização e após GPS negado;
+proximidade real continua dependente da U05, e histórico/gráfico da U09.

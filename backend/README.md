@@ -84,3 +84,22 @@ Ao terminar, os processos próprios são encerrados; datadir, logs, XMLs Surefir
 No relatório, `raw` preserva o JSON HTTP original; decimais da cópia interpretada
 `response` são strings para preservar a precisão. Resultados reais e limites em
 [`tests/RESULTADOS.md`](tests/RESULTADOS.md).
+
+## Homologação integrada da U06 / PR #43
+
+Na raiz, execute `python -u backend/tests/homologar.py --browser`. O mesmo harness
+executa `node --check frontend/consulta.js`, os testes de contrato com `node --test`,
+os dois comandos Maven acima e os testes HTTP. Enquanto o JAR e o MySQL descartável
+estão ativos, serve `frontend/` na porta 5501 e controla Brave headless por CDP.
+As portas 8080 e 5501 devem estar livres; nenhum serviço existente é encerrado.
+Requer Brave no caminho padrão e `websocket-client`, já usado nos roteiros U10;
+Python/Node são ferramentas de teste, não dependências do frontend em execução.
+
+O navegador usa a URL real da aplicação, sem interceptação no fluxo principal.
+Somente cenários complementares de respostas inválidas, concorrência e timeout
+substituem `fetch`, restaurado antes dos testes de interrupção real dos serviços.
+O harness verifica os hashes após o navegador e após recuperar MySQL/API e encerra
+somente seus processos. Uma rodada completa aprovada exporta relatório resumido
+e quatro capturas para `docs/evidencias/u06/`; logs e datadir ficam em `%TEMP%`.
+`--reuse-jar` serve apenas para depurar o roteiro e não substitui a homologação final.
+Ver [matriz, resultados e limitações](../docs/U06-HOMOLOGACAO.md).

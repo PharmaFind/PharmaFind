@@ -55,7 +55,13 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--mysql-bin", type=Path,
                         default=Path("C:/Program Files/MySQL/MySQL Server 8.0/bin"))
+    parser.add_argument("--browser", action="store_true",
+                        help="Homologar U06 no Brave com frontend :5501 e API :8080 (portas devem estar livres)")
+    parser.add_argument("--reuse-jar", action="store_true",
+                        help="Depurar apenas o harness com JAR já construído; não substitui a rodada final Maven")
     args = parser.parse_args()
+    if args.browser:
+        from homologar_u06 import BrowserQA
     for tool in ("mysqld", "mysql", "mysqladmin"):
         require((args.mysql_bin / (tool + ".exe")).is_file(), f"Ferramenta ausente: {tool}")
     maven = shutil.which("mvn.cmd") or shutil.which("mvn")
@@ -65,15 +71,24 @@ def main():
     report = {"inicioUtc": datetime.now(timezone.utc).isoformat(), "http": [], "maven": []}
     report["baseCommit"] = subprocess.check_output(["git", "rev-parse", "HEAD"], cwd=ROOT, text=True).strip()
     report["branch"] = subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip()
+    report["sourceHashes"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in (
+        "frontend/consulta.js", "frontend/tests/consulta.test.cjs", "backend/tests/homologar.py",
+        "backend/tests/homologar_u06.py")}
+    report["sourceGitBlobs"] = {name: subprocess.check_output(["git", "hash-object", name],
+        cwd=ROOT, text=True).strip() for name in report["sourceHashes"]}
     before_log = BACKEND / "target/homologacao-regressao-antes.log"
     if before_log.exists():
         shutil.copyfile(before_log, output / before_log.name)
-    mysql_process = app = None
+    mysql_process = app = browser = None
     handles = []
     # Não herdar credenciais/conexões nem flags de debug da sessão do operador.
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("DB_", "SPRING_", "LOGGING_")) and k not in ("DEBUG", "MYSQL_PWD")}
     db_port, http_port = free_port(), free_port()
+    if args.browser:
+        http_port = 8080
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", http_port))
     report.update(mysqlPort=db_port, httpPort=http_port)
 
     def sql(statement, database=None):
@@ -154,6 +169,16 @@ def main():
         return result
 
     try:
+        if args.browser:
+            for command in (["node", "--check", "frontend/consulta.js"],
+                            ["node", "--test", "frontend/tests/consulta.test.cjs"]):
+                result = subprocess.run(command, cwd=ROOT, env=env, text=True, encoding="utf-8",
+                                        capture_output=True, timeout=30)
+                require(result.returncode == 0, "Falha nos testes JavaScript: " + " ".join(command))
+                if "--test" in command:
+                    (output / "frontend.tap").write_text(result.stdout, encoding="utf-8")
+                    report["frontendTests"] = {key: int(re.search(r"^# " + key + r" (\d+)$", result.stdout, re.M)[1])
+                        for key in ("tests", "pass", "fail", "cancelled", "skipped")}
         for command in (["java", "-version"], [maven, "-version"], [str(args.mysql_bin / "mysqld.exe"), "--version"]):
             result = subprocess.run(command, cwd=BACKEND, env=env, text=True, capture_output=True, timeout=30)
             require(result.returncode == 0, "Falha ao consultar versão")
@@ -190,7 +215,8 @@ def main():
             "GRANT SELECT ON pharmafind_test.* TO 'pf_http'@'127.0.0.1';")
         db_env = dict(env, DB_URL=f"jdbc:mysql://127.0.0.1:{db_port}/pharmafind_test?connectTimeout=1000&socketTimeout=2000&allowPublicKeyRetrieval=true&useSSL=false",
                       DB_USERNAME="pf_test", DB_PASSWORD=password, DB_TEST_EXCLUSIVE="true")
-        for goals in (("clean", "test"), ("package",)):
+        report["buildReused"] = args.reuse_jar
+        for goals in (() if args.reuse_jar else (("clean", "test"), ("package",))):
             label = "-".join(goals)
             print(f"Maven {label} com MySQL real...", flush=True)
             started = time.time()
@@ -277,6 +303,12 @@ def main():
         report["afterHttpHashes"] = hashes()
         require(report["beforeHttpHashes"] == report["afterHttpHashes"], "GET/POST alteraram os dados")
         report["httpHealthy"] = "passed"
+        if args.browser:
+            browser = BrowserQA(ROOT, output, report)
+            browser.healthy()
+            browser.controlled()
+            report["afterBrowserHashes"] = hashes()
+            require(report["beforeHttpHashes"] == report["afterBrowserHashes"], "Navegador alterou os dados")
         # Falha de conexão real: encerra exclusivamente o mysqld iniciado acima.
         result = subprocess.run([str(args.mysql_bin / "mysqladmin.exe"), "--no-defaults", "--host=127.0.0.1",
                 f"--port={db_port}", "--user=root", "--skip-password", "shutdown"], env=env, capture_output=True, timeout=30)
@@ -286,12 +318,44 @@ def main():
         search("Dipi", 503)
         http("/1001", status=503)
         compare(1001, status=503)
+        if browser:
+            browser.failure("mysql-indisponivel", "temporariamente indisponíveis")
+            mysql_process = subprocess.Popen(mysql_process.args, env=env, stdout=db_log, stderr=subprocess.STDOUT)
+            deadline = time.monotonic() + 60
+            while True:
+                try:
+                    sql("SELECT 1;")
+                    break
+                except AssertionError:
+                    require(mysql_process.poll() is None and time.monotonic() < deadline, "MySQL não reiniciou")
+                    time.sleep(.3)
+            browser.recovery("mysql-restabelecido")
+            app_command = app.args
+            stop(app)
+            browser.failure("api-indisponivel", "conectar à API")
+            app = subprocess.Popen(app_command, cwd=BACKEND, env=app_env, stdout=app_log, stderr=subprocess.STDOUT)
+            deadline = time.monotonic() + 60
+            while True:
+                try:
+                    with socket.create_connection(("127.0.0.1", http_port), timeout=.3):
+                        break
+                except OSError:
+                    require(app.poll() is None and time.monotonic() < deadline, "API não reiniciou")
+                    time.sleep(.3)
+            browser.recovery("api-restabelecida")
+            browser.js("true")
+            require(not any(e["method"] == "Runtime.exceptionThrown" for e in browser.events),
+                    "Exceção JavaScript não tratada no navegador")
+            report["afterRecoveryHashes"] = hashes()
+            require(report["beforeHttpHashes"] == report["afterRecoveryHashes"], "Recuperação alterou os dados")
         report["result"] = "passed"
     except Exception as error:
         report["result"] = "failed"
         report["failure"] = f"{type(error).__name__}: {error}"
         raise
     finally:
+        if browser:
+            browser.close()
         stop(app)
         if mysql_process and mysql_process.poll() is None:
             subprocess.run([str(args.mysql_bin / "mysqladmin.exe"), "--no-defaults", "--host=127.0.0.1",
@@ -306,7 +370,15 @@ def main():
         report["processesStopped"] = all(p is None or p.poll() is not None for p in (app, mysql_process))
         report["fimUtc"] = datetime.now(timezone.utc).isoformat()
         (output / "report.json").write_text(json.dumps(report, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
-        print(json.dumps({k: v for k, v in report.items() if k not in ("http", "versions")}, ensure_ascii=True), flush=True)
+        if args.browser and not args.reuse_jar and report.get("result") == "passed":
+            evidence = ROOT / "docs/evidencias/u06"
+            evidence.mkdir(parents=True, exist_ok=True)
+            compact = {k: v for k, v in report.items() if k != "http"}
+            compact["httpChecks"] = len(report["http"])
+            (evidence / "report.json").write_text(json.dumps(compact, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
+            for screenshot in output.glob("*.png"):
+                shutil.copyfile(screenshot, evidence / screenshot.name)
+        print(json.dumps({k: v for k, v in report.items() if k not in ("http", "versions", "browser")}, ensure_ascii=True), flush=True)
         print(f"Resultado: {report.get('result')}; requisições HTTP: {len(report['http'])}; relatório: {output / 'report.json'}", flush=True)
 
 

@@ -17,7 +17,7 @@ let buscaAgendada = null;
 let comparacaoEmAndamento = null;
 let medicamentoSelecionado = null;
 let ordenacaoSelecionada = "preco";
-let restaurarFocoOrdenacao = false;
+let comparisonContent = null;
 
 class ErroApi extends Error {
   constructor(status) {
@@ -26,14 +26,28 @@ class ErroApi extends Error {
   }
 }
 
+class ErroResposta extends Error {}
+class ErroConexao extends Error {}
+
 async function consultarApi(url, opcoes = {}) {
-  const resposta = await fetch(url, opcoes);
+  let resposta;
+  try {
+    resposta = await fetch(url, {
+      ...opcoes,
+      signal: AbortSignal.any([opcoes.signal, AbortSignal.timeout(15000)].filter(Boolean))
+    });
+  } catch (erro) {
+    if (erro.name === "AbortError") throw erro;
+    throw new ErroConexao(erro.name === "TimeoutError" ? "tempo" : "rede");
+  }
   if (!resposta.ok) throw new ErroApi(resposta.status);
 
   try {
     return await resposta.json();
-  } catch {
-    throw new Error("A API retornou uma resposta inválida.");
+  } catch (erro) {
+    if (erro.name === "AbortError") throw erro;
+    if (erro.name === "TimeoutError") throw new ErroConexao("tempo");
+    throw new ErroResposta("A API retornou um JSON inválido. Tente novamente.");
   }
 }
 
@@ -41,58 +55,68 @@ function mensagemDeErro(erro, acao) {
   if (erro.status === 400) return "A consulta contém dados inválidos. Revise e tente novamente.";
   if (erro.status === 404) return "O medicamento selecionado não foi encontrado. Faça uma nova pesquisa.";
   if (erro.status === 503) return "Os dados estão temporariamente indisponíveis. Tente novamente.";
-  if (erro instanceof TypeError) {
+  if (erro instanceof ErroConexao) {
+    if (erro.message === "tempo") return "A consulta demorou mais que o esperado. Tente novamente.";
     return "Não foi possível conectar à API. Verifique se o backend está em execução.";
   }
-  return erro.message || `Não foi possível ${acao}. Tente novamente.`;
+  if (erro instanceof ErroResposta) return erro.message;
+  if (erro instanceof ErroApi) return "A API não conseguiu concluir a solicitação. Tente novamente.";
+  return `Não foi possível ${acao}. Tente novamente.`;
+}
+
+function objetoValido(valor) {
+  return valor !== null && typeof valor === "object" && !Array.isArray(valor);
+}
+
+function medicamentoValido(medicamento) {
+  return objetoValido(medicamento) && Number.isInteger(medicamento.id) && medicamento.id > 0
+    && ["nome", "dosagem", "apresentacao"].every((chave) =>
+      typeof medicamento[chave] === "string" && medicamento[chave].trim().length > 0);
 }
 
 function validarRespostaBusca(dados) {
-  if (!dados || !Array.isArray(dados.medicamentos)
+  if (!objetoValido(dados) || !Array.isArray(dados.medicamentos)
       || !Number.isInteger(dados.quantidade)
       || dados.quantidade < 0
       || dados.quantidade !== dados.medicamentos.length
-      || !dados.medicamentos.every((medicamento) => Number.isInteger(medicamento.id)
-        && medicamento.id > 0
-        && typeof medicamento.nome === "string"
-        && typeof medicamento.dosagem === "string"
-        && typeof medicamento.apresentacao === "string")) {
-    throw new Error("A API retornou uma lista de medicamentos inválida.");
+      || !dados.medicamentos.every(medicamentoValido)
+      || new Set(dados.medicamentos.map((medicamento) => medicamento.id)).size !== dados.quantidade) {
+    throw new ErroResposta("A API retornou uma lista de medicamentos incompatível. Tente novamente.");
   }
   return dados.medicamentos;
 }
 
 function validarRespostaComparacao(dados, medicamentoId) {
   const resumo = dados && dados.resumo;
-  const metricasValidas = resumo
+  const monetarioValido = (valor) => typeof valor === "number" && Number.isFinite(valor)
+    && valor > 0 && valor <= 99999999.99;
+  const metricasValidas = objetoValido(resumo)
     && Number.isInteger(resumo.totalOfertas)
     && resumo.totalOfertas >= 0
     && Number.isInteger(resumo.totalDisponiveis)
     && resumo.totalDisponiveis >= 0
     && resumo.totalDisponiveis <= resumo.totalOfertas
-    && ["menorPreco", "mediaPreco", "economiaPotencial"].every((chave) =>
-      resumo[chave] === null || (typeof resumo[chave] === "number"
-        && Number.isFinite(resumo[chave]) && resumo[chave] >= 0));
+    && (resumo.totalDisponiveis === 0
+      ? ["menorPreco", "mediaPreco", "economiaPotencial"].every((chave) => resumo[chave] === null)
+      : monetarioValido(resumo.menorPreco) && monetarioValido(resumo.mediaPreco)
+        && resumo.mediaPreco >= resumo.menorPreco
+        && typeof resumo.economiaPotencial === "number" && Number.isFinite(resumo.economiaPotencial)
+        && resumo.economiaPotencial >= 0 && resumo.economiaPotencial <= 99999999.99);
   const ofertasValidas = (ofertas) => Array.isArray(ofertas) && ofertas.every((oferta) =>
-    oferta
+    objetoValido(oferta)
       && Number.isInteger(oferta.ofertaId) && oferta.ofertaId > 0
       && Number.isInteger(oferta.farmaciaId) && oferta.farmaciaId > 0
       && typeof oferta.disponivel === "boolean"
-      && (oferta.preco === null
-        || (typeof oferta.preco === "number" && Number.isFinite(oferta.preco)))
-      && oferta.farmacia
+      && monetarioValido(oferta.preco)
+      && objetoValido(oferta.farmacia)
       && typeof oferta.farmacia.nome === "string"
       && typeof oferta.farmacia.endereco === "string"
-      && (oferta.dataAtualizacao === null || typeof oferta.dataAtualizacao === "string")
+      && dataAtualizacaoValida(oferta.dataAtualizacao)
       && (oferta.distanciaKm === null
         || (typeof oferta.distanciaKm === "number" && Number.isFinite(oferta.distanciaKm) && oferta.distanciaKm >= 0))
       && typeof oferta.menorPreco === "boolean"
-      && (oferta.farmacia.horarioAbertura === null
-        || (typeof oferta.farmacia.horarioAbertura === "string"
-          && /^\d{2}:\d{2}$/.test(oferta.farmacia.horarioAbertura)))
-      && (oferta.farmacia.horarioFechamento === null
-        || (typeof oferta.farmacia.horarioFechamento === "string"
-          && /^\d{2}:\d{2}$/.test(oferta.farmacia.horarioFechamento))));
+      && horarioValido(oferta.farmacia.horarioAbertura)
+      && horarioValido(oferta.farmacia.horarioFechamento));
 
   const ofertasDisponiveis = dados?.ofertasDisponiveis;
   const ofertasIndisponiveis = dados?.ofertasIndisponiveis;
@@ -103,28 +127,41 @@ function validarRespostaComparacao(dados, medicamentoId) {
     && resumo?.totalOfertas === ofertasDisponiveis.length + ofertasIndisponiveis.length
     && resumo?.totalDisponiveis === ofertasDisponiveis.length
     && ofertasIndisponiveis.every((oferta) => !oferta.menorPreco)
-    && ofertasDisponiveis.every((oferta) =>
-      oferta.preco === null || (typeof oferta.preco === "number" && oferta.preco > 0));
+    // Conferir os destaques contra o indicador recebido, sem recalcular o motor de preços.
+    && ofertasDisponiveis.every((oferta) => oferta.preco >= resumo.menorPreco
+      && oferta.menorPreco === (oferta.preco === resumo.menorPreco))
+    && (ofertasDisponiveis.length === 0 || ofertasDisponiveis.some((oferta) => oferta.menorPreco));
 
-  const idsUnicos = new Set([
-    ...(ofertasDisponiveis || []).map((oferta) => oferta.ofertaId),
-    ...(ofertasIndisponiveis || []).map((oferta) => oferta.ofertaId)
-  ]);
-  const totalOfertas = (ofertasDisponiveis?.length || 0) + (ofertasIndisponiveis?.length || 0);
-
-  if (!dados || !dados.medicamento || String(dados.medicamento.id) !== String(medicamentoId)
+  if (!objetoValido(dados) || !medicamentoValido(dados.medicamento) || dados.medicamento.id !== medicamentoId
       || !metricasValidas
       || !listasConsistentes
-      || idsUnicos.size !== totalOfertas
       || !Array.isArray(dados.avisos)
       || !dados.avisos.every((aviso) => typeof aviso === "string")
       || !["preco", "distancia"].includes(dados.ordenacaoSolicitada)
       || !["preco", "distancia"].includes(dados.ordenacaoAplicada)
-      || !dados.localizacao
+      || !objetoValido(dados.localizacao)
       || typeof dados.localizacao.status !== "string") {
-    throw new Error("A API retornou uma comparação inválida.");
+    throw new ErroResposta("A API retornou uma comparação incompatível. Tente novamente.");
+  }
+  const ofertas = [...ofertasDisponiveis, ...ofertasIndisponiveis];
+  if (["ofertaId", "farmaciaId"].some((chave) =>
+    new Set(ofertas.map((oferta) => oferta[chave])).size !== ofertas.length)) {
+    throw new ErroResposta("A API retornou ofertas duplicadas. Tente novamente.");
   }
   return dados;
+}
+
+function horarioValido(valor) {
+  return valor === null || (typeof valor === "string" && /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(valor));
+}
+
+function dataAtualizacaoValida(valor) {
+  if (valor === null) return true;
+  if (typeof valor !== "string"
+      || !/^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:[0-5]\d(?:\.\d{1,9})?(?:Z|[+-](?:[01]\d|2[0-3]):[0-5]\d)$/.test(valor)) return false;
+  const dia = new Date(`${valor.slice(0, 10)}T00:00:00Z`);
+  return !Number.isNaN(dia.getTime()) && dia.toISOString().slice(0, 10) === valor.slice(0, 10)
+    && !Number.isNaN(new Date(valor).getTime());
 }
 
 function formatarPreco(valor) {
@@ -138,8 +175,8 @@ function formatarPreco(valor) {
 function formatarDataAtualizacao(valor) {
   if (valor === null) return "Data de atualização não disponível";
   const data = new Date(valor);
-  if (typeof valor !== "string" || Number.isNaN(data.getTime())) {
-    throw new Error("A API retornou uma data de atualização inválida.");
+  if (!dataAtualizacaoValida(valor)) {
+    throw new ErroResposta("A API retornou uma data de atualização inválida.");
   }
   return `Atualizado em ${data.toLocaleString("pt-BR", {
     timeZone: "America/Sao_Paulo",
@@ -149,6 +186,9 @@ function formatarDataAtualizacao(valor) {
 }
 
 function formatarHorarioFarmacia(abertura, fechamento) {
+  if (!horarioValido(abertura) || !horarioValido(fechamento)) {
+    throw new ErroResposta("A API retornou um horário inválido.");
+  }
   if (abertura && fechamento) return `Horário: ${abertura} às ${fechamento}`;
   if (abertura) return `Horário: abre às ${abertura}`;
   if (fechamento) return `Horário: fecha às ${fechamento}`;
@@ -180,23 +220,16 @@ function limparSelecao() {
   cancelarComparacao();
   medicamentoSelecionado = null;
   ordenacaoSelecionada = "preco";
-  restaurarFocoOrdenacao = false;
   comparisonPanel.hidden = true;
   comparisonPanel.setAttribute("aria-busy", "false");
   comparisonPanel.replaceChildren();
+  comparisonContent = null;
   searchStep.hidden = false;
-}
-
-function restaurarFocoDoSeletor() {
-  if (!restaurarFocoOrdenacao) return;
-  const seletor = document.getElementById("ordenacaoOfertas");
-  if (seletor) seletor.focus();
-  restaurarFocoOrdenacao = false;
 }
 
 async function atualizarProdutos() {
   cancelarBusca();
-  const termo = searchInput.value.toLocaleLowerCase("pt-BR").trim().slice(0, 100);
+  const termo = searchInput.value.trim().slice(0, 100);
   productsGrid.replaceChildren();
   initialState.hidden = Boolean(termo);
   emptyState.hidden = true;
@@ -316,7 +349,6 @@ function criarControlesComparacao(medicamento) {
   seletor.value = ordenacaoSelecionada;
   seletor.addEventListener("change", () => {
     ordenacaoSelecionada = seletor.value;
-    restaurarFocoOrdenacao = true;
     void consultarComparacao(medicamento);
   });
 
@@ -328,9 +360,11 @@ function criarControlesComparacao(medicamento) {
 }
 
 function prepararPainelComparacao(medicamento) {
+  comparisonContent = criarElemento("div", "comparison-content");
   comparisonPanel.replaceChildren(
     criarCabecalhoComparacao(medicamento),
-    criarControlesComparacao(medicamento)
+    criarControlesComparacao(medicamento),
+    comparisonContent
   );
 }
 
@@ -354,7 +388,7 @@ function adicionarResumo(resumo) {
     );
     grade.appendChild(cartao);
   });
-  comparisonPanel.append(titulo, grade);
+  comparisonContent.append(titulo, grade);
 }
 
 function criarCartaoOferta(oferta) {
@@ -388,38 +422,37 @@ function adicionarListaOfertas(titulo, ofertas, classe) {
   lista.className = `offers-list ${classe}`;
   ofertas.forEach((oferta) => lista.appendChild(criarCartaoOferta(oferta)));
   secao.appendChild(lista);
-  comparisonPanel.appendChild(secao);
+  comparisonContent.appendChild(secao);
 }
 
 function renderizarComparacao(dados, medicamento) {
-  prepararPainelComparacao(medicamento);
+  comparisonContent.replaceChildren();
   adicionarResumo(dados.resumo);
 
   if (dados.avisos.length) {
     const avisos = document.createElement("ul");
     avisos.className = "api-notices";
     dados.avisos.forEach((aviso) => avisos.appendChild(criarElemento("li", "", aviso)));
-    comparisonPanel.appendChild(avisos);
+    comparisonContent.appendChild(avisos);
   }
 
   if (dados.ordenacaoSolicitada !== dados.ordenacaoAplicada) {
     const aplicada = dados.ordenacaoAplicada === "preco" ? "menor preço" : "distância";
-    comparisonPanel.appendChild(
+    comparisonContent.appendChild(
       criarElemento("p", "sort-applied", `Ordenação aplicada: ${aplicada}.`)
     );
   }
 
   if (dados.ofertasDisponiveis.length === 0 && dados.ofertasIndisponiveis.length === 0) {
-    comparisonPanel.appendChild(criarElemento("p", "empty-message", "Nenhuma oferta cadastrada."));
+    comparisonContent.appendChild(criarElemento("p", "empty-message", "Nenhuma oferta cadastrada."));
     return;
   }
   if (dados.ofertasDisponiveis.length === 0) {
-    comparisonPanel.appendChild(criarElemento("p", "empty-message", "Nenhuma oferta disponível."));
+    comparisonContent.appendChild(criarElemento("p", "empty-message", "Nenhuma oferta disponível."));
   }
 
   adicionarListaOfertas("Ofertas disponíveis", dados.ofertasDisponiveis, "available-offers");
   adicionarListaOfertas("Ofertas indisponíveis", dados.ofertasIndisponiveis, "unavailable-offers");
-  restaurarFocoDoSeletor();
 }
 
 async function consultarComparacao(medicamento) {
@@ -429,8 +462,7 @@ async function consultarComparacao(medicamento) {
   medicamentoSelecionado = medicamento;
   comparisonPanel.hidden = false;
   comparisonPanel.setAttribute("aria-busy", "true");
-  prepararPainelComparacao(medicamento);
-  comparisonPanel.appendChild(criarElemento("p", "empty-message comparison-loading", "Consultando ofertas..."));
+  comparisonContent.replaceChildren(criarElemento("p", "empty-message comparison-loading", "Consultando ofertas..."));
 
   try {
     const dados = await consultarApi(
@@ -448,16 +480,13 @@ async function consultarComparacao(medicamento) {
     renderizarComparacao(validarRespostaComparacao(dados, medicamento.id), medicamento);
   } catch (erro) {
     if (erro.name === "AbortError" || comparacaoEmAndamento !== controller) return;
-    prepararPainelComparacao(medicamento);
-    comparisonPanel.appendChild(
+    comparisonContent.replaceChildren(
       criarElemento("p", "empty-message query-error", mensagemDeErro(erro, "consultar as ofertas"))
     );
-    restaurarFocoDoSeletor();
   } finally {
     if (comparacaoEmAndamento === controller) {
       comparacaoEmAndamento = null;
       comparisonPanel.setAttribute("aria-busy", "false");
-      restaurarFocoDoSeletor();
     }
   }
 }
@@ -467,8 +496,9 @@ function selecionarMedicamento(medicamento) {
   cancelarBusca();
   searchStep.hidden = true;
   comparisonPanel.hidden = false;
-  comparisonPanel.focus();
   ordenacaoSelecionada = "preco";
+  prepararPainelComparacao(medicamento);
+  comparisonPanel.focus();
   void consultarComparacao(medicamento);
 }
 

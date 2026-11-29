@@ -1,6 +1,6 @@
 # PharmaFind — Contratos HTTP/JSON do PharmaFind (alinhados à SPEC v1.1)
 
-**Status:** busca e consulta por ID (U03, PR #39) e comparação (U04, PR #40) integradas à `develop`; homologação e correções em `feature/12-13-homologacao-backend`, com evidências em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A integração U06 está na branch `feature/15-interface-mvp` submetida ao PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana ou merge. Histórico (U09) permanece proposto.
+**Status:** busca, comparação e interface (U03/U04/U06) integradas à `develop` pelo PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43). Localização U05 foi corrigida e homologada tecnicamente no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), direcionado à `develop` e aguardando revisão humana; resultados estão em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). Histórico U09 permanece proposto.
 **Documento de referência:** [SPEC v1.1](SPEC.md). **Registro inicial:** 12/11/2026. **Refinamento:** 16/11/2026.  
 **Arquitetura aprovada pela coordenação em 23/11/2026:** Java 21 + Spring Boot / Spring Web + Spring JDBC + Maven + MySQL; API consumida por **HTML/CSS/JavaScript sem React/Vite**, conforme ADRs 001/004 e a não adoção de React registrada no ADR 006. A comparação usa `BigDecimal` no motor; não altera dados.
 
@@ -20,7 +20,7 @@
 |---|---|---|---|
 | `GET` | `/api/v1/medicamentos?termo={texto}` | Buscar lista de medicamentos por nome completo ou parcial, sem ofertas. | RF01–RF03, RF25, RN06 |
 | `GET` | `/api/v1/medicamentos/{id}` | Ler detalhes de um medicamento específico para seleção. | RF03–RF04, RF26, RN06 |
-| `POST` | `/api/v1/medicamentos/{id}/comparacao` | **Consulta sem alteração de dados**: obter ofertas e resumo econômico; nesta etapa, localização/distância ficam indisponíveis e a ordenação aplicada é por preço. | RF05–RF23, RF30–RF34, RN01–RN12 |
+| `POST` | `/api/v1/medicamentos/{id}/comparacao` | **Consulta sem alteração de dados**: obter ofertas, resumo econômico e distâncias opcionais por CEP mapeado ou GPS autorizado. | RF05–RF23, RF30–RF34, RN01–RN12 |
 | `GET` | `/api/v1/medicamentos/{id}/historico?farmaciaId={id}` | Ler histórico temporal **fictício** de uma oferta medicamento/farmácia, sem modificar preços. | RF35–RF38, RN13/RN14, U09 (#19) |
 
 **Por que POST para comparação?** Transporta parâmetros opcionais no corpo, sem expor coordenadas precisas na URL. O endpoint é de leitura (não cria pedido nem modifica ofertas).
@@ -119,9 +119,9 @@ Accept: application/json
 }
 ```
 
-`{}` e corpo ausente são aceitos como equivalentes (ordenar por preço, sem localização).
+`{}`, o JSON `null` e o corpo ausente são aceitos como equivalentes (ordenar por preço, sem localização). `ordenacao` aceita `preco` ou `distancia`. Sem localização válida, solicitação por distância é respondida por preço com aviso. Com CEP mapeado ou GPS válido, `status: "calculavel"` e distâncias são calculadas apenas para farmácias com coordenadas válidas.
 
-`{}` e corpo ausente são aceitos. `ordenacao` aceita `preco` ou `distancia`. Sem localização válida, solicitação por distância é respondida por preço com aviso. Com CEP mapeado ou GPS válido, `status: "calculavel"` e distâncias são calculadas apenas para farmácias com coordenadas válidas.
+Um objeto `localizacao` vazio, de tipo incompatível ou sem `origem` é inválido. Os dados de GPS e CEP são mutuamente exclusivos; coordenadas devem ser números JSON, não textos numéricos. O frontend mantém somente o CEP em `sessionStorage` durante a sessão; coordenadas GPS permanecem em memória e não são gravadas no banco.
 
 O corpo deve conter um único documento JSON. Conteúdo adicional após o objeto
 (por exemplo, `{} {}` ou `{} lixo`) recebe `400 PARAMETRO_INVALIDO`.
@@ -163,11 +163,11 @@ ID e ordenação são validados na U04. As regras de CEP/GPS abaixo são aplicad
 |---|---|
 | `id` | Inteiro positivo; `404` se válido mas inexistente; valor inválido → `400`. |
 | `ordenacao` | Opcional: `"preco"` (padrão) ou `"distancia"`; outro valor → `400`. Sem localização válida, `distancia` cai para preço com aviso. |
-| `localizacao` | Opcional. Aceita CEP mapeado ou GPS já consentido pelo cliente. |
-| `localizacao.origem` | Se informado, deve ser `"cep"` ou `"gps"`. |
-| `cep` | Oito algarismos, podendo receber hífen `NNNNN-NNN`; validar e normalizar no servidor. CEP válido não cadastrado **não é erro de formato**. |
-| `latitude` | Número de `-90` a `90`; obrigatório para `origem: gps`. |
-| `longitude` | Número de `-180` a `180`; obrigatório para `origem: gps`. |
+| `localizacao` | Opcional e anulável. Se não for `null`, deve ser objeto não vazio com `origem` e os campos correspondentes a uma única origem. `{}` recebe `400`. |
+| `localizacao.origem` | Texto exato `"cep"` ou `"gps"`; campo ausente, outro tipo ou outro valor recebe `400`. |
+| `cep` | Para `origem: cep`, texto de oito algarismos, com ou sem hífen `NNNNN-NNN`; CEP válido não cadastrado retorna `200` com `status: "nao_mapeado"`. CEP numérico, malformado ou combinado com campos GPS recebe `400`. |
+| `latitude` | Para `origem: gps`, número JSON no intervalo `[-90,90]`; obrigatório. Texto, `null` ou fora do intervalo recebe `400`. |
+| `longitude` | Para `origem: gps`, número JSON no intervalo `[-180,180]`; obrigatório. Texto, `null` ou fora do intervalo recebe `400`. |
 | Coordenadas de farmácia | Só calcular distância quando as duas coordenadas existem e são válidas. Nunca usar `(0,0)` como substituto de ausência. |
 
 ### 5.5 Resposta 200 — comparação com duas ofertas válidas e uma indisponível
@@ -322,13 +322,15 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 
 O exemplo é **recorte de campos** da resposta `200`, não outro tipo de resposta. As listas de ofertas e `resumo` seguem presentes como na seção 5.5.
 
-**Distância:** calcular em linha reta entre `(latitude, longitude)` do usuário e da farmácia, em quilômetros, por Haversine. Não utilizar ViaCEP como serviço de latitude/longitude: ele **não fornece coordenadas**. A distância é arredondada a 2 casas com HALF_UP e farmácias sem distância são posicionadas por último na ordenação por proximidade. Pontos de teste e origem estão em `database/seeds/ceps-teste.json`; a farmácia fictícia 2004 fica sem coordenadas para verificar ausência de distância.
+**Distância:** calcular em linha reta entre `(latitude, longitude)` do usuário e da farmácia, em quilômetros, por Haversine, limitando o intermediário a `[0,1]` antes da raiz/arco-seno. A distância é arredondada a 2 casas com HALF_UP. `ordenacaoAplicada: "distancia"` somente quando a requisição solicitou distância e pelo menos uma oferta **disponível** tem distância conhecida; ofertas indisponíveis podem exibir sua distância, mas não habilitam nem participam do ranking das disponíveis. Caso contrário, o servidor aplica preço e avisa. Coordenadas ausentes ficam depois das conhecidas no ranking por distância. O desempate implementado é `farmaciaId ASC` e depois `ofertaId ASC`, preservando o comportamento da implementação; a ratificação da equipe continua pendente. Pontos de teste estão na única fonte `database/seeds/ceps-teste.json`, empacotada pelo Maven no JAR. A farmácia fictícia 2004 fica sem coordenadas.
+
+Para `status: "nao_informada"` ou `"nao_mapeado"`, todas as distâncias são `null`. `status: "calculavel"` identifica uma origem GPS ou CEP mapeada; ainda pode haver distância `null` para farmácia sem coordenadas. A ordenação por distância, quando aplicada, usa apenas `ofertasDisponiveis`; as listas de disponíveis e indisponíveis permanecem separadas.
 
 **GPS negado/indisponível:** é um evento tratado **no navegador**, portanto não há resposta HTTP específica para “permissão negada”. O front-end deve oferecer CEP de teste ou consulta sem posição; **não simular coordenadas**.
 
 ## 7. Erros HTTP padronizados
 
-### Estrutura comum [PROPOSTA]
+### Envelope de erro implementado
 
 ```json
 {
@@ -388,7 +390,7 @@ O exemplo é **recorte de campos** da resposta `200`, não outro tipo de respost
 3. **Repository** consulta medicamentos/farmácias/ofertas no MySQL com parâmetros vinculados, sem concatenar entradas do usuário em SQL.
 4. **DTOs** representam os contratos JSON definidos aqui, separando-os das entidades persistidas.
 
-O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). A localização e distância seguem pendentes para U05; o histórico, para U09. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
+O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). Localização/distância estão implementadas no PR #45; histórico segue pendente para U09. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
 
 ## 9. Critérios de aceitação do contrato
 
@@ -398,7 +400,7 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 | **CA-API02** | `POST /comparacao` retorna estatísticas corretas para 8.99/10.99 e exclui 7.50 indisponível. | CT02; RF31/RF32/RN07 |
 | **CA-API03** | Sem oferta: `[]`/`null`, sem valores numéricos inventados. | CT05/CT06; RN08 |
 | **CA-API04** | Sem localização e GPS negado não impedem preços. | CT08/CT12; RN10 |
-| **CA-API05** | CEP inválido dá `400`; CEP correto mas não mapeado dá `200` + aviso. | CT10/CT11; RF33; pendente U05 |
+| **CA-API05** | CEP inválido dá `400`; CEP correto mas não mapeado dá `200` + aviso; CEP mapeado e GPS válido calculam distâncias quando possível. | CT09–CT11/CT13; RF10–RF18/RF33; U05 |
 | **CA-API06** | ID inexistente dá `404`; falha de banco dá `503` sem rastros internos. | CT14; RNF38 |
 | **CA-API07** | Entrada é validada também no servidor e consulta SQL é parametrizada. | CT15; RNF23/RNF24 |
 | **CA-API08** | A resposta mantém nomes/preços/datas fictícios e identifica indisponibilidade. | CT02/CT17; RF20/RF30/RF31 |
@@ -406,15 +408,14 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 | **CA-API10** | Variação nominal e percentual corretas apenas com dois pontos de datas distintas e preço inicial positivo; caso contrário `null`. | SPEC CT21/CT22; RF37/RF38/RN14 |
 | **CA-API11** | A consulta de histórico não gera valores aleatórios; dados fictícios persistidos e estados vazios estão documentados e verificados. | SPEC CT22/CT24; U09 |
 
-**Status dos testes:** CT01/CT03/CT20 e CT02–CT07 têm testes Java e HTTP com MySQL real em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A homologação U06 acrescenta navegador integrado, CT08 sem posição, CT12 com GPS negado e CT18 com fallback por preço: [resultados e reprodução](U06-HOMOLOGACAO.md). Cálculo real de distância e demais critérios de localização continuam dependentes da U05.
+**Status dos testes:** CT01/CT03/CT20 e CT02–CT07 têm testes Java e HTTP com MySQL real em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A homologação integrada U05 valida CEP/GPS, estados, distâncias, fallback, browser, hashes MySQL e limites de execução em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). O desempate de proximidade permanece sujeito a ratificação da equipe; execução técnica não equivale a aprovação.
 
 ## 10. Decisões em aberto
 
 - Aprovar o contrato e os campos do histórico U09 antes da implementação.
 - Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. A integração de busca/comparação está publicada em `feature/15-interface-mvp`, PR #43, sujeita à revisão humana e ao merge. Testes históricos com stub e testes finais com navegador/Java/MySQL simultâneos estão distinguidos em [U06-HOMOLOGACAO.md](U06-HOMOLOGACAO.md). Versões e reprodução estão em [backend/README.md](../backend/README.md). O professor informou que Spring Boot é permitido.
-- Localização/distância e arredondamento correspondente pertencem à U05; o comportamento temporário da comparação sem localização está descrito na seção 5.
-- A integração JDBC de leitura com a massa fictícia foi validada na U02 ([evidência Java](../backend/tests/RESULTADOS.md)); a suíte SQL ampliada e o inicializador/reaplicação da U01 têm [evidência própria](../database/tests/RESULTADOS.md). A U04 implementa o contrato HTTP e o mapeamento SQL/JSON; build, testes e limites ficam registrados em `backend/tests/RESULTADOS.md`.
-- Integrar o mapa local de CEPs/pontos de teste já versionado e documentado; nenhuma cobertura geográfica universal é prometida.
+- Localização/distância U05 está implementada no PR #45; arredondamento é HALF_UP em duas casas e CEP/GPS são opcionais. A homologação real e suas limitações estão em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md).
+- A integração JDBC de leitura com a massa fictícia foi validada na U02 ([evidência Java](../backend/tests/RESULTADOS.md)); a suíte SQL ampliada e o inicializador/reaplicação da U01 têm [evidência própria](../database/tests/RESULTADOS.md). O mapa local continua limitado aos três CEPs versionados; nenhuma cobertura geográfica universal é prometida.
 - Definir eventual política de cache/logs que evite retenção indevida de GPS; exigir HTTPS se houver publicação em produção.
 
 **Não há endpoints de autenticação (`/login`), administração de farmácias (`/farmacias/atualizar`), pagamentos (`/pagamentos`) ou alertas (`/alertas`) neste MVP.** Também **não há um endpoint genérico `/historico`**: a única rota de histórico prevista é a **consulta de leitura específica** `GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}`, descrita nas seções 2 e 11 para a U09. Não criar endpoints administrativos ou funcionalidades além da SPEC por inferência de tabelas legadas.

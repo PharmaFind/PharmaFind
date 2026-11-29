@@ -1,6 +1,6 @@
 # Backend PharmaFind
 
-Backend Java 21 com Spring Boot, Spring Web, Spring JDBC (`JdbcTemplate`), Maven e MySQL Connector/J. A U03 fornece `GET /api/v1/medicamentos?termo={texto}` e `GET /api/v1/medicamentos/{id}`. A U04 fornece `POST /api/v1/medicamentos/{id}/comparacao`, com métricas monetárias por ID exato e sem dependência de localização. O cálculo de CEP/distância (U05) e o histórico (U09) permanecem pendentes. Iniciar o processo sem banco não comprova persistência operacional.
+Backend Java 21 com Spring Boot, Spring Web, Spring JDBC (`JdbcTemplate`), Maven e MySQL Connector/J. A U03 fornece `GET /api/v1/medicamentos?termo={texto}` e `GET /api/v1/medicamentos/{id}`. A U04 fornece `POST /api/v1/medicamentos/{id}/comparacao`, com métricas monetárias por ID exato. A U05 integra CEPs de teste e GPS opcional ao mesmo fluxo, calcula distâncias Haversine e permite ordenar as ofertas disponíveis por proximidade; a comparação por preço continua sem localização. O JAR inclui o mapa oficial `../database/seeds/ceps-teste.json` como `ceps-teste.json`, validado ao iniciar. A homologação técnica do PR #45 passou; revisão humana permanece pendente. Consulte [U05-HOMOLOGACAO.md](../docs/U05-HOMOLOGACAO.md). O histórico U09 permanece pendente. Iniciar o processo sem banco não comprova persistência operacional.
 
 ## Pré-requisitos e banco
 
@@ -57,7 +57,7 @@ CT17 altera temporariamente a oferta 3001 para R$ 9,49/indisponível, confere a 
 
 Validação local de 26/11/2026: Temurin 21.0.13+9 LTS, Maven 3.10.2, Spring Boot 3.5.16, Spring JDBC 6.2.19 e Connector/J 9.7.0 (versões conferidas no JAR), MySQL Server 8.0.45 em instância temporária isolada. Compilação, 19 testes com integração habilitada, empacotamento e inicialização passaram. CT17 e hashes antes/depois confirmaram a reversão das escritas. Evidências, falhas de preparação e limites em [`tests/RESULTADOS.md`](tests/RESULTADOS.md). A reprodução por outro integrante ainda depende de execução independente.
 
-## Homologação U03/U04 com HTTP e MySQL reais
+## Homologação U03/U04/U05 com HTTP e MySQL reais
 
 Na raiz do repositório, com Java 21, Maven e Python 3 no PATH e MySQL Server/cliente
 instalados no caminho padrão do Windows:
@@ -74,10 +74,13 @@ carrega esquema e seed oficiais, executa `mvn -B -ntp clean test` e `mvn -B -ntp
 e inicia o JAR com conta de somente leitura. As credenciais aleatórias existem apenas
 em memória e no ambiente dos processos filhos; não são gravadas no relatório.
 
-CT01/CT03/CT20, CT02–CT07, precisão monetária, validações e falha real de conexão
-são verificados por HTTP. Fixtures adicionais de arredondamento, apresentações,
+CT01/CT03/CT20, CT02–CT07, precisão monetária, validações, falha real de conexão,
+CEP mapeado/não mapeado, GPS sintético, fallback de proximidade e status HTTP são
+verificados por HTTP. Fixtures adicionais de arredondamento, apresentações,
 caracteres especiais, horários com segundos e datas nulas ficam exclusivamente nesse
-banco descartável. Hashes das quatro tabelas comprovam a preservação pela API;
+banco descartável. O harness confere que o JAR contém bytes idênticos à fonte oficial
+do mapa e inicia a aplicação com diretório de trabalho temporário, fora de `backend/`.
+Hashes das quatro tabelas comprovam a preservação pela API;
 o encerramento do MySQL próprio permite testar HTTP 503 sem parar serviços existentes.
 Ao terminar, os processos próprios são encerrados; datadir, logs, XMLs Surefire e
 `report.json` são preservados na pasta temporária informada na saída, inclusive em falha.
@@ -85,21 +88,27 @@ No relatório, `raw` preserva o JSON HTTP original; decimais da cópia interpret
 `response` são strings para preservar a precisão. Resultados reais e limites em
 [`tests/RESULTADOS.md`](tests/RESULTADOS.md).
 
-## Homologação integrada da U06 / PR #43
+## Homologação integrada do frontend/API/MySQL / PRs #43 e #45
 
 Na raiz, execute `python -u backend/tests/homologar.py --browser`. O mesmo harness
-executa `node --check frontend/consulta.js`, os testes de contrato com `node --test`,
-os dois comandos Maven acima e os testes HTTP. Enquanto o JAR e o MySQL descartável
-estão ativos, serve `frontend/` na porta 5501 e controla Brave headless por CDP.
-As portas 8080 e 5501 devem estar livres; nenhum serviço existente é encerrado.
-Requer Brave no caminho padrão e `websocket-client`, já usado nos roteiros U10;
+executa verificações de sintaxe JavaScript, `node --test` em todos os testes
+`frontend/tests/*.test.cjs`, os dois comandos Maven acima e os testes HTTP. Enquanto
+o JAR e o MySQL descartável estão ativos, serve `frontend/` na porta 5501 e controla
+Brave, Chrome ou Edge headless por CDP (`PHARMAFIND_BROWSER` pode apontar para outro
+executável compatível). O harness aloca uma porta temporária para a API e ajusta
+somente a cópia servida de `consulta.js`; a porta 8080 e serviços preexistentes não
+são alterados nem encerrados. A porta 5501 precisa estar livre.
+Requer um navegador Chromium compatível e o pacote de teste Python `websocket-client`;
 Python/Node são ferramentas de teste, não dependências do frontend em execução.
 
 O navegador usa a URL real da aplicação, sem interceptação no fluxo principal.
-Somente cenários complementares de respostas inválidas, concorrência e timeout
-substituem `fetch`, restaurado antes dos testes de interrupção real dos serviços.
-O harness verifica os hashes após o navegador e após recuperar MySQL/API e encerra
-somente seus processos. Uma rodada completa aprovada exporta relatório resumido
-e quatro capturas para `docs/evidencias/u06/`; logs e datadir ficam em `%TEMP%`.
+Valida navegação CEP home→consulta, CEP não mapeado, GPS autorizado/negado,
+indisponível e timeout, callbacks GPS concorrentes, remoção da localização,
+RF19 e ordenação. Somente cenários complementares de respostas inválidas,
+concorrência de rede e timeout substituem `fetch`, restaurado antes dos testes
+de interrupção real dos serviços. O harness verifica hashes após navegador e
+recuperação MySQL/API e encerra somente seus processos. Uma rodada completa U05
+aprovada exporta relatório e capturas para `docs/evidencias/u05/`; logs e datadir
+ficam em `%TEMP%`.
 `--reuse-jar` serve apenas para depurar o roteiro e não substitui a homologação final.
-Ver [matriz, resultados e limitações](../docs/U06-HOMOLOGACAO.md).
+Ver [matriz, resultados e limitações U05](../docs/U05-HOMOLOGACAO.md) e [homologação U06](../docs/U06-HOMOLOGACAO.md).

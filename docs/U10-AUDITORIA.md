@@ -1,5 +1,7 @@
 # U10 — Auditoria do frontend
 
+> Registro histórico da versão examinada na auditoria da Issue #20, anterior à implementação U05. As pendências de integração e distância anotadas ao final referem-se àquele estado; a homologação atual U05 está em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md).
+
 ## Feedback preservado
 
 O feedback registrado pela equipe sobre a experiência anterior indicou necessidade de maior objetividade e sugeriu referências de pesquisa como a Decolar. Os princípios adotados são pesquisa como ação principal, hierarquia clara, separação entre pesquisa e comparação, seleção fácil e menor distração. Nenhuma identidade visual da referência foi copiada.

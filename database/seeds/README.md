@@ -76,10 +76,11 @@ e os dados de evolução pertencem à U09. Esta carga não calcula o resumo da A
 ## CEPs e pontos de teste
 
 `ceps-teste.json` é a **fonte única do mapeamento local**, versionada para a U05/U02.
-Não cria tabela ou endpoint. O backend futuro deve carregar esse arquivo e consultar a
-lista exata, após validar o formato do CEP. A integração Java ainda não está implementada.
-Nenhuma consulta externa é necessária para usar a base; GPS continua opcional e depende
-de consentimento. Não se grava a localização de visitantes nessa massa.
+Não cria tabela ou endpoint. O Maven inclui esse arquivo no JAR como `ceps-teste.json`;
+`LocalizacaoService` valida a estrutura, os CEPs, a presença/tipo das coordenadas e seus
+limites ao carregar o recurso. Não há cópia no diretório de recursos do backend nem
+dependência do diretório de execução. Nenhuma consulta externa é necessária; GPS continua
+opcional e depende de consentimento. Não se grava a localização do visitante nessa massa.
 
 Cada item possui `cep` (string de oito dígitos), `latitude`, `longitude`, região,
 `naturezaCoordenadas`, descrição da origem, URL da fonte do CEP e data da consulta.
@@ -98,7 +99,7 @@ Fontes consultadas em **17/11/2026**. Esses pontos são referências limitadas d
 Coordenadas das farmácias são outras fixtures sintéticas, não posições dessas instituições.
 Distâncias futuras serão aproximadas em linha reta entre os pontos cadastrados, sem
 rota ou tempo de deslocamento. Um CEP fora do JSON, como `99999999`, permanece não mapeado;
-preços continuam consultáveis conforme o contrato proposto. Não oferecer geocodificação universal.
+preços continuam consultáveis com HTTP 200 e aviso. Não oferecer geocodificação universal.
 
 ## Verificação
 
@@ -109,8 +110,8 @@ descartáveis novos e migrados**. Isso não inicializa `pharmafind_demo`.
 A suíte ampliada de esquema/migração/seed/CEPs passou no MySQL 8.0.45, em execução
 pelo usuário. O inicializador passou na criação e reaplicação de um clone descartável:
 sete booleanos em `1` antes/depois e três hashes preservados. Evidências e limitações
-em [RESULTADOS.md](../tests/RESULTADOS.md). Dados disponíveis para CT09/CT13 não
-comprovam distância calculada: esses fluxos dependem da U05 e da integração HTTP.
+em [RESULTADOS.md](../tests/RESULTADOS.md). A integração HTTP/browser de CT09/CT13 e
+a validação do JAR são registradas em [docs/U05-HOMOLOGACAO.md](../../docs/U05-HOMOLOGACAO.md).
 
 ## Compatibilidade após a correção #33
 

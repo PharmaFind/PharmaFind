@@ -1,0 +1,1189 @@
+{
+  "inicioUtc": "2026-11-29T21:21:12.005237+00:00",
+  "maven": [
+    {
+      "command": "mvn -B -ntp clean test",
+      "exit": 0,
+      "tests": 64,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    {
+      "command": "mvn -B -ntp package",
+      "exit": 0,
+      "tests": 64,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  ],
+  "baseCommit": "8b22159140b9c48f2a9303d6eb32b26826700919",
+  "branch": "feature/14-localizacao-distancia",
+  "sourceHashes": {
+    "database/seeds/ceps-teste.json": "4c130d8f15f2f3a54ccb442303580d891a4fa73a5ec907d0e963e51d744e9b15",
+    "backend/pom.xml": "16d8a2f870413eae606a3222e0e719721909ddb63ae9bf0160b1dd3b41c44cf1",
+    "frontend/script.js": "76ecd92c7e5b4da8dbc64f8cccba1137d21c6fed04c352825189536f9dde8ed7",
+    "frontend/consulta.js": "1f65ca41b3ffae9ca171a2e4a7f9d7e12e91c9a6d4dc26ce26eaa2a96c198665",
+    "frontend/tests/consulta.test.cjs": "cb001480ece3c42178a20271c9d4e61adde1375963134d797b28c1f9b25bc781",
+    "backend/tests/homologar.py": "b1c3701a4d22fb82c4b1e583a93dd8eb8270f72c03ca1a68b3c66dde2c8b4a72",
+    "backend/tests/homologar_u06.py": "068a10c19191149517dd5d7d52692cc96ab2d571e25a5e1e3aef1df007c5db52"
+  },
+  "sourceGitBlobs": {
+    "database/seeds/ceps-teste.json": "65bc3a3aa71574fa0282ba4a5ece0af8e98322ae",
+    "backend/pom.xml": "f0a10b8b0f2393a485a6f3783f9c2d4d941386a8",
+    "frontend/script.js": "948fefff8a97d23c1efca395bc35baacceefc5a1",
+    "frontend/consulta.js": "6d4589825b2ca0abbaee633a937c7a0661d78021",
+    "frontend/tests/consulta.test.cjs": "884629122965ff86aa72ea7013b5fc828c466396",
+    "backend/tests/homologar.py": "b28051ec1ca7a8c58dd9125e3cbb2b1464bed462",
+    "backend/tests/homologar_u06.py": "c92779bbf03a9e588d371b3830d60700cdbf00e8"
+  },
+  "mysqlPort": 51370,
+  "httpPort": 51371,
+  "frontendTests": {
+    "tests": 52,
+    "pass": 52,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0
+  },
+  "versions": [
+    "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)\n",
+    "Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)\nMaven home: C:\\Program Files\\apache-maven-3.10.2\nJava version: 21.0.13.1, vendor: Eclipse Adoptium, runtime: C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\nDefault locale: pt_BR, platform encoding: UTF-8, time zone: America/Sao_Paulo\nOS name: \"windows 11\", version: \"10.0\", arch: \"amd64\", family: \"windows\"\n",
+    "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysqld.exe  Ver 8.0.46 for Win64 on x86_64 (MySQL Community Server - GPL)\n"
+  ],
+  "mysqlIdentity": "C:\\Users\\lucas\\AppData\\Local\\Temp\\pharmafind_u03_u04_3tdgd7og\\data\\\t51370\t127.0.0.1\t8.0.46",
+  "seedHashes": {
+    "MEDICAMENTO": "9fb14b391fe9767b0dd6c8e3c45f30a99e7a808615d2ed7c39b398c3cbf7c96f",
+    "FARMACIA": "e52da00cf5d2867e931e9d4c5f0694cd0edb0736e6923fb6a2d8021236b2d3f3",
+    "MEDICAMENTO_FARMACIA": "911c277ea166a82474fd48602dac29424b5aef3da3d5520b1b880a3bf5ab1c47",
+    "HISTORICO_PRECO": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "buildReused": false,
+  "jarMapSha256": "4c130d8f15f2f3a54ccb442303580d891a4fa73a5ec907d0e963e51d744e9b15",
+  "jarMapSource": "database/seeds/ceps-teste.json",
+  "beforeHttpHashes": {
+    "MEDICAMENTO": "b7887d6f6def18ce72be6a25d62c7bb01abe591ee7258ccc23169e58b47f8971",
+    "FARMACIA": "1a6a4c75b8bf332d6fd1473119b84789b18c908aee8c7064f7ad52de53737ac6",
+    "MEDICAMENTO_FARMACIA": "e071d41aec28d492372c7759b9c572fd6df234804fdeecfbdc4e4e57229b8c1b",
+    "HISTORICO_PRECO": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "u05HttpChecks": {
+    "mappedCep": true,
+    "unmappedCep": true,
+    "validGps": true,
+    "invalidInputs400": 13,
+    "invalidCep400": true,
+    "unavailableDoesNotEnableRanking": true,
+    "pharmacy2004NoDistance": true,
+    "pharmacy2004NoDistanceWithGps": true,
+    "jarMapIndependentOfCwd": true
+  },
+  "afterHttpHashes": {
+    "MEDICAMENTO": "b7887d6f6def18ce72be6a25d62c7bb01abe591ee7258ccc23169e58b47f8971",
+    "FARMACIA": "1a6a4c75b8bf332d6fd1473119b84789b18c908aee8c7064f7ad52de53737ac6",
+    "MEDICAMENTO_FARMACIA": "e071d41aec28d492372c7759b9c572fd6df234804fdeecfbdc4e4e57229b8c1b",
+    "HISTORICO_PRECO": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "httpHealthy": "passed",
+  "browser": {
+    "checks": [
+      {
+        "name": "CT01: duas apresentações distintas",
+        "passed": true
+      },
+      {
+        "name": "CT 1001: foco no painel após seleção por Enter",
+        "passed": true
+      },
+      {
+        "name": "CT 1001: renderização igual à resposta Java/MySQL",
+        "passed": true
+      },
+      {
+        "name": "horário e atualização UTC na seed",
+        "passed": true
+      },
+      {
+        "name": "CT16: Tab alcança voltar",
+        "passed": true
+      },
+      {
+        "name": "CT16: Tab alcança ordenação e foco visível",
+        "passed": true
+      },
+      {
+        "name": "CT08: fallback e foco preservado sem localização",
+        "passed": true
+      },
+      {
+        "name": "CT16: layout 320px sem overflow ou métricas cortadas",
+        "passed": true
+      },
+      {
+        "name": "CT16: layout 390px sem overflow ou métricas cortadas",
+        "passed": true
+      },
+      {
+        "name": "CT16: layout 768px sem overflow ou métricas cortadas",
+        "passed": true
+      },
+      {
+        "name": "CT16: layout 1280px sem overflow ou métricas cortadas",
+        "passed": true
+      },
+      {
+        "name": "CT 1001: voltar devolve foco à pesquisa",
+        "passed": true
+      },
+      {
+        "name": "CT 1002: foco no painel após seleção por Enter",
+        "passed": true
+      },
+      {
+        "name": "CT 1002: renderização igual à resposta Java/MySQL",
+        "passed": true
+      },
+      {
+        "name": "CT 1002: voltar devolve foco à pesquisa",
+        "passed": true
+      },
+      {
+        "name": "CT 1003: foco no painel após seleção por Enter",
+        "passed": true
+      },
+      {
+        "name": "CT 1003: renderização igual à resposta Java/MySQL",
+        "passed": true
+      },
+      {
+        "name": "CT 1003: estado vazio específico",
+        "passed": true
+      },
+      {
+        "name": "CT 1003: voltar devolve foco à pesquisa",
+        "passed": true
+      },
+      {
+        "name": "CT 1004: foco no painel após seleção por Enter",
+        "passed": true
+      },
+      {
+        "name": "CT 1004: renderização igual à resposta Java/MySQL",
+        "passed": true
+      },
+      {
+        "name": "CT 1004: estado vazio específico",
+        "passed": true
+      },
+      {
+        "name": "CT 1004: voltar devolve foco à pesquisa",
+        "passed": true
+      },
+      {
+        "name": "CT 1005: foco no painel após seleção por Enter",
+        "passed": true
+      },
+      {
+        "name": "CT 1005: renderização igual à resposta Java/MySQL",
+        "passed": true
+      },
+      {
+        "name": "CT 1005: voltar devolve foco à pesquisa",
+        "passed": true
+      },
+      {
+        "name": "CT 1006: foco no painel após seleção por Enter",
+        "passed": true
+      },
+      {
+        "name": "CT 1006: renderização igual à resposta Java/MySQL",
+        "passed": true
+      },
+      {
+        "name": "CT 1006: voltar devolve foco à pesquisa",
+        "passed": true
+      },
+      {
+        "name": "home Enter/URL preserva termo, origem localhost",
+        "passed": true
+      },
+      {
+        "name": "GET/POST reais liberados por CORS: localhost",
+        "passed": true
+      },
+      {
+        "name": "home Enter/URL preserva termo, origem 127.0.0.1",
+        "passed": true
+      },
+      {
+        "name": "GET/POST reais liberados por CORS: 127.0.0.1",
+        "passed": true
+      },
+      {
+        "name": "home botão com nome completo",
+        "passed": true
+      },
+      {
+        "name": "busca botão/literal 'DIPIRONA'",
+        "passed": true
+      },
+      {
+        "name": "busca botão/literal '  Dipi  '",
+        "passed": true
+      },
+      {
+        "name": "busca botão/literal 'inexistente-qa'",
+        "passed": true
+      },
+      {
+        "name": "busca botão/literal \"' OR 1=1 --\"",
+        "passed": true
+      },
+      {
+        "name": "busca botão/literal 'Dipi%'",
+        "passed": true
+      },
+      {
+        "name": "busca botão/literal 'xxxxxxxxxxxxxxxxxxxx'",
+        "passed": true
+      },
+      {
+        "name": "CT20: inexistente permite nova busca",
+        "passed": true
+      },
+      {
+        "name": "termo vazio mantém orientação",
+        "passed": true
+      },
+      {
+        "name": "URL >100 limitada e campo maxlength",
+        "passed": true
+      },
+      {
+        "name": "GPS não solicitado automaticamente na home",
+        "passed": true
+      },
+      {
+        "name": "ação da home leva à consulta sem solicitar GPS",
+        "passed": true
+      },
+      {
+        "name": "CEP salvo somente em sessionStorage",
+        "passed": true
+      },
+      {
+        "name": "CT09: CEP informado na home chega à comparação",
+        "passed": true
+      },
+      {
+        "name": "fechar diálogo de CEP preserva localização aplicada",
+        "passed": true
+      },
+      {
+        "name": "RF19: destaque mais próxima independente do menor preço",
+        "passed": true
+      },
+      {
+        "name": "CT18: ordenação por proximidade mantém o destaque independente",
+        "passed": true
+      },
+      {
+        "name": "remover CEP limpa sessionStorage e recalcula sem localização",
+        "passed": true
+      },
+      {
+        "name": "CT11: CEP válido não mapeado preserva preços e não inventa distância",
+        "passed": true
+      },
+      {
+        "name": "CT11/CT13: GPS autorizado usa ponto sintético em memória",
+        "passed": true
+      },
+      {
+        "name": "CT12: GPS negado mantém comparação por preço",
+        "passed": true
+      },
+      {
+        "name": "GPS indisponível continua sem bloquear preços",
+        "passed": true
+      },
+      {
+        "name": "GPS timeout é comunicado e a comparação permanece disponível",
+        "passed": true
+      },
+      {
+        "name": "GPS antigo não sobrescreve CEP informado depois",
+        "passed": true
+      },
+      {
+        "name": "erro GPS antigo não apaga CEP mais recente",
+        "passed": true
+      },
+      {
+        "name": "continuar sem localização invalida callback GPS pendente",
+        "passed": true
+      },
+      {
+        "name": "nova solicitação GPS invalida resposta anterior",
+        "passed": true
+      },
+      {
+        "name": "callback da solicitação GPS mais recente é aplicado",
+        "passed": true
+      },
+      {
+        "name": "navegação index.html sem login",
+        "passed": true
+      },
+      {
+        "name": "navegação consulta.html sem login",
+        "passed": true
+      },
+      {
+        "name": "navegação como-funciona.html sem login",
+        "passed": true
+      },
+      {
+        "name": "navegação sobre.html sem login",
+        "passed": true
+      },
+      {
+        "name": "stub complementar: HTTP 400 controlado",
+        "passed": true
+      },
+      {
+        "name": "stub complementar: HTTP 404 controlado",
+        "passed": true
+      },
+      {
+        "name": "stub complementar: HTTP 503 controlado",
+        "passed": true
+      },
+      {
+        "name": "stub complementar: HTTP 500 controlado",
+        "passed": true
+      },
+      {
+        "name": "stub complementar: JSON inválido",
+        "passed": true
+      },
+      {
+        "name": "stub complementar: estrutura inválida",
+        "passed": true
+      },
+      {
+        "name": "recuperação após resposta malformada",
+        "passed": true
+      },
+      {
+        "name": "stub de processamento inesperado: mensagem genérica sem detalhes",
+        "passed": true
+      },
+      {
+        "name": "stub de cartão: abre às 08:15",
+        "passed": true
+      },
+      {
+        "name": "stub de cartão: fecha às 20:45",
+        "passed": true
+      },
+      {
+        "name": "stub de cartão: Horário não informado",
+        "passed": true
+      },
+      {
+        "name": "stub de rede pendurada: timeout encerra carregamento",
+        "passed": true
+      },
+      {
+        "name": "stub lento: controle permanece conectado/focado durante carga",
+        "passed": true
+      },
+      {
+        "name": "stub lento: resposta não rouba foco de quem saiu do seletor",
+        "passed": true
+      },
+      {
+        "name": "trocas rápidas abortam requisição anterior",
+        "passed": true
+      },
+      {
+        "name": "resposta de ordenação antiga não sobrescreve recente",
+        "passed": true
+      },
+      {
+        "name": "voltar durante requisição aborta e não reabre painel",
+        "passed": true
+      },
+      {
+        "name": "pesquisas rápidas: cancelamento e resposta antiga descartada",
+        "passed": true
+      },
+      {
+        "name": "rede real restaurada após stubs complementares",
+        "passed": true
+      },
+      {
+        "name": "mysql-indisponivel: comparação limpa dados e encerra carga",
+        "passed": true
+      },
+      {
+        "name": "mysql-indisponivel: busca comunica falha sem resultados antigos",
+        "passed": true
+      },
+      {
+        "name": "mysql-restabelecido: busca e comparação reais recuperadas",
+        "passed": true
+      },
+      {
+        "name": "api-indisponivel: comparação limpa dados e encerra carga",
+        "passed": true
+      },
+      {
+        "name": "api-indisponivel: busca comunica falha sem resultados antigos",
+        "passed": true
+      },
+      {
+        "name": "api-restabelecida: busca e comparação reais recuperadas",
+        "passed": true
+      }
+    ],
+    "network": [
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Paracetamol",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1003/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1003/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Ibuprofeno",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1004/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1004/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Loratadina",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1005/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1005/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Omeprazol",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1006/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1006/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=dIpI",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=dIpI",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipirona",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=DIPIRONA",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=inexistente-qa",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=%27%20OR%201%3D1%20--",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi%25",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 503
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 503
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      }
+    ],
+    "comparisons": {
+      "1001": {
+        "medicamento": {
+          "id": 1001,
+          "nome": "Dipirona",
+          "dosagem": "500 mg",
+          "apresentacao": "20 comprimidos",
+          "categoria": "Analgésico",
+          "principioAtivo": "Dipirona sódica",
+          "descricao": "Apresentação demonstrativa fictícia: 20 comprimidos."
+        },
+        "localizacao": {
+          "origem": "gps",
+          "status": "calculavel"
+        },
+        "ordenacaoSolicitada": "distancia",
+        "ordenacaoAplicada": "distancia",
+        "resumo": {
+          "totalOfertas": 3,
+          "totalDisponiveis": 2,
+          "menorPreco": 8.99,
+          "mediaPreco": 9.99,
+          "economiaPotencial": 2.0
+        },
+        "ofertasDisponiveis": [
+          {
+            "ofertaId": 3001,
+            "farmaciaId": 2001,
+            "farmacia": {
+              "nome": "Farmácia Demo Ponte Alta",
+              "endereco": "Endereço fictício 01 - Ponte Alta, Gama/DF",
+              "cep": "72429005",
+              "horarioAbertura": "08:00",
+              "horarioFechamento": "20:00"
+            },
+            "preco": 8.99,
+            "disponivel": true,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": 0.42,
+            "menorPreco": true
+          },
+          {
+            "ofertaId": 3002,
+            "farmaciaId": 2002,
+            "farmacia": {
+              "nome": "Farmácia Demo Gama Leste",
+              "endereco": "Endereço fictício 02 - Setor Leste, Gama/DF",
+              "cep": "72444240",
+              "horarioAbertura": "09:00",
+              "horarioFechamento": "21:00"
+            },
+            "preco": 10.99,
+            "disponivel": true,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": 1.03,
+            "menorPreco": false
+          }
+        ],
+        "ofertasIndisponiveis": [
+          {
+            "ofertaId": 3003,
+            "farmaciaId": 2003,
+            "farmacia": {
+              "nome": "Farmácia Demo Recanto",
+              "endereco": "Endereço fictício 03 - Recanto das Emas/DF",
+              "cep": "72620100",
+              "horarioAbertura": "08:00",
+              "horarioFechamento": "18:00"
+            },
+            "preco": 7.5,
+            "disponivel": false,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": 8.84,
+            "menorPreco": false
+          }
+        ],
+        "avisos": [
+          "Ofertas demonstrativas: farmácias e preços fictícios.",
+          "Preço e disponibilidade podem mudar após a data informada.",
+          "Distância aproximada em linha reta; não representa rota ou tempo de viagem."
+        ]
+      },
+      "1002": {
+        "medicamento": {
+          "id": 1002,
+          "nome": "Dipirona",
+          "dosagem": "1 g",
+          "apresentacao": "10 comprimidos",
+          "categoria": "Analgésico",
+          "principioAtivo": "Dipirona sódica",
+          "descricao": "Apresentação demonstrativa fictícia: 10 comprimidos."
+        },
+        "localizacao": {
+          "origem": null,
+          "status": "nao_informada"
+        },
+        "ordenacaoSolicitada": "preco",
+        "ordenacaoAplicada": "preco",
+        "resumo": {
+          "totalOfertas": 2,
+          "totalDisponiveis": 2,
+          "menorPreco": 14.0,
+          "mediaPreco": 15.0,
+          "economiaPotencial": 2.0
+        },
+        "ofertasDisponiveis": [
+          {
+            "ofertaId": 3004,
+            "farmaciaId": 2001,
+            "farmacia": {
+              "nome": "Farmácia Demo Ponte Alta",
+              "endereco": "Endereço fictício 01 - Ponte Alta, Gama/DF",
+              "cep": "72429005",
+              "horarioAbertura": "08:00",
+              "horarioFechamento": "20:00"
+            },
+            "preco": 14.0,
+            "disponivel": true,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": true
+          },
+          {
+            "ofertaId": 3005,
+            "farmaciaId": 2004,
+            "farmacia": {
+              "nome": "Farmácia Demo Gama Sul",
+              "endereco": "Endereço fictício 04 - Setor Sul, Gama/DF",
+              "cep": null,
+              "horarioAbertura": null,
+              "horarioFechamento": null
+            },
+            "preco": 16.0,
+            "disponivel": true,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": false
+          }
+        ],
+        "ofertasIndisponiveis": [],
+        "avisos": [
+          "Ofertas demonstrativas: farmácias e preços fictícios.",
+          "Preço e disponibilidade podem mudar após a data informada."
+        ]
+      },
+      "1003": {
+        "medicamento": {
+          "id": 1003,
+          "nome": "Paracetamol",
+          "dosagem": "750 mg",
+          "apresentacao": "20 comprimidos",
+          "categoria": "Analgésico",
+          "principioAtivo": "Paracetamol",
+          "descricao": "Apresentação demonstrativa fictícia: 20 comprimidos."
+        },
+        "localizacao": {
+          "origem": null,
+          "status": "nao_informada"
+        },
+        "ordenacaoSolicitada": "preco",
+        "ordenacaoAplicada": "preco",
+        "resumo": {
+          "totalOfertas": 3,
+          "totalDisponiveis": 0,
+          "menorPreco": null,
+          "mediaPreco": null,
+          "economiaPotencial": null
+        },
+        "ofertasDisponiveis": [],
+        "ofertasIndisponiveis": [
+          {
+            "ofertaId": 3008,
+            "farmaciaId": 2003,
+            "farmacia": {
+              "nome": "Farmácia Demo Recanto",
+              "endereco": "Endereço fictício 03 - Recanto das Emas/DF",
+              "cep": "72620100",
+              "horarioAbertura": "08:00",
+              "horarioFechamento": "18:00"
+            },
+            "preco": 5.99,
+            "disponivel": false,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": false
+          },
+          {
+            "ofertaId": 3006,
+            "farmaciaId": 2001,
+            "farmacia": {
+              "nome": "Farmácia Demo Ponte Alta",
+              "endereco": "Endereço fictício 01 - Ponte Alta, Gama/DF",
+              "cep": "72429005",
+              "horarioAbertura": "08:00",
+              "horarioFechamento": "20:00"
+            },
+            "preco": 6.5,
+            "disponivel": false,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": false
+          },
+          {
+            "ofertaId": 3007,
+            "farmaciaId": 2002,
+            "farmacia": {
+              "nome": "Farmácia Demo Gama Leste",
+              "endereco": "Endereço fictício 02 - Setor Leste, Gama/DF",
+              "cep": "72444240",
+              "horarioAbertura": "09:00",
+              "horarioFechamento": "21:00"
+            },
+            "preco": 7.25,
+            "disponivel": false,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": false
+          }
+        ],
+        "avisos": [
+          "Ofertas demonstrativas: farmácias e preços fictícios.",
+          "Preço e disponibilidade podem mudar após a data informada.",
+          "Há ofertas cadastradas, mas nenhuma está disponível."
+        ]
+      },
+      "1004": {
+        "medicamento": {
+          "id": 1004,
+          "nome": "Ibuprofeno",
+          "dosagem": "400 mg",
+          "apresentacao": "10 cápsulas",
+          "categoria": "Anti-inflamatório",
+          "principioAtivo": "Ibuprofeno",
+          "descricao": "Apresentação demonstrativa fictícia: 10 cápsulas."
+        },
+        "localizacao": {
+          "origem": null,
+          "status": "nao_informada"
+        },
+        "ordenacaoSolicitada": "preco",
+        "ordenacaoAplicada": "preco",
+        "resumo": {
+          "totalOfertas": 0,
+          "totalDisponiveis": 0,
+          "menorPreco": null,
+          "mediaPreco": null,
+          "economiaPotencial": null
+        },
+        "ofertasDisponiveis": [],
+        "ofertasIndisponiveis": [],
+        "avisos": [
+          "Ofertas demonstrativas: farmácias e preços fictícios.",
+          "Preço e disponibilidade podem mudar após a data informada.",
+          "Nenhuma oferta cadastrada para este medicamento."
+        ]
+      },
+      "1005": {
+        "medicamento": {
+          "id": 1005,
+          "nome": "Loratadina",
+          "dosagem": "10 mg",
+          "apresentacao": "12 comprimidos",
+          "categoria": "Antialérgico",
+          "principioAtivo": "Loratadina",
+          "descricao": "Apresentação demonstrativa fictícia: 12 comprimidos."
+        },
+        "localizacao": {
+          "origem": null,
+          "status": "nao_informada"
+        },
+        "ordenacaoSolicitada": "preco",
+        "ordenacaoAplicada": "preco",
+        "resumo": {
+          "totalOfertas": 1,
+          "totalDisponiveis": 1,
+          "menorPreco": 12.0,
+          "mediaPreco": 12.0,
+          "economiaPotencial": 0.0
+        },
+        "ofertasDisponiveis": [
+          {
+            "ofertaId": 3009,
+            "farmaciaId": 2002,
+            "farmacia": {
+              "nome": "Farmácia Demo Gama Leste",
+              "endereco": "Endereço fictício 02 - Setor Leste, Gama/DF",
+              "cep": "72444240",
+              "horarioAbertura": "09:00",
+              "horarioFechamento": "21:00"
+            },
+            "preco": 12.0,
+            "disponivel": true,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": true
+          }
+        ],
+        "ofertasIndisponiveis": [],
+        "avisos": [
+          "Ofertas demonstrativas: farmácias e preços fictícios.",
+          "Preço e disponibilidade podem mudar após a data informada."
+        ]
+      },
+      "1006": {
+        "medicamento": {
+          "id": 1006,
+          "nome": "Omeprazol",
+          "dosagem": "20 mg",
+          "apresentacao": "28 cápsulas",
+          "categoria": "Categoria demonstrativa",
+          "principioAtivo": "Omeprazol",
+          "descricao": "Apresentação demonstrativa fictícia: 28 cápsulas."
+        },
+        "localizacao": {
+          "origem": null,
+          "status": "nao_informada"
+        },
+        "ordenacaoSolicitada": "preco",
+        "ordenacaoAplicada": "preco",
+        "resumo": {
+          "totalOfertas": 3,
+          "totalDisponiveis": 3,
+          "menorPreco": 15.9,
+          "mediaPreco": 16.77,
+          "economiaPotencial": 2.6
+        },
+        "ofertasDisponiveis": [
+          {
+            "ofertaId": 3010,
+            "farmaciaId": 2001,
+            "farmacia": {
+              "nome": "Farmácia Demo Ponte Alta",
+              "endereco": "Endereço fictício 01 - Ponte Alta, Gama/DF",
+              "cep": "72429005",
+              "horarioAbertura": "08:00",
+              "horarioFechamento": "20:00"
+            },
+            "preco": 15.9,
+            "disponivel": true,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": true
+          },
+          {
+            "ofertaId": 3011,
+            "farmaciaId": 2002,
+            "farmacia": {
+              "nome": "Farmácia Demo Gama Leste",
+              "endereco": "Endereço fictício 02 - Setor Leste, Gama/DF",
+              "cep": "72444240",
+              "horarioAbertura": "09:00",
+              "horarioFechamento": "21:00"
+            },
+            "preco": 15.9,
+            "disponivel": true,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": true
+          },
+          {
+            "ofertaId": 3012,
+            "farmaciaId": 2004,
+            "farmacia": {
+              "nome": "Farmácia Demo Gama Sul",
+              "endereco": "Endereço fictício 04 - Setor Sul, Gama/DF",
+              "cep": null,
+              "horarioAbertura": null,
+              "horarioFechamento": null
+            },
+            "preco": 18.5,
+            "disponivel": true,
+            "dataAtualizacao": "2026-11-12T12:00:00Z",
+            "distanciaKm": null,
+            "menorPreco": false
+          }
+        ],
+        "ofertasIndisponiveis": [],
+        "avisos": [
+          "Ofertas demonstrativas: farmácias e preços fictícios.",
+          "Preço e disponibilidade podem mudar após a data informada."
+        ]
+      }
+    },
+    "version": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/158.0.8127.88",
+      "revision": "@0cefb18236a23db1ebb6b2bc040fbbaf8cbe759e",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "jsVersion": "15.8.62.31"
+    },
+    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "baseline42643dd": {
+      "selectorRemovedAndFocusLost": true,
+      "focusStolenAfterUserMoved": true
+    },
+    "location": {
+      "syntheticCoordinatesOnly": true,
+      "checks": [
+        "CEP em sessionStorage entre home/consulta",
+        "RF19 independente de menor preço/ordenação",
+        "remoção e CEP não mapeado sem perda de preços",
+        "GPS nativo autorizado/negado e falhas controladas",
+        "callbacks GPS antigos ignorados após CEP, remoção e nova solicitação"
+      ]
+    },
+    "cors": [
+      {
+        "origin": "http://localhost:5501",
+        "method": "GET",
+        "status": 200,
+        "allowOrigin": "http://localhost:5501",
+        "passed": true
+      },
+      {
+        "origin": "http://localhost:5501",
+        "method": "POST",
+        "status": 200,
+        "allowOrigin": "http://localhost:5501",
+        "passed": true
+      },
+      {
+        "origin": "http://localhost:5501",
+        "method": "OPTIONS",
+        "status": 200,
+        "allowOrigin": "http://localhost:5501",
+        "passed": true
+      },
+      {
+        "origin": "http://127.0.0.1:5501",
+        "method": "GET",
+        "status": 200,
+        "allowOrigin": "http://127.0.0.1:5501",
+        "passed": true
+      },
+      {
+        "origin": "http://127.0.0.1:5501",
+        "method": "POST",
+        "status": 200,
+        "allowOrigin": "http://127.0.0.1:5501",
+        "passed": true
+      },
+      {
+        "origin": "http://127.0.0.1:5501",
+        "method": "OPTIONS",
+        "status": 200,
+        "allowOrigin": "http://127.0.0.1:5501",
+        "passed": true
+      },
+      {
+        "origin": "http://nao-autorizada.invalid",
+        "method": "GET",
+        "status": 403,
+        "allowOrigin": null,
+        "passed": true
+      },
+      {
+        "origin": "http://nao-autorizada.invalid",
+        "method": "POST",
+        "status": 403,
+        "allowOrigin": null,
+        "passed": true
+      },
+      {
+        "origin": "http://nao-autorizada.invalid",
+        "method": "OPTIONS",
+        "status": 403,
+        "allowOrigin": null,
+        "passed": true
+      }
+    ],
+    "runtimeErrors": [],
+    "processesStopped": true,
+    "passed": 90,
+    "failed": 0
+  },
+  "afterBrowserHashes": {
+    "MEDICAMENTO": "b7887d6f6def18ce72be6a25d62c7bb01abe591ee7258ccc23169e58b47f8971",
+    "FARMACIA": "1a6a4c75b8bf332d6fd1473119b84789b18c908aee8c7064f7ad52de53737ac6",
+    "MEDICAMENTO_FARMACIA": "e071d41aec28d492372c7759b9c572fd6df234804fdeecfbdc4e4e57229b8c1b",
+    "HISTORICO_PRECO": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "afterRecoveryHashes": {
+    "MEDICAMENTO": "b7887d6f6def18ce72be6a25d62c7bb01abe591ee7258ccc23169e58b47f8971",
+    "FARMACIA": "1a6a4c75b8bf332d6fd1473119b84789b18c908aee8c7064f7ad52de53737ac6",
+    "MEDICAMENTO_FARMACIA": "e071d41aec28d492372c7759b9c572fd6df234804fdeecfbdc4e4e57229b8c1b",
+    "HISTORICO_PRECO": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+  },
+  "result": "passed",
+  "processesStopped": true,
+  "fimUtc": "2026-11-29T21:23:45.539072+00:00",
+  "httpChecks": 87
+}

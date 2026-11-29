@@ -3,6 +3,7 @@ package com.pharmafind.controller;
 import com.pharmafind.dto.ApiErrorResponse;
 import com.pharmafind.service.MedicamentoService;
 import org.springframework.dao.DataAccessResourceFailureException;
+import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -15,6 +16,12 @@ public class ApiExceptionHandler {
     public ResponseEntity<ApiErrorResponse> parametroInvalido(MedicamentoService.ParametroInvalidoException exception) {
         return ResponseEntity.badRequest()
                 .body(ApiErrorResponse.of("PARAMETRO_INVALIDO", exception.getMessage()));
+    }
+
+    @ExceptionHandler(HttpMessageNotReadableException.class)
+    public ResponseEntity<ApiErrorResponse> requisicaoMalformada(HttpMessageNotReadableException exception) {
+        return ResponseEntity.badRequest()
+                .body(ApiErrorResponse.of("PARAMETRO_INVALIDO", "O corpo da requisição não contém JSON válido."));
     }
 
     @ExceptionHandler(MedicamentoService.MedicamentoNaoEncontradoException.class)

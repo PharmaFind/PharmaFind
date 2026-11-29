@@ -115,7 +115,7 @@ IDs seguem o Documento de Visão. O documento original **salta RNF15**; **não e
 | **RNF23–RNF25** | Validação no servidor, SQL parametrizado, proteção contra XSS. | Casos inválidos/maliciosos de entrada e revisão de consulta/renderização. |
 | **RNF26** | Não solicitar CPF/telefone/dados pessoais sem necessidade no MVP. | Verificar telas e contratos públicos. |
 | **RNF27–RNF29** | Chaves estrangeiras, IDs únicos e oferta por par válido medicamento/farmácia. | Inspecionar schema e testar FKs/UNIQUE no MySQL. |
-| **RNF30** | Preço em tipo monetário com duas casas decimais. | `DECIMAL(10,2)` no SQL; `BigDecimal` em Java é **[PROPOSTA]**. |
+| **RNF30** | Preço em tipo monetário com duas casas decimais. | `DECIMAL(10,2)` no SQL e `BigDecimal` no cálculo monetário Java (U04). |
 | **RNF31** | CEP brasileiro com oito dígitos. | Testar oito dígitos, pontuação opcional normalizada [PROPOSTA], incompleto e inválido. |
 | **RNF32–RNF33** | Coordenadas com precisão adequada; data de atualização válida quando adotada. | Inspecionar `DECIMAL(10,7)` atual; executar os testes da migração de `TIMESTAMP`/UTC (U01). |
 | **RNF34–RNF35** | Compatibilidade com navegadores modernos e uso móvel em conexão comum. | Testar Chrome/Edge/Firefox/Safari onde disponíveis; registrar cobertura real. |
@@ -226,9 +226,9 @@ Se |P| >= 1:
   economiaPotencial = max(P) - min(P)
 ```
 
-- Usar cálculo decimal exato no backend (`BigDecimal` em Java é **[PROPOSTA]**) e **HALF_UP** na média em duas casas (empates no arredondamento para longe de zero).
-- Para **uma oferta válida**, `economiaPotencial = 0.00`; não chamar isso de promoção. Para nenhuma válida, retornar `null`.
-- Desempate de **preço**: `preco ASC`, depois `farmaciaId ASC` [PROPOSTA]. Duas farmácias com mesmo preço continuam empatadas no valor; evitar atribuir superioridade inexistente.
+- Usar cálculo decimal exato no backend com `BigDecimal` e **HALF_UP** na média em duas casas (empates no arredondamento para longe de zero); regra confirmada para U04.
+- Para **uma oferta válida**, `economiaPotencial = 0.00`; não chamar isso de promoção. Para nenhuma válida, retornar `null`; regra confirmada para U04.
+- Desempate de **preço**: `preco ASC`, depois `farmaciaId ASC`. Duas farmácias com mesmo preço continuam empatadas no valor e todas as disponíveis no menor preço são destacadas; regra confirmada para U04.
 - Ofertas indisponíveis permanecem em `ofertasIndisponiveis`, não no `rankingDisponiveis`. Para **distância**, aplicar `distanciaKm ASC` apenas às elegíveis; coordenadas ausentes por último, com desempate por `farmaciaId` [PROPOSTA]. Distância física pode ser mostrada em oferta indisponível, mas **não a torna uma opção comprável**.
 - `distanciaKm`: fórmula **Haversine** ou equivalente geodésico para ponto a ponto, em linha reta, arredondada a **2 casas** para exibição [PROPOSTA]; não inferir distância de CEP sem coordenadas.
 - Pesquisa textual: remover espaços nas pontas, correspondência parcial sem diferenciar maiúsculas/minúsculas [PROPOSTA]; não combinar IDs de apresentações diferentes.
@@ -251,7 +251,7 @@ Se |P| >= 1:
 
 ## 7. Contrato de resposta — síntese
 
-> **Toda a seção é PROPOSTA, não endpoint implementado.** O JSON abaixo mostra o formato mínimo da comparação detalhada em `docs/API.md`.
+> O JSON abaixo descreve o contrato mínimo da comparação detalhada em `docs/API.md`. U04 implementa a comparação sem localização; localização/distância (U05) e histórico (U09) permanecem pendentes.
 
 ```json
 {

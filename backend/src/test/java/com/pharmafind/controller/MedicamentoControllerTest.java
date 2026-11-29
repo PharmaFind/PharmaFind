@@ -1,6 +1,10 @@
 package com.pharmafind.controller;
 
+import com.pharmafind.dto.ComparacaoResponse;
+import com.pharmafind.dto.ComparacaoRequest;
+import com.pharmafind.dto.MedicamentoResponse;
 import com.pharmafind.model.Medicamento;
+import com.pharmafind.service.ComparacaoService;
 import com.pharmafind.service.MedicamentoService;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +16,8 @@ import org.springframework.test.web.servlet.MockMvc;
 import java.util.List;
 import java.util.Optional;
 
+import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
@@ -25,6 +31,9 @@ class MedicamentoControllerTest {
 
     @MockBean
     private MedicamentoService service;
+
+    @MockBean
+    private ComparacaoService comparacaoService;
 
     @Test
     void buscaPreservaDosagensDistintasESemOfertas() throws Exception {
@@ -102,6 +111,45 @@ class MedicamentoControllerTest {
                 .andExpect(jsonPath("$.erro.codigo").value("PARAMETRO_INVALIDO"));
         mvc.perform(get("/api/v1/medicamentos/0"))
                 .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void comparacaoRetornaContratoDePrecoSemLocalizacao() throws Exception {
+        var resposta = new ComparacaoResponse(
+                MedicamentoResponse.from(new Medicamento(1001, "Dipirona", "Dipirona sódica", "Analgésico",
+                        "500 mg", "Apresentação fictícia", "20 comprimidos")),
+                new ComparacaoResponse.Localizacao(null, "nao_informada"), "preco", "preco",
+                new ComparacaoResponse.Resumo(0, 0, null, null, null), List.of(), List.of(), List.of());
+        when(comparacaoService.comparar(eq("1001"), any(ComparacaoRequest.class))).thenReturn(resposta);
+
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/v1/medicamentos/1001/comparacao")
+                        .contentType("application/json").content("{}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.medicamento.id").value(1001))
+                .andExpect(jsonPath("$.localizacao.status").value("nao_informada"))
+                .andExpect(jsonPath("$.resumo.totalOfertas").value(0))
+                .andExpect(jsonPath("$.resumo.menorPreco").value(org.hamcrest.Matchers.nullValue()))
+                .andExpect(jsonPath("$.ofertasDisponiveis").isEmpty());
+    }
+
+    @Test
+    void comparacaoPreservaErros400E404DoContrato() throws Exception {
+        var post = org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .post("/api/v1/medicamentos/{id}/comparacao", "1001")
+                .contentType("application/json");
+        when(comparacaoService.comparar(eq("1001"), any(ComparacaoRequest.class)))
+                .thenThrow(new MedicamentoService.ParametroInvalidoException("ordenação inválida"));
+        when(comparacaoService.comparar("9999", null))
+                .thenThrow(new MedicamentoService.MedicamentoNaoEncontradoException());
+
+        mvc.perform(post.content("{\"ordenacao\":\"outra\"}"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.erro.codigo").value("PARAMETRO_INVALIDO"));
+        mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                        .post("/api/v1/medicamentos/9999/comparacao"))
+                .andExpect(status().isNotFound())
+                .andExpect(jsonPath("$.erro.codigo").value("MEDICAMENTO_NAO_ENCONTRADO"));
     }
 
     @Test

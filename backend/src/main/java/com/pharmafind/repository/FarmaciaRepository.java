@@ -6,6 +6,7 @@ import org.springframework.jdbc.core.RowMapper;
 import org.springframework.stereotype.Repository;
 
 import java.sql.Time;
+import java.util.Collection;
 import java.util.List;
 
 @Repository
@@ -40,5 +41,18 @@ public class FarmaciaRepository {
                 ORDER BY NOME, ID_FARMACIA
                 """;
         return jdbcTemplate.query(sql, ROW_MAPPER);
+    }
+
+    public List<Farmacia> buscarPorIds(Collection<Integer> ids) {
+        if (ids == null || ids.isEmpty()) return List.of();
+        String marcadores = String.join(",", java.util.Collections.nCopies(ids.size(), "?"));
+        String sql = """
+                SELECT ID_FARMACIA, NOME, ENDERECO, CEP, LATITUDE, LONGITUDE,
+                       HORARIO_ABERTURA, HORARIO_FECHAMENTO, DELIVERY
+                FROM FARMACIA
+                WHERE ID_FARMACIA IN (%s)
+                ORDER BY ID_FARMACIA
+                """.formatted(marcadores);
+        return jdbcTemplate.query(sql, ROW_MAPPER, ids.toArray());
     }
 }

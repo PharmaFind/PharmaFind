@@ -77,7 +77,7 @@ Nenhum CSS, página HTML, endpoint ou tabela foi alterado nesta correção final
 
 ## Reprodução e resultados finais
 
-Na raiz, com portas **8080 e 5501 livres**, ferramentas acima e MySQL no caminho
+Na raiz, com a porta **5501 livre**, ferramentas acima e MySQL no caminho
 padrão do Windows:
 
 ```powershell

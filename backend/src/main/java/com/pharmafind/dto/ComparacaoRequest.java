@@ -1,5 +1,8 @@
 package com.pharmafind.dto;
 
-/** Location is accepted only as a placeholder until U05; comparison does not resolve it. */
-public record ComparacaoRequest(String ordenacao, Object localizacao) {
+import java.math.BigDecimal;
+
+public record ComparacaoRequest(String ordenacao, Localizacao localizacao) {
+    public record Localizacao(String origem, String cep, BigDecimal latitude, BigDecimal longitude) {
+    }
 }

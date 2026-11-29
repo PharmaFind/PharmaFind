@@ -42,9 +42,12 @@
     -->
     <div class="utility">
 
-      <span>
-        Compare preços de forma simples.
-      </span>
+      <div class="utility-summary">
+        <span>Compare preços de forma simples.</span>
+        <span id="locationStatus" class="utility-location-status" role="status" aria-live="polite">
+          Sem localização aplicada; a comparação por preço funciona normalmente.
+        </span>
+      </div>
 
       <div class="utility-actions">
 
@@ -62,6 +65,15 @@
           type="button"
         >
           Usar localização
+        </button>
+
+        <button
+          id="removeLocation"
+          class="utility-button"
+          type="button"
+          hidden
+        >
+          Remover localização
         </button>
 
       </div>
@@ -488,7 +500,7 @@
 
       <p>
         Podemos solicitar sua localização aproximada.
-        A comparação por distância ainda não está integrada.
+        A localização pode ser usada para calcular distâncias em linha reta.
         Você pode permitir ou recusar.
       </p>
 
@@ -508,7 +520,7 @@
           class="secondary-button"
           type="button"
         >
-          Agora não
+          Continuar sem localização
         </button>
 
       </div>
@@ -542,7 +554,7 @@
     </h3>
 
     <p>
-      CEP opcional; a comparação por distância ainda não está integrada.
+      CEP opcional; a comparação continua sem localização.
     </p>
 
 

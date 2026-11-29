@@ -1,6 +1,6 @@
 # ADR 005 — Localização opcional e distância em linha reta
 
-- **Status:** **Aceita para comportamento de produto**; mapa de teste U01 autorizado e versionado nesta branch, integração/fórmula ainda pendentes.
+- **Status:** Decisão de localização opcional, consentimento e mapeamento limitado aceita; implementação U05 em revisão no PR #45. Empate da ordenação por distância segue como decisão pendente de ratificação da equipe.
 - **Data de registro:** 12/11/2026; **mapeamento U01:** 17/11/2026.
 
 ## 1. Contexto
@@ -11,11 +11,11 @@ O PharmaFind deve permitir comparar preços mesmo sem localização. O contexto 
 
 **[CONFIRMADO]** A localização é **opcional**. Quando houver coordenadas do visitante e da farmácia, mostrar distância **aproximada em quilômetros, em linha reta**. O GPS só será solicitado por ação do usuário e mediante permissão do navegador. CEPs serão aceitos **somente conforme tabela de testes mapeada previamente**. Se não houver localização ou se ela falhar, manter a comparação de preços; jamais inventar distância ou rota.
 
-**[PROPOSTA]** Calcular distância pelo algoritmo de Haversine, arredondar em duas casas e, quando o usuário pedir distância mas ela for indisponível, aplicar ordenação por preço com aviso. Contrato previsto em [`../API.md`](../API.md).
+**[IMPLEMENTADO NA U05; revisão do PR #45 pendente]** Calcular distância pelo algoritmo de Haversine, limitar seu intermediário a `[0,1]`, arredondar para duas casas decimais com HALF_UP e, quando o usuário pedir distância sem distância conhecida para ofertas disponíveis, aplicar ordenação por preço com aviso. O contrato está em [`../API.md`](../API.md).
 
 **[MAPEAMENTO U01 AUTORIZADO EM 17/11/2026]** Utilizar `database/seeds/ceps-teste.json`
-como fonte única da pequena lista local, sem nova tabela ou endpoint. A U05/U02 deverá
-carregar o JSON no backend; isso ainda não foi implementado. Entradas: `72429005`
+como fonte única da pequena lista local, sem nova tabela ou endpoint. O Maven a empacota
+no JAR e o backend valida a estrutura e as coordenadas ao carregar o recurso. Entradas: `72429005`
 (IFB Gama), `72444240` (referência pública UnB Gama) e `72620100` (IFB Recanto das Emas),
 confirmadas em páginas institucionais indicadas no arquivo.
 
@@ -39,11 +39,13 @@ A abordagem evita dependência de serviços pagos/instáveis, respeita consentim
 
 ## 5. Consequências
 
-A lista e a origem dos pontos estão documentadas; a integração deverá consultar somente as entradas previstas. Deve tratar GPS negado, CEP não mapeado e coordenadas ausentes, testar a fórmula e exibir que a distância não corresponde a trajeto ou tempo de viagem. Não armazenar permanentemente o GPS do visitante. A U01 prepara dados; não comprova CT09/CT13 fim a fim.
+A lista e a origem dos pontos estão documentadas; a integração consulta somente as entradas previstas. GPS negado, CEP não mapeado e coordenadas ausentes mantêm a comparação por preço; a distância não representa trajeto nem tempo de viagem. O GPS do visitante não é persistido. A homologação fim a fim de CT08–CT13/CT18–CT19 é registrada separadamente em [U05-HOMOLOGACAO.md](../U05-HOMOLOGACAO.md).
 
 ## 6. Status da decisão
 
-**Aceita:** localização opcional, consentimento, mapeamento limitado e linha reta. **Autorizado na U01:** JSON e pontos demonstrativos documentados; validações SQL de CEPs/coordenadas passaram na suíte ampliada ([evidência](../../database/tests/RESULTADOS.md)). **Pendente:** integração U05/U02, execução dos fluxos e revisão da fórmula/arredondamento/desempate. Não afirmar que a localização já funciona na aplicação.
+**Aceita:** localização opcional, consentimento, mapeamento limitado e linha reta. **Autorizado na U01:** JSON e pontos demonstrativos documentados; validações SQL de CEPs/coordenadas passaram na suíte ampliada ([evidência](../../database/tests/RESULTADOS.md)). **Implementado no PR #45:** resolução limitada de CEP, GPS consentido pelo frontend, Haversine com duas casas, fallback por preço, distância elegível apenas para ofertas disponíveis no ranking, e farmácias sem coordenadas por último.
+
+**Desempate de distância [PENDENTE DE RATIFICAÇÃO DA EQUIPE]:** esta implementação preserva o comportamento já existente: `distanciaKm ASC`, valores ausentes por último, `farmaciaId ASC` e `ofertaId ASC`. O mesmo critério é usado pelo destaque visual da farmácia mais próxima; a execução dos testes não equivale à aprovação do critério pela equipe.
 
 **Complemento U01/#33 (23/11/2026):** o banco passou a rejeitar CEP que não seja NULL ou oito
 dígitos e coordenadas fora dos limites ou parcialmente preenchidas. Ausência de ambas continua

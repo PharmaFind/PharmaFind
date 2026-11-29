@@ -107,6 +107,16 @@ body > main.container {
   margin: 0;
 }
 
+.utility-summary {
+  display: flex;
+  flex-direction: column;
+  gap: 0.2rem;
+}
+
+.utility-location-status {
+  color: var(--pf-muted);
+}
+
 .utility-actions {
   display: flex;
 
@@ -1670,14 +1680,21 @@ footer.container {
   .utility {
     justify-content:
       flex-end;
+    flex-wrap: wrap;
   }
 
-  .utility > span {
+  .utility-summary > span:first-child {
     display:
       none;
   }
 
+  .utility-summary {
+    width: 100%;
+    order: 2;
+  }
+
   .utility-actions {
+    flex-wrap: wrap;
     gap:
       0.7rem;
   }

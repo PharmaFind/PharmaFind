@@ -132,6 +132,27 @@ function validarRespostaComparacao(dados, medicamentoId) {
       && oferta.menorPreco === (oferta.preco === resumo.menorPreco))
     && (ofertasDisponiveis.length === 0 || ofertasDisponiveis.some((oferta) => oferta.menorPreco));
 
+  const localizacao = dados?.localizacao;
+  const statusLocalizacaoValido = objetoValido(localizacao)
+    && ["nao_informada", "nao_mapeado", "calculavel"].includes(localizacao.status)
+    && ((localizacao.status === "nao_informada" && localizacao.origem === null)
+      || (localizacao.status === "nao_mapeado" && localizacao.origem === "cep")
+      || (localizacao.status === "calculavel" && ["cep", "gps"].includes(localizacao.origem)));
+  const todasOfertas = listasConsistentes
+    ? [...ofertasDisponiveis, ...ofertasIndisponiveis] : [];
+  const algumaDistancia = todasOfertas.some((oferta) => oferta.distanciaKm !== null);
+  const algumaDistanciaDisponivel = listasConsistentes
+    && ofertasDisponiveis.some((oferta) => oferta.distanciaKm !== null);
+  const distanciasCoerentes = listasConsistentes
+    && (localizacao?.status === "calculavel" || !algumaDistancia);
+  const ordenacaoEsperada = dados?.ordenacaoSolicitada === "distancia"
+    && localizacao?.status === "calculavel" && algumaDistanciaDisponivel
+    ? "distancia" : "preco";
+  const ordenacaoCoerente = dados?.ordenacaoAplicada === ordenacaoEsperada
+    && (dados?.ordenacaoAplicada !== "distancia"
+      || ofertasDisponiveis.every((oferta, indice) => indice === 0
+        || compararDistancias(ofertasDisponiveis[indice - 1], oferta) <= 0));
+
   if (!objetoValido(dados) || !medicamentoValido(dados.medicamento) || dados.medicamento.id !== medicamentoId
       || !metricasValidas
       || !listasConsistentes
@@ -139,11 +160,12 @@ function validarRespostaComparacao(dados, medicamentoId) {
       || !dados.avisos.every((aviso) => typeof aviso === "string")
       || !["preco", "distancia"].includes(dados.ordenacaoSolicitada)
       || !["preco", "distancia"].includes(dados.ordenacaoAplicada)
-      || !objetoValido(dados.localizacao)
-      || typeof dados.localizacao.status !== "string") {
+      || !statusLocalizacaoValido
+      || !distanciasCoerentes
+      || !ordenacaoCoerente) {
     throw new ErroResposta("A API retornou uma comparação incompatível. Tente novamente.");
   }
-  const ofertas = [...ofertasDisponiveis, ...ofertasIndisponiveis];
+  const ofertas = todasOfertas;
   if (["ofertaId", "farmaciaId"].some((chave) =>
     new Set(ofertas.map((oferta) => oferta[chave])).size !== ofertas.length)) {
     throw new ErroResposta("A API retornou ofertas duplicadas. Tente novamente.");
@@ -164,12 +186,34 @@ function dataAtualizacaoValida(valor) {
     && !Number.isNaN(new Date(valor).getTime());
 }
 
+function compararDistancias(a, b) {
+  if (a.distanciaKm !== b.distanciaKm) {
+    if (a.distanciaKm === null) return 1;
+    if (b.distanciaKm === null) return -1;
+    return a.distanciaKm - b.distanciaKm;
+  }
+  return a.farmaciaId - b.farmaciaId || a.ofertaId - b.ofertaId;
+}
+
+function ofertaMaisProxima(ofertas) {
+  return ofertas.filter((oferta) => oferta.distanciaKm !== null)
+    .sort(compararDistancias)[0] || null;
+}
+
 function formatarPreco(valor) {
   if (valor === null) return "Não calculável";
   if (typeof valor !== "number" || !Number.isFinite(valor)) {
     throw new Error("A API retornou um preço inválido.");
   }
   return valor.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
+}
+
+function formatarDistancia(valor) {
+  if (valor === null) return null;
+  if (typeof valor !== "number" || !Number.isFinite(valor) || valor < 0) {
+    throw new Error("A API retornou uma distância inválida.");
+  }
+  return `${valor.toFixed(2).replace(".", ",")} km em linha reta`;
 }
 
 function formatarDataAtualizacao(valor) {
@@ -339,7 +383,7 @@ function criarControlesComparacao(medicamento) {
   seletor.setAttribute("aria-describedby", "avisoOrdenacao");
   [
     ["preco", "Menor preço"],
-    ["distancia", "Distância (pode usar preço até U05)"]
+    ["distancia", "Distância em linha reta"]
   ].forEach(([valor, texto]) => {
     const opcao = document.createElement("option");
     opcao.value = valor;
@@ -391,7 +435,7 @@ function adicionarResumo(resumo) {
   comparisonContent.append(titulo, grade);
 }
 
-function criarCartaoOferta(oferta) {
+function criarCartaoOferta(oferta, maisProxima) {
   const card = document.createElement("article");
   card.className = `offer-card${oferta.disponivel ? "" : " unavailable"}`;
 
@@ -404,15 +448,22 @@ function criarCartaoOferta(oferta) {
       formatarHorarioFarmacia(oferta.farmacia.horarioAbertura, oferta.farmacia.horarioFechamento)),
     criarElemento("p", "product-description", formatarDataAtualizacao(oferta.dataAtualizacao))
   );
+  const distancia = formatarDistancia(oferta.distanciaKm);
+  if (distancia) {
+    dados.appendChild(criarElemento("p", "product-description", distancia));
+  }
   if (oferta.menorPreco && oferta.disponivel) {
     dados.appendChild(criarElemento("p", "best-price-badge", "Menor preço"));
+  }
+  if (maisProxima) {
+    dados.appendChild(criarElemento("p", "nearest-badge", "Farmácia mais próxima"));
   }
 
   card.append(dados, criarElemento("strong", "product-price", formatarPreco(oferta.preco)));
   return card;
 }
 
-function adicionarListaOfertas(titulo, ofertas, classe) {
+function adicionarListaOfertas(titulo, ofertas, classe, ofertaMaisProximaId = null) {
   if (!ofertas.length) return;
   const secao = document.createElement("section");
   secao.className = "comparison-offers";
@@ -420,7 +471,10 @@ function adicionarListaOfertas(titulo, ofertas, classe) {
 
   const lista = document.createElement("div");
   lista.className = `offers-list ${classe}`;
-  ofertas.forEach((oferta) => lista.appendChild(criarCartaoOferta(oferta)));
+  ofertas.forEach((oferta) => lista.appendChild(criarCartaoOferta(
+    oferta,
+    oferta.ofertaId === ofertaMaisProximaId
+  )));
   secao.appendChild(lista);
   comparisonContent.appendChild(secao);
 }
@@ -451,7 +505,9 @@ function renderizarComparacao(dados, medicamento) {
     comparisonContent.appendChild(criarElemento("p", "empty-message", "Nenhuma oferta disponível."));
   }
 
-  adicionarListaOfertas("Ofertas disponíveis", dados.ofertasDisponiveis, "available-offers");
+  const maisProxima = ofertaMaisProxima(dados.ofertasDisponiveis);
+  adicionarListaOfertas("Ofertas disponíveis", dados.ofertasDisponiveis, "available-offers",
+    maisProxima?.ofertaId ?? null);
   adicionarListaOfertas("Ofertas indisponíveis", dados.ofertasIndisponiveis, "unavailable-offers");
 }
 
@@ -470,7 +526,10 @@ async function consultarComparacao(medicamento) {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ ordenacao: ordenacaoSelecionada, localizacao: null }),
+        body: JSON.stringify({
+          ordenacao: ordenacaoSelecionada,
+          localizacao: window.pharmafindLocalizacao || null
+        }),
         signal: controller.signal
       }
     );
@@ -528,6 +587,12 @@ function pesquisarAoDigitar() {
 
 if (searchForm) searchForm.addEventListener("submit", pesquisarNovamente);
 if (searchInput) searchInput.addEventListener("input", pesquisarAoDigitar);
+
+window.addEventListener("pharmafind-location-change", () => {
+  if (medicamentoSelecionado) {
+    void consultarComparacao(medicamentoSelecionado);
+  }
+});
 
 const termoInicial = new URLSearchParams(window.location.search).get("termo");
 if (termoInicial && searchInput) searchInput.value = termoInicial.trim().slice(0, 100);

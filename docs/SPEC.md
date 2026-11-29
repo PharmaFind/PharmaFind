@@ -6,7 +6,7 @@
 **Documentos de Visão de origem:** [histórico e versões em Markdown](visao/README.md) (registros históricos, sem substituir esta SPEC).
 **Contratos detalhados:** [`docs/API.md`](API.md). **Decisões técnicas:** [`docs/ADR/`](ADR/).
 
-> **Leitura obrigatória:** esta SPEC descreve o comportamento do produto, não comprova a implementação atual. A fundação U02 e os endpoints U03 (PR #39) e U04 (PR #40) estão integrados à `develop`; execução e limites constam em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A integração U06 está na branch `feature/15-interface-mvp` submetida ao PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana ou merge; localização U05 e histórico U09 permanecem pendentes. Requisitos originários do Documento de Visão preservam seus IDs; novos requisitos derivados de decisões do `CONTEXTO.md` recebem IDs a partir de RF31. As definições técnicas sinalizadas como **[PROPOSTA]** exigem validação da equipe.
+> **Leitura obrigatória:** esta SPEC descreve requisitos, mas não substitui evidências de execução. U03/U04/U06 estão integradas à `develop`; U05 está implementada e homologada tecnicamente no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), direcionado à `develop` e aguardando revisão humana. Comandos, ambiente, resultados e limitações estão em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). Histórico U09 permanece pendente. Requisitos originários do Documento de Visão preservam seus IDs; novos requisitos derivados de decisões do `CONTEXTO.md` recebem IDs a partir de RF31.
 
 ## 1. Problema, objetivo e fronteira
 
@@ -15,8 +15,9 @@ execução integrada de Brave, Java e MySQL descartável registrada em
 [U06-HOMOLOGACAO.md](U06-HOMOLOGACAO.md). Os testes históricos com stub não são
 usados como prova dessa integração. A validação de respostas não recalcula as
 métricas no frontend; os controles de ordenação permanecem no DOM durante a carga.
-O parecer cobre o fluxo por preço, GPS negado e fallback, mantendo a dependência
-da U05 para proximidade real. Revisão humana e merge continuam etapas separadas.
+O parecer cobre o fluxo por preço e GPS negado/fallback. A proximidade real é
+implementada no PR #45 e sua homologação é registrada em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md).
+Revisão humana e merge continuam etapas separadas.
 
 ### Problema
 
@@ -49,10 +50,10 @@ Autenticação/cadastro (inclusive telas legadas como parte do fluxo ativo), pai
 | HTML, CSS, JavaScript; Java e MySQL | **[CONFIRMADO]** | Linguagens e base persistente definidas pela equipe. |
 | Dados de farmácias e preços fictícios, região Gama e arredores | **[CONFIRMADO]** | Não alegar farmácias ou preços comerciais reais. |
 | Layout do front-end existente | **[CONFIRMADO]** | Manter identidade e adaptar navegação/consulta. |
-| Stack-alvo | **[APROVADA PELA COORDENAÇÃO EM 23/11 / PR EM REVISÃO]** | HTML + CSS + JavaScript; Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven; MySQL. Fluxo por preço integrado na PR #43, com [homologação U06](U06-HOMOLOGACAO.md). Localização U05 e gráfico U09 seguem pendentes. ADR 001/004 aceitos; ADR 006 registra React não adotado no MVP. |
+| Stack-alvo | **[APROVADA PELA COORDENAÇÃO EM 23/11 / PR EM REVISÃO]** | HTML + CSS + JavaScript; Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven; MySQL. Fluxo por preço integrado na PR #43, com [homologação U06](U06-HOMOLOGACAO.md). U05 implementada nesta branch; gráfico U09 segue pendente. ADR 001/004 aceitos; ADR 006 registra React não adotado no MVP. |
 | Dados de disponibilidade e data da oferta | **[IMPLEMENTADO NESTA BRANCH]** | Campos, validações, migração em duas etapas e seed de 6 medicamentos/4 farmácias/12 ofertas. Suíte ampliada, limpeza protegida e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); revisão humana pendente. |
-| CEPs e respectivas coordenadas | **[MAPA DE TESTE VERSIONADO]** | Três CEPs reais em `database/seeds/ceps-teste.json`, com pontos representativos e origem documentada. Dados não certificam geocodificação postal; integração depende da U05/U02. |
-| API HTTP v1 documentada aqui | **[U03/U04 IMPLEMENTADAS]** | Busca/seleção e comparação integradas pelos PRs #39/#40; evidências de execução em backend/tests/RESULTADOS.md. Localização U05 e contrato de histórico U09 seguem pendentes. |
+| CEPs e respectivas coordenadas | **[MAPA DE TESTE VERSIONADO]** | Três CEPs com pontos representativos em `database/seeds/ceps-teste.json`, fonte única empacotada no JAR; não certificam geocodificação postal. |
+| API HTTP v1 documentada aqui | **[U03/U04/U05 IMPLEMENTADAS NESTA BRANCH]** | Busca/seleção/comparação integradas à `develop`; U05 foi homologada tecnicamente no PR #45, ainda sujeita à revisão humana. Contrato de histórico U09 permanece pendente. |
 
 ## 2. Requisitos funcionais (RF)
 
@@ -156,7 +157,7 @@ IDs seguem o Documento de Visão. O documento original **salta RNF15**; **não e
 
 ## 5. Critérios de aceite e cenários
 
-Cada linha a seguir especifica um cenário esperado. A identificação `CT` deve ser reproduzida em testes automatizados ou em evidência manual no PR que implementar a unidade. Execuções de U03/U04 estão em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md), sem implicar execução dos demais cenários.
+Cada linha a seguir especifica um cenário esperado. A identificação `CT` deve ser reproduzida em testes automatizados ou em evidência manual no PR que implementar a unidade. Resultados de U03/U04 estão em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md); a homologação fim a fim U05 está em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). A execução de uma unidade não implica execução dos cenários das demais.
 
 | CT | Cenário / dados de entrada | Resultado de aceite | RF/RN |
 |---|---|---|---|
@@ -177,8 +178,8 @@ Cada linha a seguir especifica um cenário esperado. A identificação `CT` deve
 | **CT15** | Pesquisa com entrada maliciosa no termo. | Entrada validada e saída tratada; consulta parametrizada, sem SQL injetável nem execução HTML. | RNF23–RNF25 |
 | **CT16** | Acessar fluxo principal via teclado em viewport de 320 px. | Campo, seleção, resultado e troca de ordenação operáveis; foco visível e sem rolagem horizontal desnecessária. | RNF01–RNF03/RNF10–RNF13 |
 | **CT17** | Ofertas persistidas no MySQL são alteradas pela equipe em ambiente de teste. | A próxima consulta exibe dados atualizados da base, com data real de atualização se registrada. | RF26–RF30, RN11 |
-| **CT18** | Pedido de ordenação por distância sem localização válida. | Resposta informativa com ordenação por preço [PROPOSTA]; interface não falha. | RF18, RN10 |
-| **CT19** | Duas farmácias equidistantes / uma coordenada ausente. | Empate determinístico [PROPOSTA] e distância ausente posicionada após distâncias conhecidas. | RF18/RF19, RN09 |
+| **CT18** | Pedir ordenação por distância sem localização válida ou sem distância conhecida para ofertas disponíveis; depois solicitar com distâncias válidas. | Sem distâncias elegíveis, aplicar preço com aviso. Com alguma distância disponível, ordenar as disponíveis por proximidade; indisponíveis permanecem em lista separada e não habilitam o ranking. | RF18, RN10 |
+| **CT19** | Duas farmácias equidistantes / uma coordenada ausente. | Distância ausente após as conhecidas; desempate implementado por `farmaciaId ASC` e depois `ofertaId ASC`, pendente de ratificação da equipe. A farmácia mais próxima é destacada somente entre disponíveis com distância conhecida, independentemente do menor preço. | RF18/RF19, RN04/RN09 |
 | **CT20** | Busca por termo inexistente. | Lista de medicamentos vazia com orientação ao usuário; não equivale a medicamento sem ofertas. | RF01–RF03, RF23 |
 | **CT21** | Histórico de uma oferta com 01/11 R$ 9,90, 04/11 R$ 10,50 e 12/11 R$ 8,99 (dados fictícios). | Lista/linha ordenada por data, diferença de **−R$ 0,91** e variação de **−9,19%** com duas casas; sem dados de outra farmácia. | RF35–RF37, RN13/RN14 |
 | **CT22** | Histórico vazio ou com apenas um ponto válido. | Sem linha/tendência fabricada; sem variação percentual/nominal calculada (`null`). | RF38, RN14 |
@@ -188,9 +189,9 @@ Cada linha a seguir especifica um cenário esperado. A identificação `CT` deve
 
 **Fixtures para CT02–CT06:** os cenários estão materializados na carga `database/seeds/demonstracao.sql`, com IDs/dados fixos e farmácias fictícias. A suíte SQL da massa e a inicialização/reaplicação em clone descartável passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); isso não comprova os fluxos HTTP/interface. Ver [massa e verificação](../database/seeds/README.md).
 
-## 6. Contratos e decisões técnicas a validar antes da implementação
+## 6. Contratos e decisões técnicas — estado da implementação
 
-Os itens abaixo são **[PROPOSTA]**, exceto as decisões de persistência da seção 6.1 autorizadas para U01/#10/#33 e as regras de busca e preço adotadas em U03/U04 (PRs #39/#40 integrados). As regras de distância e histórico mantêm seu status próprio. A homologação técnica não substitui a revisão humana deste novo PR nem aprova os demais contratos.
+As decisões de persistência da seção 6.1 foram autorizadas para U01/#10/#33; as regras de busca/preço foram adotadas em U03/U04; a localização está implementada no PR #45. O histórico U09 segue proposto. A homologação técnica não substitui revisão humana, e o desempate por distância continua sujeito à ratificação da equipe.
 
 ### 6.1 Oferta válida e persistência — etapa U01/#10 autorizada em 17/11/2026
 
@@ -213,13 +214,13 @@ Os itens abaixo são **[PROPOSTA]**, exceto as decisões de persistência da se�
   só executa a carga idempotente nesse banco. Para validar o executável, admite um alvo
   alternativo exclusivamente `pharmafind_u01_test_inicializado_<identificador>`, após
   consulta de existência. Não recriar nem apagar bancos existentes.
-- `database/seeds/ceps-teste.json` é a lista local para U05: `72429005`, `72444240` e
-  `72620100`. CEPs confirmados em páginas IFB/UnB; pontos representativos de teste, com
-  origem explícita. Não são centroides oficiais nem geocodificação universal. Farmácias
-  usam pontos sintéticos; a farmácia 2004 fica sem coordenadas para CT13.
+- `database/seeds/ceps-teste.json` é a única fonte local U05: `72429005`, `72444240` e
+  `72620100`; o Maven empacota o próprio arquivo no JAR e o backend valida sua estrutura.
+  CEPs confirmados em páginas IFB/UnB; pontos representativos, não centroides oficiais
+  nem geocodificação universal. A farmácia 2004 fica sem coordenadas para CT13.
 - Não se acrescenta tabela permanente ou endpoint para o mapa. Fontes, estrutura JSON,
   IDs/cenários e comandos em [database/seeds/README.md](../database/seeds/README.md).
-  Preparar os dados de CT09 não comprova cálculo de distância nem integração de API.
+  Os testes HTTP/browser da U05 são registrados em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md).
 
 ### 6.2 Cálculo e ordenação
 
@@ -237,16 +238,16 @@ Se |P| >= 1:
 - Usar cálculo decimal exato no backend com `BigDecimal` e **HALF_UP** na média em duas casas (empates no arredondamento para longe de zero); regra confirmada para U04.
 - Para **uma oferta válida**, `economiaPotencial = 0.00`; não chamar isso de promoção. Para nenhuma válida, retornar `null`; regra confirmada para U04.
 - Desempate de **preço**: `preco ASC`, depois `farmaciaId ASC`. Duas farmácias com mesmo preço continuam empatadas no valor e todas as disponíveis no menor preço são destacadas; regra confirmada para U04.
-- Ofertas indisponíveis permanecem em `ofertasIndisponiveis`, não no `rankingDisponiveis`. Para **distância**, aplicar `distanciaKm ASC` apenas às elegíveis; coordenadas ausentes por último, com desempate por `farmaciaId` [PROPOSTA]. Distância física pode ser mostrada em oferta indisponível, mas **não a torna uma opção comprável**.
-- `distanciaKm`: fórmula **Haversine** ou equivalente geodésico para ponto a ponto, em linha reta, arredondada a **2 casas** para exibição [PROPOSTA]; não inferir distância de CEP sem coordenadas.
+- Ofertas indisponíveis permanecem em `ofertasIndisponiveis`, não no ranking das disponíveis. A ordenação por distância só se aplica quando pelo menos uma oferta disponível tem distância conhecida; distância em oferta indisponível pode ser exibida, mas não habilita ranking nem a torna uma opção comprável. As listas permanecem separadas.
+- `distanciaKm`: fórmula **Haversine**, intermediário limitado a `[0,1]`, em linha reta, arredondada a **2 casas com HALF_UP**; não inferir distância sem coordenadas. O desempate que o PR preserva é distância crescente, ausentes por último, `farmaciaId ASC` e depois `ofertaId ASC`; a equipe ainda precisa ratificar o desempate.
 - Pesquisa textual: remover espaços nas pontas, correspondência parcial sem diferenciar maiúsculas/minúsculas, termo de até 100 caracteres, conforme U03/API; não combinar IDs de apresentações diferentes.
 
 ### 6.3 CEP/GPS e erros
 
-- CEP: aceitar **oito dígitos**; aceitar `NNNNN-NNN` e normalizar o hífen **é proposta**, não comportamento confirmado. Um CEP bem formado, porém **não mapeado**, não deve bloquear preço.
+- CEP: aceitar **oito dígitos**, com ou sem hífen `NNNNN-NNN`, validando o padrão no cliente e no servidor. CEP bem formado, mas não mapeado, retorna `200` com aviso e não bloqueia preços.
 - O navegador solicita GPS **somente por ação explícita** do visitante. Ao negar, o front-end não deve simular posição nem gravá-la.
 - Enviar coordenadas para comparação somente quando fornecidas/autorizadas; não persistir a localização do usuário no MySQL.
-- Contratos HTTP implementados em U03/U04: `GET /api/v1/medicamentos?termo=`, `GET /api/v1/medicamentos/{id}` e `POST /api/v1/medicamentos/{id}/comparacao`. O último `POST` **consulta** sem alterar dados, escolhido para não pôr coordenadas de GPS em uma URL de consulta; processamento de localização permanece pendente para U05. Confira exemplos, validações, estados vazios e erros em [`API.md`](API.md).
+- Contratos HTTP implementados em U03/U04/U05: `GET /api/v1/medicamentos?termo=`, `GET /api/v1/medicamentos/{id}` e `POST /api/v1/medicamentos/{id}/comparacao`. O último `POST` **consulta** sem alterar dados, evitando coordenadas GPS na URL. O corpo de localização é estritamente validado; CEP/GPS estão integrados na comparação. Confira estados e erros em [`API.md`](API.md).
 
 ### 6.4 Histórico de preços (U09 — decisão de escopo e detalhes a implementar)
 
@@ -259,7 +260,7 @@ Se |P| >= 1:
 
 ## 7. Contrato de resposta — síntese
 
-> O JSON abaixo descreve o contrato mínimo da comparação detalhada em `docs/API.md`. U04 implementa a comparação sem localização; localização/distância (U05) e histórico (U09) permanecem pendentes.
+> O JSON abaixo descreve o contrato mínimo da comparação detalhada em `docs/API.md`. U05 amplia a comparação com localização opcional; histórico U09 permanece pendente.
 
 ```json
 {
@@ -296,7 +297,7 @@ As dez unidades possuem Issues registradas no repositório (U01–U08 criadas em
 | **U02 — Inicializar backend Java e persistência** | Build e acesso controlado ao MySQL, sem interface administrativa. | Iniciar aplicação, conectar localmente, erro de conexão tratado, consultas parametrizadas. | RNF23–RNF25; Spring Boot/Spring JDBC aceitos pela coordenação; nunca versionar senhas. | Decisão ADR004, U01 (para integração). |
 | **U03 — Busca/seleção exata** | Consulta e identificação de medicamentos por nome/ID. | CT01/CT03/CT20, validação HTTP/JSON da API. | RN06; não retornar ofertas de vários medicamentos juntas. | U01, U02. |
 | **U04 — Ofertas e motor de preços** | Consultar ofertas e produzir números/ranking em função testável isolada. | CT02–CT07; incluir todos-indisponíveis e empate. | RN01/RN02/RN07/RN08/RN12; não score composto. | U01–U03. |
-| **U05 — Localização/distância opcional** | CEPs mapeados, GPS autorizado e Haversine, sem rota. | CT08–CT13/CT18/CT19, GPS negado e coordenada ausente. | RN03/RN09/RN10; não tornar localização obrigatória. | U01, U02 e contrato da API. |
+| **U05 — Localização/distância opcional** | CEPs mapeados, GPS autorizado e Haversine, sem rota; integração no mesmo fluxo de comparação. | CT08–CT13/CT18/CT19, GPS negado, corrida CEP/GPS, remoção, RF19 e coordenada ausente. | RN03/RN09/RN10; localização nunca obrigatória. | U01, U02 e contrato da API; código e homologação no PR #45. |
 | **U06 — Adaptar interface ao fluxo** | Reaproveitar layout, pesquisa, seleção, ofertas, métricas, localização e remoção de login/cadastro da navegação. | CT01/CT02/CT06/CT08/CT12/CT14/CT16/CT20 manual e/ou automatizado. | RN05/RN06/RN07; identidade visual atual. | U03, U04; U05 para proximidade. |
 | **U07 — Testes, harness e evidências** | Testes automatizados de negócio/API e casos de borda; registrar comandos e saídas reais. | Reexecutar CT02–CT15 com dados fixos; resultados verificáveis. | Não fabricar testes/logs; a tecnologia deve corresponder à arquitetura aprovada. | Paralela a U02–U06, consolidada ao final. |
 | **U08 — Ambiente e instruções de agente** | Decidir/integrar ambiente reprodutível, Docker quando exigido, regras do agente e README de execução. | Clone limpo, comandos reproduzidos por segundo integrante, evidências reais. | Não alegar Docker, agente ou CI existentes antes do PR. | U02 e decisão das ferramentas. |
@@ -334,10 +335,9 @@ As dez unidades possuem Issues registradas no repositório (U01–U08 criadas em
 ## 10. Pendências que precisam de decisão ou execução
 
 1. **[DECIDIDO PELA COORDENAÇÃO EM 23/11]** Stack HTML/CSS/JavaScript (sem React/Vite), Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven e MySQL. ADR 001/004 registram decisão e ADR 006 descarta a migração React no MVP. O professor confirmou liberdade para escolher Spring Boot; validar versões e execução real.
-2. **[PERSISTÊNCIA — U01]** Esquema, migração, seed e mapa de CEPs implementados nesta branch (§6.1). Suíte ampliada, limpeza protegida e inicialização/reaplicação passaram no MySQL 8.0.45, com [evidência](../database/tests/RESULTADOS.md). Obter revisão humana e atualizar Issue/Project conforme o trabalho real; os testes SQL não substituem integração ou revisão.
-3. **[CÁLCULOS]** U04 adota HALF_UP, economia zero para oferta única e desempate por farmaciaId conforme seção 6.2/PR #40; conferir evidências e revisar as correções da homologação. Ordenação por distância sem coordenadas permanece proposta para U05.
-4. **[GEOLOCALIZAÇÃO]** Integrar na U05/U02 o mapa JSON de três CEPs/pontos de teste já documentado na U01; testar o fluxo de distância. GPS continua opcional e depende de consentimento.
-5. **[API]** Validar contratos/erros de [API.md](API.md) antes da implementação, inclusive a nova consulta de histórico U09 sem alterar indevidamente os três contratos existentes.
+2. **[PERSISTÊNCIA — U01]** Esquema, migração, seed e mapa de CEPs estão documentados e testados na U01; conferir [evidência](../database/tests/RESULTADOS.md). Esses testes SQL não substituem integração ou revisão humana.
+3. **[U05 — HOMOLOGAÇÃO]** Correções e execução integrada constam em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md); revisar resultados reais, limitações e alterações do PR #45. Desempate por `farmaciaId`/`ofertaId` continua sujeito a ratificação da equipe.
+4. **[HISTÓRICO — U09]** Validar contrato, gravação e gráfico somente na Issue #19, sem alterar os três contratos existentes por inferência.
 6. **[HISTÓRICO — U09]** Definir a gravação/atualização de pontos históricos respeitando unicidade por oferta/dia (#33), massa fictícia cronológica, contrato JSON e testes CT21–CT24. A tabela SQL legada não comprova implementação.
 7. **[FRONTEND — U10]** Registrar as **observações exatas do professor** na [Issue #20](https://github.com/PharmaFind/PharmaFind/issues/20), corrigir telas e comprovar avaliações de UX/responsividade/teclado, sem presumir problemas específicos.
 8. **[COLABORAÇÃO — ATRIBUIÇÕES EM ESPERA]** Confirmar responsáveis das Issues #11–#16 após validação da coordenação; manter atribuições existentes de U08/U10 sem inventar novos responsáveis; conduzir PRs por desenvolvedores diferentes e revisões cruzadas reais. `AGENTS.md` contém instruções, não comprova configuração operacional de agentes.

@@ -40,19 +40,20 @@ O sistema **não recomenda tratamentos, não vende, não reserva, não processa 
 
 **Fora da entrega:** autenticação/cadastro no fluxo público, painel administrativo de farmácias, pagamentos, pedidos, integração automática de preços reais, recomendações clínicas, favoritos, alertas, previsão de preços, score combinado preço/distância, geocodificação de qualquer CEP e rotas por ruas.
 
-## 3. Estado do código — PR #43, 29/11/2026
+## 3. Estado do código — U05 e U08, 29/11/2026
 
 | Componente | Estado **verificado por inspeção e validações executadas** |
 |---|---|
-| Frontend | Na branch `feature/15-interface-mvp`, `frontend/consulta.js` busca medicamentos e consulta a comparação pela API; seleção usa o ID exato. A mudança está no PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana ou integração à `develop`. |
+| Frontend | `frontend/consulta.js` busca medicamentos e consulta a comparação pela API; seleção usa o ID exato. A integração U06 foi incorporada à `develop` pelo PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43). A localização opcional U05 está nesta branch, no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), aguardando revisão humana. |
 | Banco MySQL | Quatro tabelas, `APRESENTACAO` própria e carga com 6 medicamentos, 4 farmácias e 12 ofertas; três CEPs mapeados em JSON. Evidências históricas SQL preservadas em [database/tests/RESULTADOS.md](database/tests/RESULTADOS.md). A integração JDBC foi validada em `pharmafind_test` isolado ([evidências U02](backend/tests/RESULTADOS.md)); revisão humana pendente. |
-| Backend Java / Spring Boot | Busca U03 e comparação U04 estão implementadas; a homologação isolada executada em 29/11 passou com 45 testes Maven, 0 falhas e 0 ignorados, além de 68 verificações HTTP. Distância U05 e histórico U09 permanecem pendentes. |
-| API e interface | U06 apresenta o fallback de distância informado pela API. A homologação final com Brave, Java e MySQL descartável, separada dos testes históricos com stub, está registrada em [docs/U06-HOMOLOGACAO.md](docs/U06-HOMOLOGACAO.md). |
+| Backend Java / Spring Boot | Busca U03, comparação U04 e localização/distância U05 estão implementadas nesta branch; a homologação técnica de U05 está registrada em [docs/U05-HOMOLOGACAO.md](docs/U05-HOMOLOGACAO.md). O PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45) aguarda revisão humana. Histórico U09 permanece pendente. |
+| API e interface | U06 está integrada à `develop` pelo PR #43. A U05 complementa o mesmo fluxo com CEP/GPS opcional, distância, ordenação e destaque independente de proximidade; evidências de navegador/API/MySQL ficam em [docs/U05-HOMOLOGACAO.md](docs/U05-HOMOLOGACAO.md). |
 | Testes, agentes e ambiente | Build Maven e testes Java presentes em `backend/`; evidências e limites históricos em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). `AGENTS.md` documenta orientações para agentes, **não comprova um agente instalado**. |
+| Automação local U08 | Os comandos `Iniciar-PharmaFind.ps1` e `Parar-PharmaFind.ps1`, o módulo auxiliar e os testes foram incorporados da `develop` pelo PR #46 (commit `499cc98`), referente à Issue [#44](https://github.com/PharmaFind/PharmaFind/issues/44). Resultados e limitações da execução original estão em [docs/U08-AUTOMACAO-LOCAL.md](docs/U08-AUTOMACAO-LOCAL.md). |
 | Governança GitHub | `main` e `develop` protegidas por regras de PR/revisão. PRs #5–#8 foram integrados à `develop`; PR [#9](https://github.com/PharmaFind/PharmaFind/pull/9) foi **aprovado pela Tainá e integrado à `main` em 16/11/2026**. |
 | Trabalho rastreado | Unidades U01–U08 em Issues #10–#17, histórico U09 [#19](https://github.com/PharmaFind/PharmaFind/issues/19), auditoria frontend U10 [#20](https://github.com/PharmaFind/PharmaFind/issues/20) e revisão documental [#18](https://github.com/PharmaFind/PharmaFind/issues/18). Responsáveis de implementação ainda não confirmados. |
 
-O estado da interface acima está publicado na branch da PR #43 e ainda não representa merge, revisão humana ou fechamento da Issue. Os resultados de testes referem-se somente aos comandos e verificações efetivamente executados; não alteram estados de Issues.
+A integração U06 e a automação U08 já foram incorporadas à `develop`; a U05 está implementada e homologada tecnicamente nesta branch, com revisão humana do PR #45 e ratificação do desempate por distância ainda pendentes. A [revisão independente após a integração U08](docs/U05-HOMOLOGACAO.md#revisão-final-após-a-integração-u08) registra as correções residuais, testes completos e regressão do launcher, com seus limites. Os resultados se referem aos comandos efetivamente executados e não alteram estados de Issues.
 
 ## 4. Arquitetura escolhida para orientar o desenvolvimento
 
@@ -68,7 +69,7 @@ O estado da interface acima está publicado na branch da PR #43 e ainda não rep
 | Testes | JUnit/Spring Boot Test para backend; testes JavaScript e de interface a definir na U07. |
 | Organização | GitHub Issues, Kanban, branches `feature/*`, PR para `develop`, revisão humana. |
 
-As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface da branch publicada `feature/15-interface-mvp` consome os contratos U03/U04 descritos em [docs/API.md](docs/API.md); localização U05 e histórico U09 não fazem parte desta alteração. As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
+As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface integrada consome os contratos U03/U04/U05 descritos em [docs/API.md](docs/API.md); o CEP de sessão atravessa home e consulta, enquanto coordenadas GPS permanecem em memória na página de consulta. Sem localização, CEP não mapeado ou coordenadas de farmácia ausentes, a comparação por preço continua. O mapa oficial `database/seeds/ceps-teste.json` é incluído no JAR pelo Maven. Histórico U09 não faz parte desta alteração. As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
 
 ## 5. Como executar **o que realmente existe**
 
@@ -109,7 +110,10 @@ O comando compila com `mvn -B -ntp -DskipTests package` (na primeira vez pode ba
 dependencias), inicia o JAR e aguarda uma consulta JSON real da API, com limite de tempo.
 Depois serve **somente `frontend/`** em loopback na porta 5501 e abre
 `http://127.0.0.1:5501/consulta.html`. A compilacao de inicializacao nao executa testes.
-Busca e comparacao por preco ja estao integradas pelo PR #43; U05/U09 continuam separados.
+Busca e comparacao por preco ja estao integradas pelo PR #43. Nesta branch, a U05
+acrescenta CEP/GPS opcional e distancia em linha reta, em revisao no PR #45;
+o historico U09 permanece pendente. A homologacao original da automacao U08 foi
+executada sobre a base anterior a U05; seus resultados e limites estao no relatorio abaixo.
 
 Para encerrar, inclusive em outro terminal/diretorio usando o caminho do script:
 
@@ -171,11 +175,11 @@ e abra `http://127.0.0.1:5501/consulta.html`. Use Ctrl+C em cada terminal para e
 esses processos manuais; `Parar-PharmaFind.ps1` encerra apenas os iniciados pela automacao.
 Os procedimentos detalhados de frontend e banco a seguir continuam como referencia.
 
-### Frontend HTML/JavaScript integrado à API (U06, PR #43)
+### Frontend HTML/JavaScript integrado à API (U06, PR #43; U05, PR #45)
 
-Esta integração está publicada na branch `feature/15-interface-mvp`, na PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43); a disponibilidade em `develop` depende do merge humano. Nessa branch, inicie um servidor estático local (por exemplo, o **Live Server** do VS Code na porta `5501`) e abra `http://localhost:5501/frontend/consulta.html` quando a raiz servida for o repositório, ou `http://localhost:5501/consulta.html` quando for `frontend/`. Não abra a página por `file://`. A consulta precisa do backend ativo em `http://localhost:8080` e de uma base configurada conforme [`backend/README.md`](backend/README.md). A API permite para desenvolvimento somente as origens `http://localhost:5501` e `http://127.0.0.1:5501`.
+O PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43) integrou busca e comparação à `develop`; a implementação e homologação técnica U05 estão no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), direcionado à `develop` e aguardando revisão humana. Inicie um servidor estático local (por exemplo, o **Live Server** do VS Code na porta `5501`) e abra `http://localhost:5501/frontend/consulta.html` quando a raiz servida for o repositório, ou `http://localhost:5501/consulta.html` quando for `frontend/`. Não abra a página por `file://`. A consulta precisa do backend ativo em `http://localhost:8080` e de uma base configurada conforme [`backend/README.md`](backend/README.md). A API permite para desenvolvimento somente as origens `http://localhost:5501` e `http://127.0.0.1:5501`.
 
-Na branch da PR, a busca chama `GET /api/v1/medicamentos?termo=...`; selecionar uma apresentação chama `POST /api/v1/medicamentos/{id}/comparacao`. Métricas nulas aparecem como “Não calculável”, ofertas indisponíveis ficam separadas e avisos/falhas da API são apresentados sem detalhes internos. Distância real e histórico permanecem fora desta integração.
+Na branch da PR #45, CEP pode ser definido na home e segue para consulta somente em `sessionStorage` durante a sessão; GPS exige ação/permissão na consulta e fica em memória. A busca chama `GET /api/v1/medicamentos?termo=...`; selecionar uma apresentação chama `POST /api/v1/medicamentos/{id}/comparacao`. Distâncias só aparecem quando calculáveis; a ordenação por proximidade considera ofertas disponíveis e a farmácia mais próxima é destacada independentemente do menor preço. Métricas nulas aparecem como “Não calculável”, ofertas indisponíveis ficam separadas e avisos/falhas da API são apresentados sem detalhes internos. Histórico permanece fora desta integração.
 
 O backend e os comandos Maven estão em [`backend/README.md`](backend/README.md). A aplicação pode iniciar sem banco; isso não comprova persistência operacional. Os testes JDBC efetivamente executados em banco descartável estão em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md).
 
@@ -188,7 +192,7 @@ mysql -u root -p -e "CREATE DATABASE pharmafind CHARACTER SET utf8mb4 COLLATE ut
 mysql -u root -p pharmafind < database/PharmaFindDB.sql
 ```
 
-Execute a criação somente em banco novo. Para banco existente, siga as migrações 001/002 quando aplicáveis e a 003 em etapas, com preenchimento explícito da disponibilidade/apresentação e preservação das datas desconhecidas em [database/README.md](database/README.md), que também documenta os testes isolados. Para criar `pharmafind_demo` com o esquema e a massa fictícia, use `database/Inicializar-Demonstracao.cmd`; consulte [cenários, fontes e reexecução](database/seeds/README.md). Os CEPs/pontos de teste estão em JSON para a futura U05, ainda sem integração Java. A branch U02 contém repositórios JDBC de leitura compatíveis com `APRESENTACAO`; os testes Java usam exclusivamente `pharmafind_test` descartável. Nenhum desses comandos sobe aplicação integrada ao frontend; histórico permanece com a U09.
+Execute a criação somente em banco novo. Para banco existente, siga as migrações 001/002 quando aplicáveis e a 003 em etapas, com preenchimento explícito da disponibilidade/apresentação e preservação das datas desconhecidas em [database/README.md](database/README.md), que também documenta os testes isolados. Para criar `pharmafind_demo` com o esquema e a massa fictícia, use `database/Inicializar-Demonstracao.cmd`; consulte [cenários, fontes e reexecução](database/seeds/README.md). A U05 carrega no JAR o mapa oficial `database/seeds/ceps-teste.json`, sem tabela adicional nem geocodificação universal. A branch U02 contém repositórios JDBC de leitura compatíveis com `APRESENTACAO`; os testes Java usam exclusivamente `pharmafind_test` descartável. Nenhum desses comandos sobe aplicação integrada ao frontend; histórico permanece com a U09.
 
 ## 6. Organização do repositório
 
@@ -196,8 +200,13 @@ Execute a criação somente em banco novo. Para banco existente, siga as migraç
 PharmaFind/
 ├── .github/                # Templates de Issue e PR
 ├── .vscode/                # Configuração de desenvolvimento existente
-├── frontend/               # Páginas HTML/CSS/JS a adaptar ao fluxo com API
+├── frontend/               # Páginas HTML/CSS/JS integradas ao fluxo com API
 ├── backend/                # Fundação Spring Boot/JDBC, build Maven e testes Java
+├── Iniciar-PharmaFind.ps1   # Inicialização automatizada local Windows (U08)
+├── Parar-PharmaFind.ps1     # Encerramento dos processos desta cópia (U08)
+├── scripts/
+│   ├── PharmaFind.Local.ps1 # Módulo auxiliar da automação local
+│   └── tests/              # Test-AmbienteLocal.py e Test-Controles.ps1
 ├── database/
 │   ├── PharmaFindDB.sql    # Esquema de instalação sem seed
 │   ├── migrations/        # Evolução do esquema legado, sem presumir disponibilidade/data
@@ -207,8 +216,10 @@ PharmaFind/
 │   └── README.md          # Instalação, migração e testes do banco
 ├── docs/
 │   ├── GUIA-ONBOARDING-AGENTES.md  # Preparação da equipe e prompt Codex
-│   ├── API.md              # Contratos HTTP/JSON propostos
+│   ├── API.md              # Contratos U03/U04/U05 implementados; U09 proposto
 │   ├── SPEC.md             # SPEC v1.1, refinamento documental
+│   ├── U05-HOMOLOGACAO.md  # Evidências e pendências de localização/distância
+│   ├── U08-AUTOMACAO-LOCAL.md # Evidências e limites da automação Windows
 │   └── ADR/                # Decisões 001 a 006 (ver status de cada ADR)
 ├── AGENTS.md               # Orientações para agentes, não instalador de IA
 ├── CONTRIBUTING.md
@@ -216,7 +227,7 @@ PharmaFind/
 └── README.md
 ```
 
-O diretório `backend/` contém a API Java/JDBC U03/U04. A integração de interface U06 está publicada na branch `feature/15-interface-mvp`, ainda sujeita à revisão humana e ao merge da PR #43. A interface de distância e o histórico pertencem às Issues U05/U09.
+O diretório `backend/` contém a API Java/JDBC U03/U04/U05. A integração U06 foi incorporada à `develop` pelo PR #43; a implementação e homologação técnica de localização U05 estão no PR #45, ainda aguardando revisão humana. O histórico pertence à Issue U09.
 
 ## 7. Equipe
 

@@ -7,6 +7,7 @@ import com.pharmafind.model.Oferta;
 import com.pharmafind.repository.FarmaciaRepository;
 import com.pharmafind.repository.MedicamentoRepository;
 import com.pharmafind.repository.OfertaRepository;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 
 import java.math.BigDecimal;
@@ -16,8 +17,11 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.spy;
+import static org.mockito.Mockito.times;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.when;
+import static org.mockito.ArgumentMatchers.any;
 
 class ComparacaoServiceTest {
 
@@ -36,7 +40,8 @@ class ComparacaoServiceTest {
         when(farmacias.buscarPorIds(List.of(2001))).thenReturn(List.of(
                 new Farmacia(2001, "Farmácia A", "Endereço", null, null, null, null, null, null)));
 
-        var resposta = new ComparacaoService(medicamentoService, ofertas, farmacias, new MotorComparacao())
+        var resposta = new ComparacaoService(medicamentoService, ofertas, farmacias, new MotorComparacao(),
+                new LocalizacaoService(new ObjectMapper(), new DistanciaService()), new DistanciaService())
                 .comparar("1001", new ComparacaoRequest("preco", null));
 
         assertEquals(1, resposta.resumo().totalOfertas());
@@ -60,8 +65,10 @@ class ComparacaoServiceTest {
                 new Farmacia(2001, "Farmácia A", "Endereço", null, null, null,
                         java.time.LocalTime.of(8, 15, 30), java.time.LocalTime.of(20, 45, 59), null)));
 
+        var distancia = new DistanciaService();
         var farmacia = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
-                new MotorComparacao()).comparar("1001", null).ofertasDisponiveis().getFirst().farmacia();
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia)
+                .comparar("1001", null).ofertasDisponiveis().getFirst().farmacia();
 
         assertEquals("08:15", farmacia.horarioAbertura());
         assertEquals("20:45", farmacia.horarioFechamento());
@@ -77,14 +84,16 @@ class ComparacaoServiceTest {
         FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
         when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of());
 
+        var distancia = new DistanciaService();
         var resposta = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
-                new MotorComparacao()).comparar("1001", new ComparacaoRequest("distancia", null));
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia)
+                .comparar("1001", new ComparacaoRequest("distancia", null));
 
         assertEquals("distancia", resposta.ordenacaoSolicitada());
         assertEquals("preco", resposta.ordenacaoAplicada());
         assertEquals("nao_informada", resposta.localizacao().status());
-        org.junit.jupiter.api.Assertions.assertTrue(resposta.avisos().stream()
-                .anyMatch(aviso -> aviso.contains("U05")));
+        assertTrue(resposta.avisos().stream()
+                .anyMatch(aviso -> aviso.contains("Localização não informada")));
     }
 
     @Test
@@ -96,8 +105,9 @@ class ComparacaoServiceTest {
         OfertaRepository ofertas = mock(OfertaRepository.class);
         FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
         when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of());
+        var distancia = new DistanciaService();
         ComparacaoService service = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
-                new MotorComparacao());
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia);
 
         var semOfertas = service.comparar("1001", null);
         assertEquals(0, semOfertas.resumo().totalOfertas());
@@ -114,6 +124,149 @@ class ComparacaoServiceTest {
         assertNull(indisponiveis.resumo().menorPreco());
         assertEquals(1, indisponiveis.ofertasIndisponiveis().size());
         assertTrue(indisponiveis.avisos().stream().anyMatch(aviso -> aviso.contains("nenhuma está disponível")));
+    }
+
+    @Test
+    void cepMapeadoCalculaDistanciaEOrdenaProximidade() {
+        MedicamentoRepository medicamentos = mock(MedicamentoRepository.class);
+        when(medicamentos.buscarPorId(1001)).thenReturn(java.util.Optional.of(
+                new Medicamento(1001, "Dipirona", "Dipirona", "Analgésico",
+                        "500 mg", "Descrição", "20 comprimidos")));
+        OfertaRepository ofertas = mock(OfertaRepository.class);
+        when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of(
+                new Oferta(1, 1001, 2003, new BigDecimal("8.99"), true, null),
+                new Oferta(2, 1001, 2001, new BigDecimal("10.99"), true, null),
+                new Oferta(3, 1001, 2004, new BigDecimal("12.00"), true, null)));
+        FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
+        when(farmacias.buscarPorIds(List.of(2003, 2001, 2004))).thenReturn(List.of(
+                new Farmacia(2001, "Ponte Alta", "A", null,
+                        new BigDecimal("-15.9960000"), new BigDecimal("-48.0560000"), null, null, null),
+                new Farmacia(2003, "Recanto", "C", null,
+                        new BigDecimal("-15.9190000"), new BigDecimal("-48.0830000"), null, null, null),
+                new Farmacia(2004, "Sem coordenadas", "D", null, null, null, null, null, null)));
+
+        var distancia = new DistanciaService();
+        var resposta = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia)
+                .comparar("1001", new ComparacaoRequest("distancia",
+                        new ComparacaoRequest.Localizacao("cep", "72429-005", null, null)));
+
+        assertEquals("calculavel", resposta.localizacao().status());
+        assertEquals("distancia", resposta.ordenacaoAplicada());
+        assertEquals(List.of(2001, 2003, 2004),
+                resposta.ofertasDisponiveis().stream().map(oferta -> oferta.farmaciaId()).toList());
+        assertNull(resposta.ofertasDisponiveis().getLast().distanciaKm());
+        assertEquals(new BigDecimal("8.99"), resposta.resumo().menorPreco());
+    }
+
+    @Test
+    void cepNaoMapeadoMantemPrecoSemDistancia() {
+        MedicamentoRepository medicamentos = mock(MedicamentoRepository.class);
+        when(medicamentos.buscarPorId(1001)).thenReturn(java.util.Optional.of(
+                new Medicamento(1001, "Dipirona", "Dipirona", "Analgésico",
+                        "500 mg", "Descrição", "20 comprimidos")));
+        OfertaRepository ofertas = mock(OfertaRepository.class);
+        when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of());
+        FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
+        var distancia = new DistanciaService();
+
+        var resposta = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia)
+                .comparar("1001", new ComparacaoRequest("distancia",
+                        new ComparacaoRequest.Localizacao("cep", "99999-999", null, null)));
+
+        assertEquals("nao_mapeado", resposta.localizacao().status());
+        assertEquals("preco", resposta.ordenacaoAplicada());
+        assertTrue(resposta.avisos().stream().anyMatch(aviso -> aviso.contains("não contemplado")));
+    }
+
+    @Test
+    void gpsValidoCalculaDistanciaSemPersistencia() {
+        MedicamentoRepository medicamentos = mock(MedicamentoRepository.class);
+        when(medicamentos.buscarPorId(1001)).thenReturn(java.util.Optional.of(
+                new Medicamento(1001, "Dipirona", "Dipirona", "Analgésico",
+                        "500 mg", "Descrição", "20 comprimidos")));
+        OfertaRepository ofertas = mock(OfertaRepository.class);
+        when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of(
+                new Oferta(1, 1001, 2001, new BigDecimal("8.99"), true, null)));
+        FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
+        when(farmacias.buscarPorIds(List.of(2001))).thenReturn(List.of(
+                new Farmacia(2001, "Ponte Alta", "A", null,
+                        new BigDecimal("-15.9960000"), new BigDecimal("-48.0560000"), null, null, null)));
+        var distancia = new DistanciaService();
+
+        var resposta = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia)
+                .comparar("1001", new ComparacaoRequest("distancia",
+                        new ComparacaoRequest.Localizacao("gps",
+                                null, new BigDecimal("-15.9932"), new BigDecimal("-48.0534"))));
+
+        assertEquals("gps", resposta.localizacao().origem());
+        assertEquals("calculavel", resposta.localizacao().status());
+        assertTrue(resposta.ofertasDisponiveis().getFirst().distanciaKm().compareTo(BigDecimal.ZERO) >= 0);
+    }
+
+    @Test
+    void distanciaEmpatadaDesempataPorFarmacia() {
+        MedicamentoRepository medicamentos = mock(MedicamentoRepository.class);
+        when(medicamentos.buscarPorId(1001)).thenReturn(java.util.Optional.of(
+                new Medicamento(1001, "Dipirona", "Dipirona", "Analgésico",
+                        "500 mg", "Descrição", "20 comprimidos")));
+        OfertaRepository ofertas = mock(OfertaRepository.class);
+        when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of(
+                new Oferta(1, 1001, 2003, new BigDecimal("8.99"), true, null),
+                new Oferta(2, 1001, 2001, new BigDecimal("10.99"), true, null)));
+        FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
+        when(farmacias.buscarPorIds(List.of(2003, 2001))).thenReturn(List.of(
+                new Farmacia(2001, "Farmácia A", "A", null,
+                        new BigDecimal("-15.9932000"), new BigDecimal("-48.0534000"), null, null, null),
+                new Farmacia(2003, "Farmácia C", "C", null,
+                        new BigDecimal("-15.9932000"), new BigDecimal("-48.0534000"), null, null, null)));
+        var distancia = new DistanciaService();
+
+        var resposta = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia)
+                .comparar("1001", new ComparacaoRequest("distancia",
+                        new ComparacaoRequest.Localizacao("gps", null,
+                                new BigDecimal("-15.9932"), new BigDecimal("-48.0534"))));
+
+        assertEquals(List.of(2001, 2003),
+                resposta.ofertasDisponiveis().stream().map(oferta -> oferta.farmaciaId()).toList());
+    }
+
+    @Test
+    void distanciaSoDeOfertaIndisponivelNaoHabilitaRankingEReaproveitaMapeamento() {
+        MedicamentoRepository medicamentos = mock(MedicamentoRepository.class);
+        when(medicamentos.buscarPorId(1001)).thenReturn(java.util.Optional.of(
+                new Medicamento(1001, "Dipirona", "Dipirona", "Analgésico",
+                        "500 mg", "Descrição", "20 comprimidos")));
+        OfertaRepository ofertas = mock(OfertaRepository.class);
+        when(ofertas.listarPorMedicamentoId(1001)).thenReturn(List.of(
+                new Oferta(1, 1001, 2004, new BigDecimal("9.00"), true, null),
+                new Oferta(2, 1001, 2001, new BigDecimal("7.00"), false, null)));
+        FarmaciaRepository farmacias = mock(FarmaciaRepository.class);
+        Farmacia semCoordenadas = new Farmacia(2004, "Sem coordenadas", "D", null,
+                null, null, null, null, null);
+        Farmacia comCoordenadas = new Farmacia(2001, "Ponte Alta", "A", null,
+                new BigDecimal("-15.9960000"), new BigDecimal("-48.0560000"), null, null, null);
+        when(farmacias.buscarPorIds(List.of(2004, 2001))).thenReturn(List.of(semCoordenadas, comCoordenadas));
+
+        DistanciaService distancia = spy(new DistanciaService());
+        var resposta = new ComparacaoService(new MedicamentoService(medicamentos), ofertas, farmacias,
+                new MotorComparacao(), new LocalizacaoService(new ObjectMapper(), distancia), distancia)
+                .comparar("1001", new ComparacaoRequest("distancia",
+                        new ComparacaoRequest.Localizacao("gps", null,
+                                new BigDecimal("-15.9932"), new BigDecimal("-48.0534"))));
+
+        assertEquals("preco", resposta.ordenacaoAplicada());
+        assertNull(resposta.ofertasDisponiveis().getFirst().distanciaKm());
+        assertTrue(resposta.ofertasIndisponiveis().getFirst().distanciaKm() != null);
+        assertTrue(resposta.avisos().stream()
+                .anyMatch(aviso -> aviso.contains("Nenhuma oferta disponível possui distância conhecida")));
+        assertTrue(resposta.avisos().stream()
+                .anyMatch(aviso -> aviso.contains("linha reta")));
+        verify(distancia, times(2)).calcularParaFarmacia(
+                any(BigDecimal.class), any(BigDecimal.class), any(Farmacia.class));
     }
 
 }

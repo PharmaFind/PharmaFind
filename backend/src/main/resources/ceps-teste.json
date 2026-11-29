@@ -1,0 +1,10 @@
+{
+  "versao": 1,
+  "demonstrativo": true,
+  "sistemaCoordenadas": "latitude/longitude em graus decimais, convencao WGS84",
+  "ceps": [
+    {"cep":"72429005","latitude":-15.9932,"longitude":-48.0534},
+    {"cep":"72444240","latitude":-15.9893,"longitude":-48.0425},
+    {"cep":"72620100","latitude":-15.9150,"longitude":-48.0850}
+  ]
+}

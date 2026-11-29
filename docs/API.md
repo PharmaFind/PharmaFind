@@ -404,8 +404,8 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 
 ## 10. Decisões em aberto
 
-- Aprovar rotas, nomes de campos, limites de busca e formato de erros deste contrato.
-- Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. Versões e testes da fundação JDBC estão em [backend/README.md](../backend/README.md); validação dos contratos HTTP e testes de negócio/frontend continuam pendentes. O professor informou que Spring Boot é permitido.
+- Aprovar o contrato e os campos do histórico U09 antes da implementação.
+- Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. Versões e testes da fundação JDBC estão em [backend/README.md](../backend/README.md); U03/U04 implementam busca e comparação, mas a execução local de build/testes da U04 está pendente conforme [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). Testes integrados com frontend continuam pendentes. O professor informou que Spring Boot é permitido.
 - Localização/distância e arredondamento correspondente pertencem à U05; o comportamento temporário da comparação sem localização está descrito na seção 5.
 - A integração JDBC de leitura com a massa fictícia foi validada na U02 ([evidência Java](../backend/tests/RESULTADOS.md)); a suíte SQL ampliada e o inicializador/reaplicação da U01 têm [evidência própria](../database/tests/RESULTADOS.md). A U04 implementa o contrato HTTP e o mapeamento SQL/JSON; build, testes e limites ficam registrados em `backend/tests/RESULTADOS.md`.
 - Integrar o mapa local de CEPs/pontos de teste já versionado e documentado; nenhuma cobertura geográfica universal é prometida.

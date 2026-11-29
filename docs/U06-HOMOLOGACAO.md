@@ -185,3 +185,21 @@ processos criados pelo harness foram encerrados.
 - Acessibilidade básica e responsividade foram exercitadas no Brave; não houve auditoria completa WCAG, leitor de tela ou execução em outros navegadores. A U10 não foi redesenhada.
 - Localização/distância real, CEP mapeado e histórico/gráfico permanecem U05/U09. Não há autenticação, cadastro nem integração comercial.
 - A execução por outro integrante, revisão independente, merge e decisão de encerramento da Issue seguem pendentes.
+
+## Publicação conferida após a homologação
+
+O código e as evidências foram publicados na mesma PR #43 no commit
+`02dd391e563d1ee0a6320bd3c84a16d0b4afc8ef`. O push HTTPS convencional falhou
+por ausência de credencial disponível; a publicação utilizou o conector GitHub
+com atualização fast-forward, `force=false` e conferência do SHA anterior.
+A árvore publicada `f2b041dcd37a3a35dd5cec858b63f8862bf57f17` é idêntica à do
+commit local validado `eb448002e0987d39f7b27417c5fcb756db8a3d51`, preservado em
+`feature/15-interface-mvp-local-homologacao`. Os quatro blobs de código/teste
+publicados também foram conferidos contra o relatório final.
+
+A descrição da PR foi atualizada com as evidências reais. A checagem
+“Validar fluxo de Pull Requests” passou no commit publicado. A PR está aberta,
+sem conflito de merge e sem revisão humana registrada; não houve aprovação,
+merge ou encerramento da Issue pelo agente. A branch local solicitada foi
+sincronizada sem reset. Este acréscimo posterior altera somente documentação;
+os resultados da rodada final continuam associados aos mesmos arquivos testados.

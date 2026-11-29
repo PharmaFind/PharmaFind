@@ -1,58 +1,88 @@
 {
-  "inicioUtc": "2026-11-29T21:21:12.005237+00:00",
+  "inicioUtc": "2026-11-29T22:29:27.063936+00:00",
   "maven": [
     {
       "command": "mvn -B -ntp clean test",
       "exit": 0,
-      "tests": 64,
+      "tests": 65,
       "failures": 0,
       "errors": 0,
-      "skipped": 0
+      "skipped": 0,
+      "mysqlTests": 10
     },
     {
       "command": "mvn -B -ntp package",
       "exit": 0,
-      "tests": 64,
+      "tests": 65,
       "failures": 0,
       "errors": 0,
-      "skipped": 0
+      "skipped": 0,
+      "mysqlTests": 10
     }
   ],
-  "baseCommit": "8b22159140b9c48f2a9303d6eb32b26826700919",
+  "baseCommit": "56e5937dd19a7b5fbbce60eb5a7cd2b738db942e",
   "branch": "feature/14-localizacao-distancia",
   "sourceHashes": {
     "database/seeds/ceps-teste.json": "4c130d8f15f2f3a54ccb442303580d891a4fa73a5ec907d0e963e51d744e9b15",
     "backend/pom.xml": "16d8a2f870413eae606a3222e0e719721909ddb63ae9bf0160b1dd3b41c44cf1",
-    "frontend/script.js": "76ecd92c7e5b4da8dbc64f8cccba1137d21c6fed04c352825189536f9dde8ed7",
+    "frontend/script.js": "8901af38a2877f3887f144329f5dc49823b3d4073c804a4d4cebe51f0cf77f97",
     "frontend/consulta.js": "1f65ca41b3ffae9ca171a2e4a7f9d7e12e91c9a6d4dc26ce26eaa2a96c198665",
+    "frontend/index.html": "f3ed9769666a72f45486ed5dd65fc582be8664a5f88e1533dc316b6800552f31",
+    "frontend/consulta.html": "b64d17cfac3b0edaf0b5c471a3f66c41ab0a840d6bedf2d26add7f963b165c3b",
+    "frontend/sobre.html": "f5dfa49642ce32ef24477bf4264bfb415f8c08b5e43336eccf9f7da5c9867615",
+    "frontend/como-funciona.html": "295676b1dab7e3111d66f37ed9af1f33ec8f2a3f19fcd1fe88f574dbe24cc4bb",
     "frontend/tests/consulta.test.cjs": "cb001480ece3c42178a20271c9d4e61adde1375963134d797b28c1f9b25bc781",
-    "backend/tests/homologar.py": "b1c3701a4d22fb82c4b1e583a93dd8eb8270f72c03ca1a68b3c66dde2c8b4a72",
-    "backend/tests/homologar_u06.py": "068a10c19191149517dd5d7d52692cc96ab2d571e25a5e1e3aef1df007c5db52"
+    "frontend/tests/localizacao.test.cjs": "c15c07886d7f504d731b62f10311d34854eabb1a64f9626579e54da0a443294d",
+    "backend/src/main/java/com/pharmafind/controller/MedicamentoController.java": "887d6cb9f13f7bd0b3019753ce0dbfd1213608db477ea26efb90239314061f9a",
+    "backend/src/test/java/com/pharmafind/controller/MedicamentoControllerTest.java": "8f88cc54490a6a358e69c8a982867c2df621e788f9457a073d8f5e1fbdba36c6",
+    "backend/tests/homologar.py": "9e3bc4c624885501b87b19787a99944c0722412f36b04434b188647e35fbaa4b",
+    "backend/tests/homologar_u06.py": "7abbef4434b16197fa72b1a2155b69898736c080e4ad4a6bcebb86789b2bd205",
+    "Iniciar-PharmaFind.ps1": "456ebb25b5d6baf66a6b58e070e48c103934b8ed03699678ba7e446c1b240c72",
+    "Parar-PharmaFind.ps1": "5347177523dee9f021729d8d26cb03948a0b30cdc57e7bb46564075443efc9fa",
+    "scripts/PharmaFind.Local.ps1": "f6b7bdfc8ed76cb91296dc27a35701c5d70d0b51ba31ba75fa0d9d06e5f31625",
+    "scripts/tests/Test-AmbienteLocal.py": "7191b49e652a25ae45aca58ae50dbbbdcc9597a2f998d14031c8901930dd4ffc",
+    "scripts/tests/Test-Controles.ps1": "4731ae64724a4f1f614a42a3fdcd257f5e493fc5ce778cd12d550657cfcce3d9"
   },
   "sourceGitBlobs": {
     "database/seeds/ceps-teste.json": "65bc3a3aa71574fa0282ba4a5ece0af8e98322ae",
     "backend/pom.xml": "f0a10b8b0f2393a485a6f3783f9c2d4d941386a8",
-    "frontend/script.js": "948fefff8a97d23c1efca395bc35baacceefc5a1",
+    "frontend/script.js": "57255b6ce63102282a9e65aec61321d9ad0c52ce",
     "frontend/consulta.js": "6d4589825b2ca0abbaee633a937c7a0661d78021",
+    "frontend/index.html": "0fc3aa001d436c7f9d62c009ea65e1a8ee341bcf",
+    "frontend/consulta.html": "6b729207dfd8ab4e6cd4affccd0ba779fbaba956",
+    "frontend/sobre.html": "2ed670748445880b8a171fbda7dbf534ed18522c",
+    "frontend/como-funciona.html": "55ebf130ffbf4de9203b6133c1f5f80c40cbee09",
     "frontend/tests/consulta.test.cjs": "884629122965ff86aa72ea7013b5fc828c466396",
-    "backend/tests/homologar.py": "b28051ec1ca7a8c58dd9125e3cbb2b1464bed462",
-    "backend/tests/homologar_u06.py": "c92779bbf03a9e588d371b3830d60700cdbf00e8"
+    "frontend/tests/localizacao.test.cjs": "d344f85774e8ed3b95094a8a552f5236cd5c197a",
+    "backend/src/main/java/com/pharmafind/controller/MedicamentoController.java": "f7a1bdc9979772e0fb3d2eb5cdfc374e5e2164b8",
+    "backend/src/test/java/com/pharmafind/controller/MedicamentoControllerTest.java": "80c4b210be5b8e185f2d9c1cf86647d74c475ea0",
+    "backend/tests/homologar.py": "560105fa75c3cfc9969753ba8c6936fdcefb9191",
+    "backend/tests/homologar_u06.py": "3635971060e57d2ba206cc38111fadc6c113acbb",
+    "Iniciar-PharmaFind.ps1": "cd96fb8bc715ce3c502b6032fed5b662c998e772",
+    "Parar-PharmaFind.ps1": "121185c88e03cb8f7add89e63a762a3e262e5c2c",
+    "scripts/PharmaFind.Local.ps1": "ddf95086527669f685e835bd727535ecdc2980a0",
+    "scripts/tests/Test-AmbienteLocal.py": "e3f5f098ecb049bd361b3368c9e9d5265295a795",
+    "scripts/tests/Test-Controles.ps1": "f2619a305a9be48eda0c74d1ef5595da48bd2677"
   },
-  "mysqlPort": 51370,
-  "httpPort": 51371,
+  "mysqlPort": 62662,
+  "httpPort": 8080,
   "frontendTests": {
-    "tests": 52,
-    "pass": 52,
+    "tests": 66,
+    "pass": 66,
     "fail": 0,
     "cancelled": 0,
     "skipped": 0
   },
   "versions": [
-    "openjdk version \"21.0.13.1\" 2026-11-17 LTS\nOpenJDK Runtime Environment Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13.1+2 (build 21.0.13.1+2-LTS, mixed mode, sharing)\n",
-    "Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)\nMaven home: C:\\Program Files\\apache-maven-3.10.2\nJava version: 21.0.13.1, vendor: Eclipse Adoptium, runtime: C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.10002-hotspot\nDefault locale: pt_BR, platform encoding: UTF-8, time zone: America/Sao_Paulo\nOS name: \"windows 11\", version: \"10.0\", arch: \"amd64\", family: \"windows\"\n",
-    "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysqld.exe  Ver 8.0.46 for Win64 on x86_64 (MySQL Community Server - GPL)\n"
+    "openjdk version \"21.0.13\" 2026-10-20 LTS\nOpenJDK Runtime Environment Temurin-21.0.13+9 (build 21.0.13+9-LTS)\nOpenJDK 64-Bit Server VM Temurin-21.0.13+9 (build 21.0.13+9-LTS, mixed mode, sharing)\n",
+    "Apache Maven 3.10.2 (61b8bc355f4c4325463c22aa9afe4e7811a290f8)\nMaven home: C:\\Users\\eusou\\OneDrive\\Documentos\\apache-maven-3.10.2\nJava version: 21.0.13, vendor: Eclipse Adoptium, runtime: C:\\Program Files\\Eclipse Adoptium\\jdk-21.0.13.9-hotspot\nDefault locale: pt_BR, platform encoding: UTF-8, time zone: America/Sao_Paulo\nOS name: \"windows 11\", version: \"10.0\", arch: \"amd64\", family: \"windows\"\n",
+    "C:\\Program Files\\MySQL\\MySQL Server 8.0\\bin\\mysqld.exe  Ver 8.0.45 for Win64 on x86_64 (MySQL Community Server - GPL)\n"
   ],
-  "mysqlIdentity": "C:\\Users\\lucas\\AppData\\Local\\Temp\\pharmafind_u03_u04_3tdgd7og\\data\\\t51370\t127.0.0.1\t8.0.46",
+  "mysqlIdentity": "C:\\Users\\eusou\\AppData\\Local\\Temp\\pharmafind_u03_u04_eql_83zo\\data\\\t62662\t127.0.0.1\t8.0.45",
+  "sqlRegression": {
+    "exit": 0,
+    "isolatedInstance": true
+  },
   "seedHashes": {
     "MEDICAMENTO": "9fb14b391fe9767b0dd6c8e3c45f30a99e7a808615d2ed7c39b398c3cbf7c96f",
     "FARMACIA": "e52da00cf5d2867e931e9d4c5f0694cd0edb0736e6923fb6a2d8021236b2d3f3",
@@ -72,7 +102,12 @@
     "mappedCep": true,
     "unmappedCep": true,
     "validGps": true,
-    "invalidInputs400": 13,
+    "mappedCepsWithAndWithoutHyphen": [
+      "72429005",
+      "72444240",
+      "72620100"
+    ],
+    "invalidInputs400": 24,
     "invalidCep400": true,
     "unavailableDoesNotEnableRanking": true,
     "pharmacy2004NoDistance": true,
@@ -349,6 +384,142 @@
         "passed": true
       },
       {
+        "name": "index.html: GPS redireciona sem consultar posição",
+        "passed": true
+      },
+      {
+        "name": "index.html: indicador e remoção padronizados",
+        "passed": true
+      },
+      {
+        "name": "index.html: controles de localização cabem em 320px",
+        "passed": true
+      },
+      {
+        "name": "index.html: controles de localização cabem em 768px",
+        "passed": true
+      },
+      {
+        "name": "index.html: controles de localização cabem em 1280px",
+        "passed": true
+      },
+      {
+        "name": "index.html: CEP acompanha navegação",
+        "passed": true
+      },
+      {
+        "name": "index.html: voltar após remoção não restaura CEP antigo",
+        "passed": true
+      },
+      {
+        "name": "index.html: avançar também mantém remoção",
+        "passed": true
+      },
+      {
+        "name": "sobre.html: GPS redireciona sem consultar posição",
+        "passed": true
+      },
+      {
+        "name": "sobre.html: indicador e remoção padronizados",
+        "passed": true
+      },
+      {
+        "name": "sobre.html: controles de localização cabem em 320px",
+        "passed": true
+      },
+      {
+        "name": "sobre.html: controles de localização cabem em 768px",
+        "passed": true
+      },
+      {
+        "name": "sobre.html: controles de localização cabem em 1280px",
+        "passed": true
+      },
+      {
+        "name": "sobre.html: CEP acompanha navegação",
+        "passed": true
+      },
+      {
+        "name": "sobre.html: voltar após remoção não restaura CEP antigo",
+        "passed": true
+      },
+      {
+        "name": "sobre.html: avançar também mantém remoção",
+        "passed": true
+      },
+      {
+        "name": "como-funciona.html: GPS redireciona sem consultar posição",
+        "passed": true
+      },
+      {
+        "name": "como-funciona.html: indicador e remoção padronizados",
+        "passed": true
+      },
+      {
+        "name": "como-funciona.html: controles de localização cabem em 320px",
+        "passed": true
+      },
+      {
+        "name": "como-funciona.html: controles de localização cabem em 768px",
+        "passed": true
+      },
+      {
+        "name": "como-funciona.html: controles de localização cabem em 1280px",
+        "passed": true
+      },
+      {
+        "name": "como-funciona.html: CEP acompanha navegação",
+        "passed": true
+      },
+      {
+        "name": "como-funciona.html: voltar após remoção não restaura CEP antigo",
+        "passed": true
+      },
+      {
+        "name": "como-funciona.html: avançar também mantém remoção",
+        "passed": true
+      },
+      {
+        "name": "consulta: GPS abre somente o diálogo",
+        "passed": true
+      },
+      {
+        "name": "consulta.html: indicador e remoção padronizados",
+        "passed": true
+      },
+      {
+        "name": "consulta.html: controles de localização cabem em 320px",
+        "passed": true
+      },
+      {
+        "name": "consulta.html: controles de localização cabem em 768px",
+        "passed": true
+      },
+      {
+        "name": "consulta.html: controles de localização cabem em 1280px",
+        "passed": true
+      },
+      {
+        "name": "consulta.html: CEP acompanha navegação",
+        "passed": true
+      },
+      {
+        "name": "consulta.html: voltar após remoção não restaura CEP antigo",
+        "passed": true
+      },
+      {
+        "name": "consulta.html: avançar também mantém remoção",
+        "passed": true
+      },
+      {
+        "name": "GPS não acompanha navegação para outra página",
+        "passed": true
+      },
+      {
+        "name": "voltar não restaura GPS antigo nem o solicita novamente",
+        "passed": true
+      },
+      {
         "name": "stub complementar: HTTP 400 controlado",
         "passed": true
       },
@@ -451,247 +622,239 @@
     ],
     "network": [
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Paracetamol",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1002/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1003/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1002/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1003/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Paracetamol",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Ibuprofeno",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1003/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1004/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1003/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1004/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Ibuprofeno",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Loratadina",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1004/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1005/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1004/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1005/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Loratadina",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Omeprazol",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1005/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1006/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1005/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1006/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Omeprazol",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=dIpI",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1006/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1006/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=dIpI",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=dIpI",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=dIpI",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipirona",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=DIPIRONA",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipirona",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=inexistente-qa",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=DIPIRONA",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=%27%20OR%201%3D1%20--",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi%25",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=inexistente-qa",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=%27%20OR%201%3D1%20--",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi%25",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
-        "status": 200
-      },
-      {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
-        "status": 200
-      },
-      {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 503
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 503
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos?termo=Dipi",
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
         "status": 200
       },
       {
-        "url": "http://localhost:51371/api/v1/medicamentos/1001/comparacao",
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
         "status": 200
       }
     ],
@@ -1078,17 +1241,27 @@
         ]
       }
     },
+    "existingFrontend": {
+      "url": "http://localhost:5501/frontend/",
+      "verifiedSourceHashes": {
+        "script.js": "8901af38a2877f3887f144329f5dc49823b3d4073c804a4d4cebe51f0cf77f97",
+        "consulta.js": "1f65ca41b3ffae9ca171a2e4a7f9d7e12e91c9a6d4dc26ce26eaa2a96c198665",
+        "style.css": "5de3750f259e79436c5ad7723ce44108163c402cbc605434d8b472efa18ac67e"
+      },
+      "serverPreserved": true,
+      "apiSourceOverride": false
+    },
     "version": {
       "protocolVersion": "1.3",
-      "product": "Chrome/158.0.8127.88",
-      "revision": "@0cefb18236a23db1ebb6b2bc040fbbaf8cbe759e",
+      "product": "Chrome/158.0.8127.92",
+      "revision": "@80c75da68097f674d782368eae87463b89d1720",
       "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
       "jsVersion": "15.8.62.31"
     },
-    "executable": "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "executable": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
     "baseline42643dd": {
-      "selectorRemovedAndFocusLost": true,
-      "focusStolenAfterUserMoved": true
+      "executed": false,
+      "reason": "Servidor existente preservado; não substituir seu JavaScript pela versão histórica."
     },
     "location": {
       "syntheticCoordinatesOnly": true,
@@ -1100,6 +1273,24 @@
         "callbacks GPS antigos ignorados após CEP, remoção e nova solicitação"
       ]
     },
+    "historyReturns": [
+      {
+        "page": "index.html",
+        "bfcache": true
+      },
+      {
+        "page": "sobre.html",
+        "bfcache": true
+      },
+      {
+        "page": "como-funciona.html",
+        "bfcache": true
+      },
+      {
+        "page": "consulta.html",
+        "bfcache": true
+      }
+    ],
     "cors": [
       {
         "origin": "http://localhost:5501",
@@ -1167,7 +1358,7 @@
     ],
     "runtimeErrors": [],
     "processesStopped": true,
-    "passed": 90,
+    "passed": 124,
     "failed": 0
   },
   "afterBrowserHashes": {
@@ -1184,6 +1375,6 @@
   },
   "result": "passed",
   "processesStopped": true,
-  "fimUtc": "2026-11-29T21:23:45.539072+00:00",
-  "httpChecks": 87
+  "fimUtc": "2026-11-29T22:33:10.653887+00:00",
+  "httpChecks": 104
 }

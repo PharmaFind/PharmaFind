@@ -53,7 +53,7 @@ O sistema **não recomenda tratamentos, não vende, não reserva, não processa 
 | Governança GitHub | `main` e `develop` protegidas por regras de PR/revisão. PRs #5–#8 foram integrados à `develop`; PR [#9](https://github.com/PharmaFind/PharmaFind/pull/9) foi **aprovado pela Tainá e integrado à `main` em 16/11/2026**. |
 | Trabalho rastreado | Unidades U01–U08 em Issues #10–#17, histórico U09 [#19](https://github.com/PharmaFind/PharmaFind/issues/19), auditoria frontend U10 [#20](https://github.com/PharmaFind/PharmaFind/issues/20) e revisão documental [#18](https://github.com/PharmaFind/PharmaFind/issues/18). Responsáveis de implementação ainda não confirmados. |
 
-A integração U06 e a automação U08 já foram incorporadas à `develop`; a U05 está implementada e homologada tecnicamente nesta branch, com revisão humana do PR #45 e ratificação do desempate por distância ainda pendentes. Os resultados de testes referem-se somente aos comandos e verificações efetivamente executados nos relatórios de cada unidade; não comprovam uma nova homologação conjunta U05/U08 nem alteram estados de Issues.
+A integração U06 e a automação U08 já foram incorporadas à `develop`; a U05 está implementada e homologada tecnicamente nesta branch, com revisão humana do PR #45 e ratificação do desempate por distância ainda pendentes. A [revisão independente após a integração U08](docs/U05-HOMOLOGACAO.md#revisão-final-após-a-integração-u08) registra as correções residuais, testes completos e regressão do launcher, com seus limites. Os resultados se referem aos comandos efetivamente executados e não alteram estados de Issues.
 
 ## 4. Arquitetura escolhida para orientar o desenvolvimento
 

@@ -65,7 +65,23 @@ const invalid = {
   'data sem offset': d => { d.ofertasDisponiveis[0].dataAtualizacao = '2026-11-12T12:00:00'; },
   'data inválida': d => { d.ofertasDisponiveis[0].dataAtualizacao = 'inválida'; },
   'medicamento de outra apresentação': d => { d.medicamento.id = 1002; },
-  'avisos malformados': d => { d.avisos = [null]; }
+  'avisos malformados': d => { d.avisos = [null]; },
+  'status de localização desconhecido': d => { d.localizacao.status = 'gps_negado'; },
+  'origem incoerente com estado não informado': d => { d.localizacao.origem = 'gps'; },
+  'origem incoerente com CEP não mapeado': d => { d.localizacao = { origem: 'gps', status: 'nao_mapeado' }; },
+  'distância sem localização calculável': d => { d.ofertasDisponiveis[0].distanciaKm = 1; },
+  'ordenação por distância sem distância disponível': d => { d.ordenacaoSolicitada = 'distancia'; d.ordenacaoAplicada = 'distancia'; },
+  'distância aplicada sem origem calculável': d => { d.ordenacaoSolicitada = 'distancia'; d.ordenacaoAplicada = 'preco'; d.localizacao = { origem: 'cep', status: 'nao_mapeado' }; d.ofertasDisponiveis[0].distanciaKm = 1; },
+  'ordenação por distância aplicada com distâncias fora de ordem': d => {
+    d.localizacao = { origem: 'cep', status: 'calculavel' };
+    d.ordenacaoSolicitada = 'distancia'; d.ordenacaoAplicada = 'distancia';
+    d.ofertasDisponiveis[0].distanciaKm = 2; d.ofertasDisponiveis[1].distanciaKm = 1;
+  },
+  'ordenacao por distância influencia somente oferta indisponível': d => {
+    d.localizacao = { origem: 'cep', status: 'calculavel' };
+    d.ordenacaoSolicitada = 'distancia'; d.ordenacaoAplicada = 'distancia';
+    d.ofertasIndisponiveis[0].distanciaKm = 1;
+  }
 };
 for (const [name, mutate] of Object.entries(invalid)) test(name, () => {
   const data = fixture(); mutate(data);
@@ -96,6 +112,26 @@ test('distância nula é omitida e distância conhecida usa linha reta', () => {
   assert.equal(run('formatarDistancia(null)'), null);
   assert.equal(run('formatarDistancia(1.5)'), '1,50 km em linha reta');
   assert.throws(() => run('formatarDistancia(-1)'));
+});
+test('estado calculável aceita distâncias coerentes e ordenação disponível', () => {
+  const data = fixture();
+  data.localizacao = { origem: 'cep', status: 'calculavel' };
+  data.ordenacaoSolicitada = 'distancia';
+  data.ordenacaoAplicada = 'distancia';
+  data.ofertasDisponiveis[0].distanciaKm = 1.24;
+  data.ofertasDisponiveis[1].distanciaKm = 2.4;
+  data.ofertasIndisponiveis[0].distanciaKm = 0.1;
+  assert.doesNotThrow(() => validate(data));
+});
+test('farmácia mais próxima é independente do preço e desempata por farmácia e oferta', () => {
+  const ofertas = [
+    { ofertaId: 5, farmaciaId: 20, distanciaKm: 1.24 },
+    { ofertaId: 4, farmaciaId: 10, distanciaKm: 1.24 },
+    { ofertaId: 3, farmaciaId: 1, distanciaKm: null }
+  ];
+  context.maisProximas = ofertas;
+  assert.equal(run('ofertaMaisProxima(maisProximas).ofertaId'), 4);
+  assert.equal(run('ofertaMaisProxima([{ distanciaKm: null }])'), null);
 });
 test('instante convertido para São Paulo e data ausente', () => {
   assert.match(run("formatarDataAtualizacao('2026-11-12T01:00:00Z')"), /11\/11\/2026.*22:00/);

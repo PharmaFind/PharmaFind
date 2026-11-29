@@ -19,6 +19,7 @@ import java.util.Optional;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.when;
+import static org.mockito.Mockito.verifyNoInteractions;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.options;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.header;
@@ -163,6 +164,29 @@ class MedicamentoControllerTest {
                     .andExpect(status().isBadRequest())
                     .andExpect(jsonPath("$.erro.codigo").value("PARAMETRO_INVALIDO"));
         }
+    }
+
+    @Test
+    void rejeitaTiposEObjetosDeLocalizacaoIncoerentes() throws Exception {
+        var post = org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                .post("/api/v1/medicamentos/1001/comparacao")
+                .contentType("application/json");
+        for (String corpo : List.of(
+                "{\"ordenacao\":1}",
+                "{\"localizacao\":{}}",
+                "{\"localizacao\":\"72429005\"}",
+                "{\"localizacao\":{\"origem\":1,\"cep\":\"72429005\"}}",
+                "{\"localizacao\":{\"origem\":\"cep\",\"cep\":72429005}}",
+                "{\"localizacao\":{\"origem\":\"gps\",\"latitude\":\"-15.9\",\"longitude\":-48}}",
+                "{\"localizacao\":{\"origem\":\"gps\",\"latitude\":-15.9}}",
+                "{\"localizacao\":{\"origem\":\"gps\",\"cep\":\"72429005\",\"latitude\":0,\"longitude\":0}}",
+                "{\"localizacao\":{\"origem\":\"cep\",\"cep\":\"72429005\",\"latitude\":0}}")) {
+            mvc.perform(post.content(corpo))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.erro.codigo").value("PARAMETRO_INVALIDO"))
+                    .andExpect(jsonPath("$.erro.detalhes").isArray());
+        }
+        verifyNoInteractions(comparacaoService);
     }
 
     @Test

@@ -30,6 +30,16 @@ class DistanciaServiceTest {
     }
 
     @Test
+    void calculaDistanciaAntipodalECoordenadasExtremasComResultadoLimitado() {
+        assertEquals(new BigDecimal("20015.11"),
+                service.calcular(BigDecimal.ZERO, BigDecimal.ZERO,
+                        BigDecimal.ZERO, new BigDecimal("180")));
+        assertEquals(new BigDecimal("20015.11"),
+                service.calcular(new BigDecimal("90"), new BigDecimal("180"),
+                        new BigDecimal("-90"), new BigDecimal("-180")));
+    }
+
+    @Test
     void rejeitaCoordenadasForaDosLimites() {
         assertFalse(service.coordenadasValidas(new BigDecimal("91"), new BigDecimal("0")));
         assertFalse(service.coordenadasValidas(new BigDecimal("0"), new BigDecimal("-181")));

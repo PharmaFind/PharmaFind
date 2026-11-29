@@ -21,7 +21,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.function.Function;
 import java.util.stream.Collectors;
-import java.util.stream.Stream;
 
 @Service
 public class ComparacaoService {
@@ -72,17 +71,21 @@ public class ComparacaoService {
         boolean distanciaCalculavel = "calculavel".equals(localizacao.status());
         boolean solicitarDistancia = ordenacaoSolicitada.equals("distancia");
 
-        List<ComparacaoResponse.OfertaResponse> ofertasDisponiveis = ordenar(
-                mapear(calculo.ofertasDisponiveis(), farmacias, calculo.menorPreco(), localizacao),
-                "distancia");
-        List<ComparacaoResponse.OfertaResponse> ofertasIndisponiveis = ordenar(
-                mapear(calculo.ofertasIndisponiveis(), farmacias, calculo.menorPreco(), localizacao),
-                "distancia");
-        boolean existeDistanciaCalculavel = Stream.concat(
-                        ofertasDisponiveis.stream(), ofertasIndisponiveis.stream())
+        List<ComparacaoResponse.OfertaResponse> disponiveisMapeadas =
+                mapear(calculo.ofertasDisponiveis(), farmacias, calculo.menorPreco(), localizacao);
+        List<ComparacaoResponse.OfertaResponse> indisponiveisMapeadas =
+                mapear(calculo.ofertasIndisponiveis(), farmacias, calculo.menorPreco(), localizacao);
+        boolean existeDistanciaDisponivel = disponiveisMapeadas.stream()
                 .anyMatch(oferta -> oferta.distanciaKm() != null);
-        boolean distanciaRealmenteAplicavel = distanciaCalculavel && existeDistanciaCalculavel;
+        boolean existeDistanciaExibivel = existeDistanciaDisponivel || indisponiveisMapeadas.stream()
+                .anyMatch(oferta -> oferta.distanciaKm() != null);
+        boolean distanciaRealmenteAplicavel = distanciaCalculavel && existeDistanciaDisponivel;
         String ordenacaoAplicada = solicitarDistancia && distanciaRealmenteAplicavel ? "distancia" : "preco";
+
+        List<ComparacaoResponse.OfertaResponse> ofertasDisponiveis = "distancia".equals(ordenacaoAplicada)
+                ? ordenar(disponiveisMapeadas, "distancia") : disponiveisMapeadas;
+        List<ComparacaoResponse.OfertaResponse> ofertasIndisponiveis = "distancia".equals(ordenacaoAplicada)
+                ? ordenar(indisponiveisMapeadas, "distancia") : indisponiveisMapeadas;
 
         List<String> avisos = new ArrayList<>();
         avisos.add("Ofertas demonstrativas: farmácias e preços fictícios.");
@@ -91,12 +94,11 @@ public class ComparacaoService {
             avisos.add("CEP não contemplado na base de testes. Exibindo preços sem distância.");
         } else if (solicitarDistancia && "nao_informada".equals(localizacao.status())) {
             avisos.add("Localização não informada. Exibindo resultados por preço.");
-        } else if (distanciaCalculavel) {
-            if (existeDistanciaCalculavel) {
-                avisos.add("Distância aproximada em linha reta; não representa rota ou tempo de viagem.");
-            } else {
-                avisos.add("Nenhuma coordenada de farmácia está disponível. Exibindo resultados por preço.");
-            }
+        } else if (solicitarDistancia && distanciaCalculavel && !existeDistanciaDisponivel) {
+            avisos.add("Nenhuma oferta disponível possui distância conhecida. Exibindo resultados por preço.");
+        }
+        if (distanciaCalculavel && existeDistanciaExibivel) {
+            avisos.add("Distância aproximada em linha reta; não representa rota ou tempo de viagem.");
         }
         if (ofertas.isEmpty()) {
             avisos.add("Nenhuma oferta cadastrada para este medicamento.");
@@ -111,12 +113,8 @@ public class ComparacaoService {
                 ordenacaoAplicada,
                 new ComparacaoResponse.Resumo(calculo.totalOfertas(), calculo.totalDisponiveis(),
                         calculo.menorPreco(), calculo.mediaPreco(), calculo.economiaPotencial()),
-                "distancia".equals(ordenacaoAplicada)
-                        ? ofertasDisponiveis : mapear(calculo.ofertasDisponiveis(), farmacias,
-                                calculo.menorPreco(), localizacao),
-                "distancia".equals(ordenacaoAplicada)
-                        ? ofertasIndisponiveis : mapear(calculo.ofertasIndisponiveis(), farmacias,
-                                calculo.menorPreco(), localizacao),
+                ofertasDisponiveis,
+                ofertasIndisponiveis,
                 avisos);
     }
 

@@ -1,4 +1,4 @@
-"""Complemento do harness: Brave/CDP real, sem Playwright ou dependências da aplicação.
+"""Complemento do harness: navegador/CDP real, sem Playwright ou dependências da aplicação.
 
 Executar por: python -u backend/tests/homologar.py --browser
 Requer websocket-client (mesmo mecanismo das evidências U10).
@@ -8,7 +8,9 @@ import base64
 import functools
 import http.server
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import threading
@@ -19,15 +21,43 @@ import urllib.request
 import websocket
 
 
+def localizar_navegador():
+    configurado = os.environ.get("PHARMAFIND_BROWSER")
+    candidatos = ([Path(configurado)] if configurado else []) + [
+        Path("C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe"),
+        Path("C:/Program Files/Google/Chrome/Application/chrome.exe"),
+        Path("C:/Program Files (x86)/Google/Chrome/Application/chrome.exe"),
+        Path("C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"),
+        Path("C:/Program Files/Microsoft/Edge/Application/msedge.exe"),
+    ]
+    for candidato in candidatos:
+        if candidato.is_file():
+            return candidato
+    for nome in ("brave.exe", "chrome.exe", "msedge.exe"):
+        encontrado = shutil.which(nome)
+        if encontrado:
+            return Path(encontrado)
+    raise RuntimeError("Instale Brave, Chrome ou Edge, ou defina PHARMAFIND_BROWSER.")
+
+
 class Handler(http.server.SimpleHTTPRequestHandler):
     consulta_override = None
+    api_base_override = None
 
     def do_GET(self):
-        if self.path == "/consulta.js" and self.consulta_override is not None:
+        if self.path == "/consulta.js":
+            script = self.consulta_override
+            if script is None:
+                script = (Path(self.directory) / "consulta.js").read_bytes()
+            if self.api_base_override is not None:
+                script = script.replace(
+                    b"http://localhost:8080/api/v1",
+                    self.api_base_override.encode("ascii"),
+                )
             self.send_response(200)
             self.send_header("Content-Type", "application/javascript; charset=utf-8")
             self.end_headers()
-            self.wfile.write(self.consulta_override)
+            self.wfile.write(script)
         else:
             super().do_GET()
 
@@ -39,16 +69,20 @@ class BrowserQA:
     def __init__(self, root, output, report):
         self.output = output
         self.report = report["browser"] = {"checks": [], "network": [], "comparisons": {}}
+        self.api_port = report["httpPort"]
         self.seq = 0
         self.events = []
         self.ws = self.browser = self.server = None
+        self.profile = None
         try:
+            Handler.api_base_override = f"http://localhost:{self.api_port}/api/v1"
             self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 5501),
                 functools.partial(Handler, directory=str(root / "frontend")))
             threading.Thread(target=self.server.serve_forever, daemon=True).start()
             self.profile = Path(tempfile.mkdtemp(prefix="pharmafind_u06_brave_"))
+            self.executable = localizar_navegador()
             self.browser = subprocess.Popen([
-                "C:/Program Files/BraveSoftware/Brave-Browser/Application/brave.exe",
+                str(self.executable),
                 "--headless=new", "--remote-debugging-port=0", f"--user-data-dir={self.profile}",
                 "--no-first-run", "--no-default-browser-check", "--disable-extensions", "about:blank"],
                 stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL, creationflags=subprocess.CREATE_NO_WINDOW)
@@ -56,7 +90,7 @@ class BrowserQA:
             deadline = time.monotonic() + 30
             while not portfile.exists():
                 if self.browser.poll() is not None or time.monotonic() > deadline:
-                    raise RuntimeError("Brave não iniciou")
+                    raise RuntimeError(f"Navegador não iniciou: {self.executable}")
                 time.sleep(.1)
             port = portfile.read_text().splitlines()[0]
             targets = json.load(urllib.request.urlopen(f"http://127.0.0.1:{port}/json/list"))
@@ -65,6 +99,21 @@ class BrowserQA:
             for domain in ("Page", "Runtime", "Network"):
                 self.command(domain + ".enable")
             self.report["version"] = self.command("Browser.getVersion")
+            self.report["executable"] = str(self.executable)
+            self.command("Page.addScriptToEvaluateOnNewDocument", {"source": """
+                (() => {
+                    window.__pharmafindGpsCalls = 0;
+                    const geolocation = navigator.geolocation;
+                    if (!geolocation) return;
+                    Object.defineProperty(navigator, 'geolocation', {
+                        configurable: true,
+                        value: { getCurrentPosition(...args) {
+                            window.__pharmafindGpsCalls += 1;
+                            return geolocation.getCurrentPosition(...args);
+                        } }
+                    });
+                })();
+            """})
             self.size(1280)
         except Exception:
             self.close()
@@ -146,6 +195,12 @@ class BrowserQA:
         self.report["comparisons"][str(med)] = payload
         return payload
 
+    def capture_request(self, med):
+        matches = [e["params"]["request"] for e in self.events
+            if e["method"] == "Network.requestWillBeSent"
+            and e["params"]["request"]["url"].endswith(f"/{med}/comparacao")]
+        return json.loads(matches[-1].get("postData", "{}"))
+
     def healthy(self):
         # Reproduzir o defeito no arquivo original sem alterar a árvore de trabalho.
         Handler.consulta_override = subprocess.check_output(["git", "show", "42643dd:frontend/consulta.js"])
@@ -205,7 +260,7 @@ class BrowserQA:
                 self.js("window.savedSelect = document.activeElement")
                 self.key("ArrowDown")
                 self.wait("comparisonPanel.getAttribute('aria-busy') === 'false' && ordenacaoSelecionada === 'distancia'")
-                self.check("CT18: fallback e foco preservado", "savedSelect === document.activeElement && savedSelect.isConnected && comparisonPanel.textContent.includes('Ordenação aplicada: menor preço') && comparisonPanel.textContent.includes('U05') && !comparisonPanel.textContent.includes(' km')")
+                self.check("CT08: fallback e foco preservado sem localização", "savedSelect === document.activeElement && savedSelect.isConnected && comparisonPanel.textContent.includes('Ordenação aplicada: menor preço') && comparisonPanel.textContent.includes('Localização não informada') && !comparisonPanel.textContent.includes(' km')")
                 for width in (320, 390, 768, 1280):
                     self.size(width)
                     self.check(f"CT16: layout {width}px sem overflow ou métricas cortadas", "document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.summary-card,.offer-card,.comparison-toolbar')].every(e => {const r=e.getBoundingClientRect(); return r.left >= 0 && r.right <= innerWidth && e.scrollWidth <= e.clientWidth + 1})")
@@ -236,17 +291,156 @@ class BrowserQA:
         self.goto("consulta.html?termo=" + "x"*101)
         self.wait("searchStep.getAttribute('aria-busy') === 'false'")
         self.check("URL >100 limitada e campo maxlength", "searchInput.value.length === 100 && searchInput.maxLength === 100 && errorState.hidden")
-        self.goto()
-        self.command("Browser.setPermission", {"permission": {"name": "geolocation"}, "setting": "denied", "origin": "http://localhost:5501"})
-        self.js("locOpen.click(); allow.click()")
-        self.wait("document.querySelector('#toastStatus')?.textContent.includes('GPS negado')")
-        self.search("Dipi")
-        self.select()
-        self.check("CT08/CT12: GPS negado mantém consulta sem CEP/GPS", "document.querySelectorAll('.available-offers article').length === 2 && localStorage.getItem('pharmafindCep') === null")
+        self.location_scenarios()
         for page in ("index.html", "consulta.html", "como-funciona.html", "sobre.html"):
             self.goto(page)
             self.check(f"navegação {page} sem login", "!!document.querySelector('a[href=\"consulta.html\"]') && ![...document.querySelectorAll('a')].some(a => /login|cadastro/i.test(a.getAttribute('href')))")
         self.cors()
+
+    def location_scenarios(self):
+        self.report["location"] = {"syntheticCoordinatesOnly": True, "checks": []}
+        self.goto("index.html")
+        self.check("GPS não solicitado automaticamente na home",
+            "window.__pharmafindGpsCalls === 0 && !document.getElementById('toastStatus')")
+        self.js("locOpen.click()")
+        self.wait("location.pathname.endsWith('consulta.html')")
+        self.check("ação da home leva à consulta sem solicitar GPS",
+            "window.__pharmafindGpsCalls === 0 && window.pharmafindLocalizacao === null")
+        self.goto("index.html")
+        self.js("cepOpen.click(); cepInput.value='72429-005'; saveCep.click()")
+        self.check("CEP salvo somente em sessionStorage",
+            "sessionStorage.getItem('pharmafindCep') === '72429005' && localStorage.getItem('pharmafindCep') === null")
+        self.js("heroMedicineSearch.value='Dipi'; heroSearchButton.click()")
+        self.wait("location.pathname.endsWith('consulta.html') && document.querySelectorAll('.offer-button').length === 2")
+        self.select(1)
+        payload = self.capture_api(1001)
+        assert payload["localizacao"] == {"origem": "cep", "status": "calculavel"}
+        self.check("CT09: CEP informado na home chega à comparação",
+            "window.pharmafindLocalizacao?.cep === '72429-005' && sessionStorage.getItem('pharmafindCep') === '72429005' && document.querySelectorAll('.nearest-badge').length === 1")
+        self.shot("u05-cep-proximidade")
+
+        self.js("cepOpen.click(); cepClose.click()")
+        self.check("fechar diálogo de CEP preserva localização aplicada",
+            "window.pharmafindLocalizacao?.cep === '72429-005' && sessionStorage.getItem('pharmafindCep') === '72429005'")
+
+        nearest = min((o for o in payload["ofertasDisponiveis"] if o["distanciaKm"] is not None),
+                      key=lambda o: (o["distanciaKm"], o["farmaciaId"], o["ofertaId"]))
+        cheapest = next(o for o in payload["ofertasDisponiveis"] if o["menorPreco"])
+        self.js("window.u05Payload = " + json.dumps(payload))
+        self.check("RF19: destaque mais próxima independente do menor preço",
+            """(() => {
+                const cards = [...document.querySelectorAll('.available-offers article')];
+                const near = cards.filter(card => card.querySelector('.nearest-badge'));
+                const cheap = cards.filter(card => card.querySelector('.best-price-badge'));
+                return near.length === 1 && cheap.length === 1
+                  && near[0].querySelector('h3').textContent === u05Payload.ofertasDisponiveis.find(o => o.farmaciaId === %d).farmacia.nome
+                  && cheap[0].querySelector('h3').textContent === u05Payload.ofertasDisponiveis.find(o => o.farmaciaId === %d).farmacia.nome
+                  && !document.querySelector('.unavailable-offers .nearest-badge');
+            })()""" % (nearest["farmaciaId"], cheapest["farmaciaId"]))
+
+        self.js("ordenacaoOfertas.value='distancia'; ordenacaoOfertas.dispatchEvent(new Event('change'))")
+        self.wait("comparisonPanel.getAttribute('aria-busy') === 'false'")
+        distance_sorted = self.capture_api(1001)
+        self.check("CT18: ordenação por proximidade mantém o destaque independente",
+            "document.querySelectorAll('.nearest-badge').length === 1 && ordenacaoOfertas.value === 'distancia'")
+        assert distance_sorted["ordenacaoAplicada"] == "distancia"
+        self.shot("u05-cep-ordenacao")
+
+        self.js("removeLocation.click()")
+        self.wait("comparisonPanel.getAttribute('aria-busy') === 'false' && window.pharmafindLocalizacao === null")
+        removed = self.capture_api(1001)
+        assert removed["localizacao"] == {"origem": None, "status": "nao_informada"}
+        self.check("remover CEP limpa sessionStorage e recalcula sem localização",
+            "sessionStorage.getItem('pharmafindCep') === null && document.querySelectorAll('.nearest-badge').length === 0 && comparisonPanel.textContent.includes('Localização não informada')")
+        self.shot("u05-sem-localizacao")
+
+        self.js("cepOpen.click(); cepInput.value='99999-999'; saveCep.click()")
+        self.wait("comparisonPanel.getAttribute('aria-busy') === 'false' && comparisonPanel.textContent.includes('CEP não contemplado')")
+        unmapped = self.capture_api(1001)
+        assert unmapped["localizacao"] == {"origem": "cep", "status": "nao_mapeado"}
+        self.check("CT11: CEP válido não mapeado preserva preços e não inventa distância",
+            "document.querySelectorAll('.available-offers article').length === 2 && !comparisonPanel.textContent.includes(' km')")
+        self.js("removeLocation.click()")
+        self.wait("comparisonPanel.getAttribute('aria-busy') === 'false' && window.pharmafindLocalizacao === null")
+
+        self.command("Browser.setPermission", {"permission": {"name": "geolocation"},
+            "setting": "granted", "origin": "http://localhost:5501"})
+        self.command("Emulation.setGeolocationOverride", {
+            "latitude": -15.9932, "longitude": -48.0534, "accuracy": 10})
+        self.js("locOpen.click(); allow.click()")
+        self.wait("window.pharmafindLocalizacao?.origem === 'gps' && comparisonPanel.getAttribute('aria-busy') === 'false'")
+        gps_payload = self.capture_api(1001)
+        gps_request = self.capture_request(1001)
+        assert gps_payload["localizacao"] == {"origem": "gps", "status": "calculavel"}
+        assert gps_request["localizacao"] == {"origem": "gps", "latitude": -15.9932, "longitude": -48.0534}
+        self.check("CT11/CT13: GPS autorizado usa ponto sintético em memória",
+            "window.__pharmafindGpsCalls === 1 && sessionStorage.getItem('pharmafindCep') === null && localStorage.length === 0 && document.querySelectorAll('.nearest-badge').length === 1")
+        self.shot("u05-gps-sintetico")
+
+        self.command("Browser.setPermission", {"permission": {"name": "geolocation"},
+            "setting": "denied", "origin": "http://localhost:5501"})
+        self.js("locOpen.click(); allow.click()")
+        self.wait("document.querySelector('#toastStatus')?.textContent.includes('GPS recusado') && comparisonPanel.getAttribute('aria-busy') === 'false'")
+        self.check("CT12: GPS negado mantém comparação por preço",
+            "window.pharmafindLocalizacao === null && document.querySelectorAll('.available-offers article').length === 2 && sessionStorage.getItem('pharmafindCep') === null")
+
+        self.js("""window.__nativeGeolocation = navigator.geolocation;
+            Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
+              getCurrentPosition(ok, fail) { fail({code:2}); }
+            }}); locOpen.click(); allow.click();""")
+        self.wait("document.querySelector('#toastStatus')?.textContent.includes('GPS indisponível') && comparisonPanel.getAttribute('aria-busy') === 'false'")
+        self.check("GPS indisponível continua sem bloquear preços",
+            "window.pharmafindLocalizacao === null && document.querySelectorAll('.available-offers article').length === 2")
+
+        self.js("""Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
+              getCurrentPosition(ok, fail) { fail({code:3}); }
+            }}); locOpen.click(); allow.click();""")
+        self.wait("document.querySelector('#toastStatus')?.textContent.includes('Tempo de espera do GPS') && comparisonPanel.getAttribute('aria-busy') === 'false'")
+        self.check("GPS timeout é comunicado e a comparação permanece disponível",
+            "window.pharmafindLocalizacao === null && document.querySelectorAll('.available-offers article').length === 2")
+
+        self.js("""Object.defineProperty(navigator, 'geolocation', {configurable:true, value:null});
+            locOpen.click(); allow.click();""")
+        self.wait("document.querySelector('#toastStatus')?.textContent.includes('Localização indisponível') && comparisonPanel.getAttribute('aria-busy') === 'false'")
+
+        self.js("""window.__pendingGps = [];
+            Object.defineProperty(navigator, 'geolocation', {configurable:true, value:{
+              getCurrentPosition(ok, fail) { __pendingGps.push({ok, fail}); }
+            }}); locOpen.click(); allow.click();""")
+        self.js("cepOpen.click(); cepInput.value='72444-240'; saveCep.click()")
+        self.wait("window.pharmafindLocalizacao?.cep === '72444-240' && comparisonPanel.getAttribute('aria-busy') === 'false'")
+        self.js("__pendingGps[0].ok({coords:{latitude:0, longitude:0}})")
+        self.check("GPS antigo não sobrescreve CEP informado depois",
+            "window.pharmafindLocalizacao?.cep === '72444-240' && sessionStorage.getItem('pharmafindCep') === '72444240'")
+
+        self.js("locOpen.click(); allow.click()")
+        self.js("cepOpen.click(); cepInput.value='72620-100'; saveCep.click()")
+        self.wait("window.pharmafindLocalizacao?.cep === '72620-100' && comparisonPanel.getAttribute('aria-busy') === 'false'")
+        self.js("__pendingGps[1].fail({code:1})")
+        self.check("erro GPS antigo não apaga CEP mais recente",
+            "window.pharmafindLocalizacao?.cep === '72620-100' && sessionStorage.getItem('pharmafindCep') === '72620100'")
+
+        self.js("locOpen.click(); allow.click(); locOpen.click(); decline.click()")
+        self.js("__pendingGps[2].ok({coords:{latitude:0, longitude:0}})")
+        self.check("continuar sem localização invalida callback GPS pendente",
+            "window.pharmafindLocalizacao === null && sessionStorage.getItem('pharmafindCep') === null")
+
+        self.js("locOpen.click(); allow.click(); locOpen.click(); allow.click()")
+        self.js("__pendingGps[3].ok({coords:{latitude:0, longitude:0}})")
+        self.check("nova solicitação GPS invalida resposta anterior",
+            "window.pharmafindLocalizacao === null")
+        self.js("__pendingGps[4].ok({coords:{latitude:-15.9, longitude:-48.0}})")
+        self.wait("window.pharmafindLocalizacao?.origem === 'gps' && comparisonPanel.getAttribute('aria-busy') === 'false'")
+        self.check("callback da solicitação GPS mais recente é aplicado",
+            "window.pharmafindLocalizacao?.latitude === -15.9 && Object.keys(sessionStorage).length === 0")
+        self.report["location"]["checks"] = [
+            "CEP em sessionStorage entre home/consulta",
+            "RF19 independente de menor preço/ordenação",
+            "remoção e CEP não mapeado sem perda de preços",
+            "GPS nativo autorizado/negado e falhas controladas",
+            "callbacks GPS antigos ignorados após CEP, remoção e nova solicitação",
+        ]
+        self.js("Object.defineProperty(navigator, 'geolocation', {configurable:true, value:__nativeGeolocation})")
 
     def cors(self):
         results = self.report["cors"] = []
@@ -256,7 +450,7 @@ class BrowserQA:
                 headers = {"Origin": origin, "Content-Type": "application/json"}
                 if method == "OPTIONS":
                     headers.update({"Access-Control-Request-Method": "POST", "Access-Control-Request-Headers": "content-type"})
-                request = urllib.request.Request("http://localhost:8080/api/v1/medicamentos" + path,
+                request = urllib.request.Request(f"http://localhost:{self.api_port}/api/v1/medicamentos" + path,
                     data=b'{}' if method == "POST" else None, headers=headers, method=method)
                 try:
                     response = urllib.request.urlopen(request, timeout=15)
@@ -373,6 +567,9 @@ class BrowserQA:
         if self.server:
             self.server.shutdown()
             self.server.server_close()
+        if self.profile and self.profile.exists():
+            shutil.rmtree(self.profile)
+        Handler.api_base_override = None
         self.report["processesStopped"] = self.browser is None or self.browser.poll() is not None
         self.report["passed"] = sum(c["passed"] for c in self.report["checks"])
         self.report["failed"] = sum(not c["passed"] for c in self.report["checks"])

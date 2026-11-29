@@ -329,6 +329,11 @@
       color: var(--pf-red);
     }
 
+    .nearest-badge {
+      font-weight: 800;
+      color: #176344;
+    }
+
     .unavailable .availability {
       color: #9b2c35;
     }
@@ -696,9 +701,12 @@
 
     <div class="utility">
 
-      <span>
-        Compare preços de forma simples.
-      </span>
+      <div class="utility-summary">
+        <span>Compare preços de forma simples.</span>
+        <span id="locationStatus" class="utility-location-status" role="status" aria-live="polite">
+          Sem localização aplicada; a comparação por preço funciona normalmente.
+        </span>
+      </div>
 
 
       <div class="utility-actions">
@@ -718,6 +726,15 @@
           type="button"
         >
           Usar localização
+        </button>
+
+        <button
+          id="removeLocation"
+          class="utility-button"
+          type="button"
+          hidden
+        >
+          Remover localização
         </button>
 
       </div>
@@ -1008,7 +1025,7 @@
           id="decline"
           class="secondary-button"
         >
-          Agora não
+          Continuar sem localização
         </button>
 
       </div>

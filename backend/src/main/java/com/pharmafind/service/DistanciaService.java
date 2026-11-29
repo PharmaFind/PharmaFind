@@ -27,6 +27,7 @@ public class DistanciaService {
 
         double haversine = Math.pow(Math.sin(deltaLat / 2), 2)
                 + Math.cos(lat1) * Math.cos(lat2) * Math.pow(Math.sin(deltaLon / 2), 2);
+        haversine = Math.max(0, Math.min(1, haversine));
         double distancia = 2 * RAIO_DA_TERRA_KM * Math.asin(Math.sqrt(haversine));
         return BigDecimal.valueOf(distancia).setScale(2, RoundingMode.HALF_UP);
     }

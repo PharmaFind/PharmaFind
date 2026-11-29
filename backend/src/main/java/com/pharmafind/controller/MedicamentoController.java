@@ -1,5 +1,6 @@
 package com.pharmafind.controller;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.pharmafind.dto.BuscaMedicamentosResponse;
 import com.pharmafind.dto.ComparacaoRequest;
 import com.pharmafind.dto.ComparacaoResponse;
@@ -56,7 +57,68 @@ public class MedicamentoController {
 
     @PostMapping("/{id}/comparacao")
     public ComparacaoResponse comparar(@PathVariable String id,
-                                       @RequestBody(required = false) ComparacaoRequest requisicao) {
-        return comparacaoService.comparar(id, requisicao);
+                                       @RequestBody(required = false) JsonNode corpo) {
+        return comparacaoService.comparar(id, interpretarRequisicao(corpo));
+    }
+
+    private ComparacaoRequest interpretarRequisicao(JsonNode corpo) {
+        if (corpo == null || corpo.isNull()) return null;
+        if (!corpo.isObject()) {
+            throw new MedicamentoService.ParametroInvalidoException(
+                    "O corpo da comparação deve ser um objeto JSON.");
+        }
+
+        JsonNode ordenacaoNode = corpo.get("ordenacao");
+        String ordenacao = null;
+        if (ordenacaoNode != null && !ordenacaoNode.isNull()) {
+            if (!ordenacaoNode.isTextual()) {
+                throw new MedicamentoService.ParametroInvalidoException(
+                        "A ordenação deve ser um texto.");
+            }
+            ordenacao = ordenacaoNode.textValue();
+        }
+
+        JsonNode localizacaoNode = corpo.get("localizacao");
+        if (localizacaoNode == null || localizacaoNode.isNull()) {
+            return new ComparacaoRequest(ordenacao, null);
+        }
+        if (!localizacaoNode.isObject() || localizacaoNode.isEmpty()) {
+            throw new MedicamentoService.ParametroInvalidoException(
+                    "A localização deve ser um objeto CEP ou GPS não vazio.");
+        }
+
+        JsonNode origemNode = localizacaoNode.get("origem");
+        if (origemNode == null || !origemNode.isTextual()) {
+            throw new MedicamentoService.ParametroInvalidoException(
+                    "A origem da localização deve ser 'cep' ou 'gps'.");
+        }
+        String origem = origemNode.textValue();
+
+        if ("cep".equals(origem)) {
+            JsonNode cepNode = localizacaoNode.get("cep");
+            if (cepNode == null || !cepNode.isTextual()
+                    || localizacaoNode.has("latitude") || localizacaoNode.has("longitude")) {
+                throw new MedicamentoService.ParametroInvalidoException(
+                        "A localização por CEP exige somente um CEP textual.");
+            }
+            return new ComparacaoRequest(ordenacao,
+                    new ComparacaoRequest.Localizacao(origem, cepNode.textValue(), null, null));
+        }
+
+        if ("gps".equals(origem)) {
+            JsonNode latitudeNode = localizacaoNode.get("latitude");
+            JsonNode longitudeNode = localizacaoNode.get("longitude");
+            if (localizacaoNode.has("cep") || latitudeNode == null || !latitudeNode.isNumber()
+                    || longitudeNode == null || !longitudeNode.isNumber()) {
+                throw new MedicamentoService.ParametroInvalidoException(
+                        "A localização por GPS exige latitude e longitude numéricas.");
+            }
+            return new ComparacaoRequest(ordenacao,
+                    new ComparacaoRequest.Localizacao(origem, null,
+                            latitudeNode.decimalValue(), longitudeNode.decimalValue()));
+        }
+
+        throw new MedicamentoService.ParametroInvalidoException(
+                "A origem da localização deve ser 'cep' ou 'gps'.");
     }
 }

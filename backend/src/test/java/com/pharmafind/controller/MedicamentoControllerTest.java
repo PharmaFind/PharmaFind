@@ -190,6 +190,24 @@ class MedicamentoControllerTest {
     }
 
     @Test
+    void rejeitaGpsQueExcedeRepresentacaoNumericaSemErroInterno() throws Exception {
+        for (String coordenadas : List.of(
+                "\"latitude\":1e309,\"longitude\":0",
+                "\"latitude\":-1e309,\"longitude\":0",
+                "\"latitude\":0,\"longitude\":1e309",
+                "\"latitude\":0,\"longitude\":-1e309")) {
+            mvc.perform(org.springframework.test.web.servlet.request.MockMvcRequestBuilders
+                            .post("/api/v1/medicamentos/1001/comparacao")
+                            .contentType("application/json")
+                            .content("{\"localizacao\":{\"origem\":\"gps\"," + coordenadas + "}}"))
+                    .andExpect(status().isBadRequest())
+                    .andExpect(jsonPath("$.erro.codigo").value("PARAMETRO_INVALIDO"))
+                    .andExpect(jsonPath("$.erro.detalhes").isEmpty());
+        }
+        verifyNoInteractions(comparacaoService);
+    }
+
+    @Test
     void falhasDeDadosEInesperadasNaoExibemDetalhesInternos() throws Exception {
         when(service.buscar("Dipi")).thenThrow(new DataAccessResourceFailureException("senha-secreta"));
         when(service.buscar("outro")).thenThrow(new IllegalStateException("sql-interno"));

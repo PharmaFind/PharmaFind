@@ -123,6 +123,12 @@ Accept: application/json
 
 Um objeto `localizacao` vazio, de tipo incompatível ou sem `origem` é inválido. Os dados de GPS e CEP são mutuamente exclusivos; coordenadas devem ser números JSON, não textos numéricos. O frontend mantém somente o CEP em `sessionStorage` durante a sessão; coordenadas GPS permanecem em memória e não são gravadas no banco.
 
+Coordenadas que excedem a representação numérica finita (por exemplo, `1e309` ou
+`-1e309` em latitude/longitude) são rejeitadas com `400 PARAMETRO_INVALIDO`, assim
+como coordenadas fora dos limites, tipos incompatíveis ou pares incompletos.
+As quatro páginas com CEP usam o mesmo indicador e remoção; ao voltar pelo histórico,
+o frontend relê o CEP da sessão e invalida solicitações GPS da página anterior.
+
 O corpo deve conter um único documento JSON. Conteúdo adicional após o objeto
 (por exemplo, `{} {}` ou `{} lixo`) recebe `400 PARAMETRO_INVALIDO`.
 

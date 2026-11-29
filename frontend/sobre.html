@@ -323,9 +323,12 @@
 
     <div class="utility">
 
-      <span>
-        Conheça o projeto PharmaFind.
-      </span>
+      <div class="utility-summary">
+        <span>Conheça o projeto PharmaFind.</span>
+        <span id="locationStatus" class="utility-location-status" role="status" aria-live="polite">
+          Sem localização aplicada; a comparação por preço funciona normalmente.
+        </span>
+      </div>
 
 
       <div class="utility-actions">
@@ -333,6 +336,7 @@
         <button
           id="cepOpen"
           class="utility-button"
+          type="button"
         >
           Informe seu CEP
         </button>
@@ -341,8 +345,13 @@
         <button
           id="locOpen"
           class="utility-button"
+          type="button"
         >
           Usar localização
+        </button>
+
+        <button id="removeLocation" class="utility-button" type="button" hidden>
+          Remover localização
         </button>
 
       </div>

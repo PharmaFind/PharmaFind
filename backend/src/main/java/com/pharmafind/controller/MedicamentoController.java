@@ -109,7 +109,9 @@ public class MedicamentoController {
             JsonNode latitudeNode = localizacaoNode.get("latitude");
             JsonNode longitudeNode = localizacaoNode.get("longitude");
             if (localizacaoNode.has("cep") || latitudeNode == null || !latitudeNode.isNumber()
-                    || longitudeNode == null || !longitudeNode.isNumber()) {
+                    || longitudeNode == null || !longitudeNode.isNumber()
+                    || !Double.isFinite(latitudeNode.doubleValue())
+                    || !Double.isFinite(longitudeNode.doubleValue())) {
                 throw new MedicamentoService.ParametroInvalidoException(
                         "A localização por GPS exige latitude e longitude numéricas.");
             }

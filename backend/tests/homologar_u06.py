@@ -6,6 +6,7 @@ Somente controlled() substitui fetch, para falhas/concorrência explicitamente r
 """
 import base64
 import functools
+import hashlib
 import http.server
 import json
 import os
@@ -66,7 +67,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
 
 
 class BrowserQA:
-    def __init__(self, root, output, report):
+    def __init__(self, root, output, report, frontend_url=None):
         self.output = output
         self.report = report["browser"] = {"checks": [], "network": [], "comparisons": {}}
         self.api_port = report["httpPort"]
@@ -74,11 +75,30 @@ class BrowserQA:
         self.events = []
         self.ws = self.browser = self.server = None
         self.profile = None
+        self.external_frontend = bool(frontend_url)
+        self.frontend_path = "/"
         try:
-            Handler.api_base_override = f"http://localhost:{self.api_port}/api/v1"
-            self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 5501),
-                functools.partial(Handler, directory=str(root / "frontend")))
-            threading.Thread(target=self.server.serve_forever, daemon=True).start()
+            if frontend_url:
+                parsed = urllib.parse.urlsplit(frontend_url)
+                if (parsed.scheme != "http" or parsed.hostname not in ("localhost", "127.0.0.1")
+                        or parsed.port != 5501 or parsed.query or parsed.fragment
+                        or parsed.username or not parsed.path.endswith("/") or self.api_port != 8080):
+                    raise ValueError("Frontend existente deve usar loopback:5501, caminho terminado em / e API isolada em 8080.")
+                self.frontend_path = parsed.path
+                verified = {}
+                for name in ("script.js", "consulta.js", "style.css"):
+                    with urllib.request.urlopen(urllib.parse.urljoin(frontend_url, name), timeout=10) as response:
+                        served = response.read()
+                    if served != (root / "frontend" / name).read_bytes():
+                        raise AssertionError("Servidor existente não entrega o fonte deste clone: " + name)
+                    verified[name] = hashlib.sha256(served).hexdigest()
+                self.report["existingFrontend"] = {"url": frontend_url, "verifiedSourceHashes": verified,
+                    "serverPreserved": True, "apiSourceOverride": False}
+            else:
+                Handler.api_base_override = f"http://localhost:{self.api_port}/api/v1"
+                self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 5501),
+                    functools.partial(Handler, directory=str(root / "frontend")))
+                threading.Thread(target=self.server.serve_forever, daemon=True).start()
             self.profile = Path(tempfile.mkdtemp(prefix="pharmafind_u06_brave_"))
             self.executable = localizar_navegador()
             self.browser = subprocess.Popen([
@@ -103,6 +123,7 @@ class BrowserQA:
             self.command("Page.addScriptToEvaluateOnNewDocument", {"source": """
                 (() => {
                     window.__pharmafindGpsCalls = 0;
+                    window.addEventListener('pageshow', event => { window.__historyPersisted = event.persisted; });
                     const geolocation = navigator.geolocation;
                     if (!geolocation) return;
                     Object.defineProperty(navigator, 'geolocation', {
@@ -151,7 +172,7 @@ class BrowserQA:
             raise AssertionError(name)
 
     def goto(self, page="consulta.html", origin="localhost"):
-        self.command("Page.navigate", {"url": f"http://{origin}:5501/{page}"})
+        self.command("Page.navigate", {"url": f"http://{origin}:5501{self.frontend_path}{page}"})
         self.wait("document.readyState === 'complete' && typeof pesquisarMedicamentoNaConsulta === 'function'")
 
     def size(self, width):
@@ -201,7 +222,7 @@ class BrowserQA:
             and e["params"]["request"]["url"].endswith(f"/{med}/comparacao")]
         return json.loads(matches[-1].get("postData", "{}"))
 
-    def healthy(self):
+    def reproduce_baseline(self):
         # Reproduzir o defeito no arquivo original sem alterar a árvore de trabalho.
         Handler.consulta_override = subprocess.check_output(["git", "show", "42643dd:frontend/consulta.js"])
         try:
@@ -220,6 +241,13 @@ class BrowserQA:
         finally:
             Handler.consulta_override = None
             self.command("Network.clearBrowserCache")
+
+    def healthy(self):
+        if not self.external_frontend:
+            self.reproduce_baseline()
+        else:
+            self.report["baseline42643dd"] = {"executed": False,
+                "reason": "Servidor existente preservado; não substituir seu JavaScript pela versão histórica."}
         self.goto()
         self.search("Dipi")
         self.check("CT01: duas apresentações distintas", "document.querySelectorAll('.product-card').length === 2 && productsGrid.textContent.includes('500 mg') && productsGrid.textContent.includes('1 g')")
@@ -295,7 +323,58 @@ class BrowserQA:
         for page in ("index.html", "consulta.html", "como-funciona.html", "sobre.html"):
             self.goto(page)
             self.check(f"navegação {page} sem login", "!!document.querySelector('a[href=\"consulta.html\"]') && ![...document.querySelectorAll('a')].some(a => /login|cadastro/i.test(a.getAttribute('href')))")
+        self.navigation_location()
         self.cors()
+
+    def navigation_location(self):
+        self.report["historyReturns"] = []
+        for page in ("index.html", "sobre.html", "como-funciona.html", "consulta.html"):
+            self.goto(page)
+            self.js("sessionStorage.clear(); removeLocation.click()")
+            if page == "index.html":
+                self.js("heroMedicineSearch.value='Dipi'")
+            self.js("locOpen.click()")
+            if page == "consulta.html":
+                self.check("consulta: GPS abre somente o diálogo", "!locPopup.hidden && window.__pharmafindGpsCalls === 0")
+                self.js("locClose.click()")
+            else:
+                self.wait("location.pathname.endsWith('consulta.html') && document.readyState === 'complete' && typeof searchInput !== 'undefined'")
+                self.check(page + ": GPS redireciona sem consultar posição",
+                    "window.__pharmafindGpsCalls === 0 && locPopup.hidden" + (" && searchInput.value === 'Dipi'" if page == "index.html" else ""))
+            self.goto(page)
+            self.js("cepOpen.click(); cepInput.value='72444-240'; saveCep.click()")
+            self.check(page + ": indicador e remoção padronizados",
+                "locationStatus.textContent.includes('72444-240 aplicado') && !removeLocation.hidden && window.__pharmafindGpsCalls === 0")
+            for width in (320, 768, 1280):
+                self.size(width)
+                self.check(f"{page}: controles de localização cabem em {width}px", "(() => {"
+                    "const controls = [removeLocation, locationStatus, locOpen, cepOpen];"
+                    "return controls.every(element => { const r = element.getBoundingClientRect();"
+                    "return r.width > 0 && r.left >= 0 && r.right <= innerWidth + 1; }); })()")
+            if page in ("sobre.html", "como-funciona.html"):
+                self.shot("u05-localizacao-" + page.replace(".html", ""))
+            destination = "index.html" if page == "consulta.html" else "consulta.html"
+            self.goto(destination)
+            self.check(page + ": CEP acompanha navegação", "window.pharmafindLocalizacao?.cep === '72444-240' && !removeLocation.hidden")
+            self.js("removeLocation.click(); history.back()")
+            self.wait(f"location.pathname.endsWith({json.dumps(page)}) && document.readyState === 'complete' && window.pharmafindLocalizacao === null")
+            self.check(page + ": voltar após remoção não restaura CEP antigo",
+                "sessionStorage.getItem('pharmafindCep') === null && removeLocation.hidden && !locationStatus.textContent.includes('72444-240') && window.__pharmafindGpsCalls === 0")
+            self.report["historyReturns"].append({"page": page, "bfcache": self.js("window.__historyPersisted === true")})
+            self.js("history.forward()")
+            self.wait(f"location.pathname.endsWith({json.dumps(destination)}) && document.readyState === 'complete' && window.pharmafindLocalizacao === null")
+            self.check(page + ": avançar também mantém remoção", "removeLocation.hidden && sessionStorage.getItem('pharmafindCep') === null")
+        self.goto("consulta.html")
+        self.command("Browser.setPermission", {"permission": {"name": "geolocation"},
+            "setting": "granted", "origin": "http://localhost:5501"})
+        self.command("Emulation.setGeolocationOverride", {"latitude": -15.9932, "longitude": -48.0534, "accuracy": 10})
+        self.js("locOpen.click(); allow.click()")
+        self.wait("window.pharmafindLocalizacao?.origem === 'gps'")
+        self.goto("sobre.html")
+        self.check("GPS não acompanha navegação para outra página", "window.pharmafindLocalizacao === null && window.__pharmafindGpsCalls === 0")
+        self.js("history.back()")
+        self.wait("location.pathname.endsWith('consulta.html') && document.readyState === 'complete' && window.pharmafindLocalizacao === null")
+        self.check("voltar não restaura GPS antigo nem o solicita novamente", "removeLocation.hidden && sessionStorage.getItem('pharmafindCep') === null && window.__pharmafindGpsCalls <= 1")
 
     def location_scenarios(self):
         self.report["location"] = {"syntheticCoordinatesOnly": True, "checks": []}
@@ -303,7 +382,7 @@ class BrowserQA:
         self.check("GPS não solicitado automaticamente na home",
             "window.__pharmafindGpsCalls === 0 && !document.getElementById('toastStatus')")
         self.js("locOpen.click()")
-        self.wait("location.pathname.endsWith('consulta.html')")
+        self.wait("location.pathname.endsWith('consulta.html') && document.readyState === 'complete' && typeof pesquisarMedicamentoNaConsulta === 'function'")
         self.check("ação da home leva à consulta sem solicitar GPS",
             "window.__pharmafindGpsCalls === 0 && window.pharmafindLocalizacao === null")
         self.goto("index.html")
@@ -432,7 +511,7 @@ class BrowserQA:
         self.js("__pendingGps[4].ok({coords:{latitude:-15.9, longitude:-48.0}})")
         self.wait("window.pharmafindLocalizacao?.origem === 'gps' && comparisonPanel.getAttribute('aria-busy') === 'false'")
         self.check("callback da solicitação GPS mais recente é aplicado",
-            "window.pharmafindLocalizacao?.latitude === -15.9 && Object.keys(sessionStorage).length === 0")
+            "window.pharmafindLocalizacao?.latitude === -15.9 && sessionStorage.getItem('pharmafindCep') === null && !Object.values(sessionStorage).some(value => /latitude|longitude/.test(value))")
         self.report["location"]["checks"] = [
             "CEP em sessionStorage entre home/consulta",
             "RF19 independente de menor preço/ordenação",

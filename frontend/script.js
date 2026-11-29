@@ -68,6 +68,7 @@ function restaurarCepDaSessao() {
 
 function publicarLocalizacao(localizacao, mensagem) {
   window.pharmafindLocalizacao = localizacao;
+  if (cepInput) cepInput.value = localizacao?.origem === 'cep' ? localizacao.cep : '';
   atualizarEstadoLocalizacao(localizacao);
   window.dispatchEvent(new CustomEvent('pharmafind-location-change', { detail: localizacao }));
   if (mensagem) criarAvisoAcessivel(mensagem);
@@ -258,6 +259,14 @@ if (saveCep && cepInput && cepBox) {
 
 window.pharmafindLocalizacao = restaurarCepDaSessao();
 atualizarEstadoLocalizacao(window.pharmafindLocalizacao);
+window.addEventListener('pagehide', () => {
+  versaoSolicitacaoLocalizacao += 1;
+  fecharPopupLocalizacao();
+  if (cepBox) cepBox.hidden = true;
+});
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) publicarLocalizacao(restaurarCepDaSessao());
+});
 if (locOpen && !document.getElementById('searchInput')) {
   locOpen.textContent = 'Usar GPS na consulta';
 }
@@ -286,8 +295,7 @@ const heroSearchButton = document.getElementById('heroSearchButton');
 
 
 function pesquisarMedicamentoNaConsulta() {
-  if (!heroMedicineSearch) return;
-  const termo = heroMedicineSearch.value.trim().slice(0, 100);
+  const termo = heroMedicineSearch?.value.trim().slice(0, 100) || '';
   window.location.href = termo
     ? `consulta.html?termo=${encodeURIComponent(termo)}`
     : 'consulta.html';

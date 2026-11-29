@@ -60,6 +60,8 @@ def main():
                         help="Homologar U05/U06 no navegador; frontend :5501 e API em porta temporária")
     parser.add_argument("--reuse-jar", action="store_true",
                         help="Depurar apenas o harness com JAR já construído; não substitui a rodada final Maven")
+    parser.add_argument("--frontend-url", help="Reutilizar servidor deste clone em http://localhost:5501/frontend/; API isolada em 8080")
+    parser.add_argument("--sql-regression", action="store_true", help="Executar também a suíte SQL U01 na instância descartável")
     args = parser.parse_args()
     if args.browser:
         from homologar_u06 import BrowserQA
@@ -74,7 +76,13 @@ def main():
     report["branch"] = subprocess.check_output(["git", "branch", "--show-current"], cwd=ROOT, text=True).strip()
     report["sourceHashes"] = {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in (
         "database/seeds/ceps-teste.json", "backend/pom.xml", "frontend/script.js", "frontend/consulta.js",
-        "frontend/tests/consulta.test.cjs", "backend/tests/homologar.py", "backend/tests/homologar_u06.py")}
+        "frontend/index.html", "frontend/consulta.html", "frontend/sobre.html", "frontend/como-funciona.html",
+        "frontend/tests/consulta.test.cjs", "frontend/tests/localizacao.test.cjs",
+        "backend/src/main/java/com/pharmafind/controller/MedicamentoController.java",
+        "backend/src/test/java/com/pharmafind/controller/MedicamentoControllerTest.java",
+        "backend/tests/homologar.py", "backend/tests/homologar_u06.py",
+        "Iniciar-PharmaFind.ps1", "Parar-PharmaFind.ps1", "scripts/PharmaFind.Local.ps1",
+        "scripts/tests/Test-AmbienteLocal.py", "scripts/tests/Test-Controles.ps1")}
     report["sourceGitBlobs"] = {name: subprocess.check_output(["git", "hash-object", name],
         cwd=ROOT, text=True).strip() for name in report["sourceHashes"]}
     before_log = BACKEND / "target/homologacao-regressao-antes.log"
@@ -85,7 +93,10 @@ def main():
     # Não herdar credenciais/conexões nem flags de debug da sessão do operador.
     env = {k: v for k, v in os.environ.items()
            if not k.startswith(("DB_", "SPRING_", "LOGGING_")) and k not in ("DEBUG", "MYSQL_PWD")}
-    db_port, http_port = free_port(), free_port()
+    db_port, http_port = free_port(), 8080 if args.frontend_url else free_port()
+    if args.frontend_url:
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", http_port))
     report.update(mysqlPort=db_port, httpPort=http_port)
 
     def sql(statement, database=None):
@@ -209,6 +220,15 @@ def main():
         require(Path(parts[0]).resolve() == (output / "data").resolve()
                 and int(parts[1]) == db_port and parts[2] == "127.0.0.1", "Instância não é a criada pelo harness")
         report["mysqlIdentity"] = identity
+        if args.sql_regression:
+            command = [str(Path(os.environ["SystemRoot"]) / "System32/WindowsPowerShell/v1.0/powershell.exe"),
+                       "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(ROOT / "database/tests/Executar-Testes.ps1"),
+                       "-MySqlPath", str(args.mysql_bin / "mysql.exe"), "-Port", str(db_port),
+                       "-TestId", secrets.token_hex(6), "-SkipPassword"]
+            with (output / "u01-sql.log").open("w", encoding="utf-8") as log:
+                result = subprocess.run(command, cwd=ROOT, env=env, stdout=log, stderr=subprocess.STDOUT, timeout=180)
+            report["sqlRegression"] = {"exit": result.returncode, "isolatedInstance": True}
+            require(result.returncode == 0, "Suíte SQL U01 falhou; ver u01-sql.log")
         require(sql("SELECT COUNT(*) FROM information_schema.schemata WHERE schema_name='pharmafind_test';") == "0", "Banco já existe")
         sql("CREATE DATABASE pharmafind_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;")
         for path in (ROOT / "database/PharmaFindDB.sql", ROOT / "database/seeds/demonstracao.sql"):
@@ -233,9 +253,13 @@ def main():
                       if p.stat().st_mtime >= started]
             totals = {k: sum(int(s.get(k, 0)) for s in suites) for k in ("tests", "failures", "errors", "skipped")}
             report["maven"].append({"command": "mvn -B -ntp " + " ".join(goals), "exit": result.returncode, **totals})
+            mysql_tests = [s for s in suites if s.get("name", "").endswith("ConexaoMySqlIntegrationTest")]
+            integration_total = sum(int(s.get("tests", 0)) for s in mysql_tests)
+            report["maven"][-1]["mysqlTests"] = integration_total
             shutil.copytree(BACKEND / "target/surefire-reports", output / f"surefire-{label}")
             require(result.returncode == 0 and totals["tests"] >= 44
                     and not any(totals[k] for k in ("failures", "errors", "skipped")), f"Falha Maven: {label}; ver log")
+            require(integration_total == 10, "Os dez testes MySQL devem ser executados")
         seed_map_path = ROOT / "database/seeds/ceps-teste.json"
         require(not (BACKEND / "src/main/resources/ceps-teste.json").exists(),
                 "Existe uma cópia não oficial do mapa de CEPs no backend")
@@ -325,6 +349,13 @@ def main():
                 and mapped["ordenacaoAplicada"] == "distancia"
                 and all(o["distanciaKm"] is not None for o in mapped["ofertasDisponiveis"]),
                 "CT09 CEP mapeado calcula e ordena ofertas disponíveis")
+        tested_ceps = []
+        for cep in ("72429005", "72444240", "72620100"):
+            plain = compare(1001, json.dumps({"ordenacao": "distancia", "localizacao": {"origem": "cep", "cep": cep}}))
+            formatted = compare(1001, json.dumps({"ordenacao": "distancia", "localizacao": {"origem": "cep", "cep": cep[:5] + "-" + cep[5:]}}))
+            require(plain == formatted and plain["localizacao"]["status"] == "calculavel",
+                    "CEP com/sem hífen deve produzir a mesma comparação: " + cep)
+            tested_ceps.append(cep)
         require([o["distanciaKm"] for o in mapped["ofertasDisponiveis"]]
                 == sorted(o["distanciaKm"] for o in mapped["ofertasDisponiveis"]),
                 "Ordenação crescente por distância")
@@ -363,6 +394,17 @@ def main():
             '{"localizacao":{"origem":"gps","latitude":"-15.9","longitude":-48}}',
             '{"localizacao":{"origem":"gps","latitude":91,"longitude":0}}',
             '{"localizacao":{"origem":"gps","latitude":0,"longitude":181}}',
+            '{"localizacao":{"origem":"gps","latitude":1e309,"longitude":0}}',
+            '{"localizacao":{"origem":"gps","latitude":-1e309,"longitude":0}}',
+            '{"localizacao":{"origem":"gps","latitude":0,"longitude":1e309}}',
+            '{"localizacao":{"origem":"gps","latitude":0,"longitude":-1e309}}',
+            '{"localizacao":{"origem":"gps","latitude":-91,"longitude":0}}',
+            '{"localizacao":{"origem":"gps","latitude":0,"longitude":-181}}',
+            '{"localizacao":{"origem":"gps","latitude":null,"longitude":0}}',
+            '{"localizacao":{"origem":"gps","latitude":true,"longitude":0}}',
+            '{"localizacao":{"origem":"gps","latitude":[],"longitude":0}}',
+            '{"localizacao":{"origem":"gps","latitude":{},"longitude":0}}',
+            '{"localizacao":{"origem":"gps","longitude":0}}',
             '{"localizacao":{"origem":"gps","cep":"72429005","latitude":0,"longitude":0}}',
             '{"ordenacao":1}',
         )
@@ -370,6 +412,7 @@ def main():
             compare(1001, body, 400)
         report["u05HttpChecks"] = {
             "mappedCep": True, "unmappedCep": True, "validGps": True,
+            "mappedCepsWithAndWithoutHyphen": tested_ceps,
             "invalidInputs400": len(invalid_locations), "invalidCep400": True,
             "unavailableDoesNotEnableRanking": True, "pharmacy2004NoDistance": True,
             "pharmacy2004NoDistanceWithGps": True, "jarMapIndependentOfCwd": True
@@ -380,7 +423,7 @@ def main():
         require(report["beforeHttpHashes"] == report["afterHttpHashes"], "GET/POST alteraram os dados")
         report["httpHealthy"] = "passed"
         if args.browser:
-            browser = BrowserQA(ROOT, output, report)
+            browser = BrowserQA(ROOT, output, report, frontend_url=args.frontend_url)
             browser.healthy()
             browser.controlled()
             report["afterBrowserHashes"] = hashes()

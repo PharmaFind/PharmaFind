@@ -72,7 +72,7 @@ def main():
     project.mkdir()
     for file in ('Iniciar-PharmaFind.ps1', 'Parar-PharmaFind.ps1', 'scripts/PharmaFind.Local.ps1',
                  'database/PharmaFindDB.sql', 'database/Inicializar-Demonstracao.cmd',
-                 'database/seeds/demonstracao.sql'):
+                 'database/seeds/demonstracao.sql', 'database/seeds/ceps-teste.json'):
         destination = project / file
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / file, destination)
@@ -87,7 +87,8 @@ def main():
     report['sourceOverrides'] = ({'5501': frontend_port, 'files': ['Iniciar-PharmaFind.ps1', 'scripts/PharmaFind.Local.ps1']}
                                  if args.porta_controlada else {})
     report['sourceHashes'] = {file: hashlib.sha256((ROOT / file).read_bytes()).hexdigest() for file in (
-        'Iniciar-PharmaFind.ps1', 'Parar-PharmaFind.ps1', 'scripts/PharmaFind.Local.ps1', 'scripts/tests/Test-AmbienteLocal.py')}
+        'Iniciar-PharmaFind.ps1', 'Parar-PharmaFind.ps1', 'scripts/PharmaFind.Local.ps1', 'scripts/tests/Test-AmbienteLocal.py',
+        'backend/pom.xml', 'database/seeds/ceps-teste.json')}
     env = {key: value for key, value in os.environ.items()
            if not key.startswith(('DB_', 'SPRING_', 'LOGGING_', 'MYSQL_'))}
     port = free_port()
@@ -263,6 +264,15 @@ def main():
             comparison = json.load(response)
         check('Comparacao real: menor 8.99, media 9.99 e economia 2.00', comparison['resumo'] == {
             'totalOfertas': 3, 'totalDisponiveis': 2, 'menorPreco': 8.99, 'mediaPreco': 9.99, 'economiaPotencial': 2.0})
+        request = urllib.request.Request('http://127.0.0.1:8080/api/v1/medicamentos/1001/comparacao',
+            data=b'{"ordenacao":"distancia","localizacao":{"origem":"cep","cep":"72429005"}}',
+            headers={'Content-Type': 'application/json'})
+        with urllib.request.urlopen(request, timeout=5) as response:
+            located = json.load(response)
+        check('U05 integrada ao launcher U08: mapa no JAR e distancia por CEP',
+              located['localizacao']['status'] == 'calculavel' and located['ordenacaoAplicada'] == 'distancia'
+              and all(offer['distanciaKm'] is not None for offer in located['ofertasDisponiveis'])
+              and located['resumo'] == comparison['resumo'])
         with urllib.request.urlopen(f'http://127.0.0.1:{frontend_port}/consulta.html', timeout=5) as response:
             check('Frontend HTTP real', response.status == 200 and b'PharmaFind' in response.read())
         check('Repeticao nao duplica processos', 'ja esta ativo' in start()

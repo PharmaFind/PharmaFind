@@ -13,8 +13,8 @@ import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
 import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -25,6 +25,7 @@ import java.util.stream.Collectors;
 public class ComparacaoService {
 
     private static final Logger LOG = LoggerFactory.getLogger(ComparacaoService.class);
+    private static final DateTimeFormatter HORARIO = DateTimeFormatter.ofPattern("HH:mm");
 
     private final MedicamentoService medicamentoService;
     private final OfertaRepository ofertaRepository;
@@ -91,8 +92,8 @@ public class ComparacaoService {
             return new ComparacaoResponse.OfertaResponse(
                     oferta.id(), oferta.farmaciaId(),
                     new ComparacaoResponse.FarmaciaResponse(farmacia.nome(), farmacia.endereco(), farmacia.cep(),
-                            farmacia.horarioAbertura() == null ? null : farmacia.horarioAbertura().toString(),
-                            farmacia.horarioFechamento() == null ? null : farmacia.horarioFechamento().toString()),
+                            farmacia.horarioAbertura() == null ? null : farmacia.horarioAbertura().format(HORARIO),
+                            farmacia.horarioFechamento() == null ? null : farmacia.horarioFechamento().format(HORARIO)),
                     oferta.preco(), oferta.disponivel(),
                     oferta.dataAtualizacao() == null ? null : oferta.dataAtualizacao().atOffset(ZoneOffset.UTC),
                     null, MotorComparacao.eMenorPreco(oferta, menorPreco));

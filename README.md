@@ -72,6 +72,105 @@ As versões verificadas e as configurações de execução estão em [backend/RE
 
 ## 5. Como executar **o que realmente existe**
 
+### Inicializacao automatizada no Windows (U08 / #44)
+
+Windows 10/11 e **Windows PowerShell 5.1**, **JDK 21** (java e javac), **Maven 3.9+**,
+**Python 3.7+** (biblioteca padrao `http.server`) e **MySQL 8.0.16+** instalado/configurado.
+Java, Maven e Python devem estar no PATH ou ter seus caminhos informados abaixo.
+O cliente MySQL e procurado no PATH e em `Program Files\MySQL\MySQL Server*\bin`.
+As portas **8080** e **5501** precisam estar livres. Nao e necessario Node/npm.
+
+Na raiz do clone, em um terminal comum (sem executar o ambiente inteiro como administrador):
+
+```powershell
+.\Iniciar-PharmaFind.ps1
+```
+
+O comando identifica a raiz pelo local do script, mesmo se chamado de outro diretorio
+por caminho absoluto. Verifica ferramentas, porta/servico MySQL e solicita credenciais
+com `Get-Credential`. Prefira uma conta local com **SELECT em `pharmafind_demo.*`**,
+preparada pela equipe; a automacao nao cria contas nem concede privilegios.
+Host fixo: `127.0.0.1`. Se o servico estiver parado, pede confirmacao e solicita UAC
+somente para `Start-Service`; Java, Python e Maven continuam com o usuario comum.
+Com varias instancias/servicos, informe explicitamente o alvo.
+
+**Primeira execucao:** se `pharmafind_demo` estiver ausente (ou invisivel para a conta),
+o comando pede confirmacao antes de chamar **`database/Inicializar-Demonstracao.cmd`**
+em modo `--criar`. Esse inicializador verifica a ausencia com a conta administrativa
+`root`, pede a senha localmente em duas conexoes e cria apenas a demonstracao ficticia.
+Depois informe a conta de leitura da aplicacao. Se o banco existir, o inicializador recusa
+cria-lo; nao existe reaplicacao de seed/migracao automatica. Em criacao parcial, preserve
+o banco e siga o diagnostico em [database/README.md](database/README.md).
+
+Em bancos existentes, sao consultados metadados de tabelas, colunas, tipos, nulabilidade,
+collation, PKs, indices unicos, checks e FKs do DDL oficial, alem do acesso SELECT.
+Essa sondagem de compatibilidade nao substitui auditoria dos dados nem procedimento de migracao.
+O comando compila com `mvn -B -ntp -DskipTests package` (na primeira vez pode baixar
+dependencias), inicia o JAR e aguarda uma consulta JSON real da API, com limite de tempo.
+Depois serve **somente `frontend/`** em loopback na porta 5501 e abre
+`http://127.0.0.1:5501/consulta.html`. A compilacao de inicializacao nao executa testes.
+Busca e comparacao por preco ja estao integradas pelo PR #43; U05/U09 continuam separados.
+
+Para encerrar, inclusive em outro terminal/diretorio usando o caminho do script:
+
+```powershell
+.\Parar-PharmaFind.ps1
+```
+
+Somente os processos registrados por **esta copia** sao encerrados, apos conferir PID,
+instante de criacao, executavel, linha de comando e identificador da execucao. MySQL,
+bancos e processos externos sao preservados. Repetir o inicio de uma execucao saudavel
+nao duplica processos; uma execucao parcial exige encerramento pelo comando acima.
+Ha exclusao mutua entre os comandos para evitar duas inicializacoes simultaneas.
+
+Configuracoes alternativas (somente na chamada, sem mudar PATH permanente):
+
+```powershell
+.\Iniciar-PharmaFind.ps1 -JavaHome 'C:\Ferramentas\jdk-21' `
+  -MavenPath 'C:\Ferramentas\maven\bin\mvn.cmd' `
+  -PythonPath 'C:\Python313\python.exe' `
+  -MySqlPath 'C:\Program Files\MySQL\MySQL Server 8.0\bin\mysql.exe' `
+  -MySqlPort 3306 -MySqlService MySQL80 -TimeoutSeconds 180 -NoBrowser
+```
+
+Todos os parametros sao opcionais. `PHARMAFIND_MYSQL_PATH` tambem pode indicar o cliente
+na sessao atual. Uma porta MySQL diferente de 3306 so inicia servico quando
+`-MySqlService` foi informado; uma instancia sem servico deve ser iniciada manualmente.
+`-Credential` aceita um objeto retornado por `Get-Credential`, nunca uma senha literal.
+Nao colocar senhas em comandos, arquivos, perfis ou variaveis permanentes.
+
+| Problema | Acao |
+|---|---|
+| `.ps1` bloqueado pela politica local | Se permitido pela equipe, usar `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\Iniciar-PharmaFind.ps1` (e o mesmo para Parar). Vale apenas para esse processo; nao executar `Set-ExecutionPolicy`. Politica corporativa prevalece; usar o procedimento manual se bloquear. |
+| Ferramenta ausente / Java diferente de 21 | Instalar conforme o [manual](docs/GUIA-ONBOARDING-AGENTES.md), reabrir terminal ou informar caminhos. |
+| MySQL parado / UAC cancelado | Iniciar o servico correto em `services.msc` e tentar novamente; confirmar porta e instancia. |
+| Credenciais invalidas / acesso negado | Conferir conta, senha e SELECT em `pharmafind_demo.*`. A senha fica somente em memoria/ambiente dos processos necessarios. |
+| Esquema incompativel | Seguir [migracao revisada](database/README.md); a automacao nao altera o banco. |
+| Porta ocupada | Encerrar manualmente o servidor conhecido (por exemplo Live Server :5501); o script nao mata ocupantes. |
+| Maven falhou | Executar `mvn -B -ntp -DskipTests package` em `backend/`, conferir JDK e acesso ao repositorio Maven. |
+| Java encerrou / API nao respondeu | Conferir acesso ao banco e portas; usar o procedimento manual abaixo para diagnostico. Processos desta tentativa sao encerrados com verificacao de identidade. |
+| Registro parcial, invalido ou identidade divergente | Executar Parar. Se a identidade nao puder ser comprovada, o processo e preservado. Inspecionar o arquivo informado e o processo no Gerenciador de Tarefas antes de renomear o registro; nao apagar registros para contornar portas ocupadas. |
+
+O registro `run.json` fica em `%LOCALAPPDATA%\PharmaFind\<hash-do-caminho-do-clone>\`,
+fora do Git, sem credenciais. Nao sao gravados logs de processos com senha no ambiente;
+nao habilite debug/dumps para capturar credenciais. O ambiente DB e configurado apenas
+nos filhos necessarios; nao modifica as variaveis da sessao do usuario.
+
+Teste reproduzivel, com datadir novo em `%TEMP%` e portas 8080/5501 livres:
+`python -u scripts/tests/Test-AmbienteLocal.py`. Requer os mesmos pre-requisitos;
+aceita `--mysql-bin 'C:/caminho/mysql/bin'`. Preserva datadir e relatorio sem senhas,
+nao conecta nos bancos existentes e nao para servicos compartilhados.
+Resultados e limites: [homologacao da automacao](docs/U08-AUTOMACAO-LOCAL.md).
+
+### Procedimento manual (alternativa)
+
+Prepare o banco e configure as credenciais conforme [backend/README.md](backend/README.md).
+Em `backend/`, execute `mvn package` e `java -jar target/pharmafind-backend-0.0.1-SNAPSHOT.jar`.
+Em outro terminal, na raiz, execute `python -m http.server 5501 --bind 127.0.0.1 --directory frontend`
+e abra `http://127.0.0.1:5501/consulta.html`. Use Ctrl+C em cada terminal para encerrar
+esses processos manuais; `Parar-PharmaFind.ps1` encerra apenas os iniciados pela automacao.
+Os procedimentos detalhados de frontend e banco a seguir continuam como referencia.
+
 ### Frontend HTML/JavaScript integrado à API (U06, PR #43)
 
 Esta integração está publicada na branch `feature/15-interface-mvp`, na PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43); a disponibilidade em `develop` depende do merge humano. Nessa branch, inicie um servidor estático local (por exemplo, o **Live Server** do VS Code na porta `5501`) e abra `http://localhost:5501/frontend/consulta.html` quando a raiz servida for o repositório, ou `http://localhost:5501/consulta.html` quando for `frontend/`. Não abra a página por `file://`. A consulta precisa do backend ativo em `http://localhost:8080` e de uma base configurada conforme [`backend/README.md`](backend/README.md). A API permite para desenvolvimento somente as origens `http://localhost:5501` e `http://127.0.0.1:5501`.

@@ -307,7 +307,7 @@ def main():
             require(result["termo"] == term.strip() and result["quantidade"] == 2, "Busca normalizada")
             require({m["id"] for m in result["medicamentos"]} == {1001, 1002}, "Dosagens preservadas")
             for med in result["medicamentos"]:
-                require(set(med) == {"id", "nome", "dosagem", "apresentacao", "categoria", "principioAtivo", "descricao"}, "Contrato medicamento")
+                require(set(med) == {"id", "nome", "dosagem", "apresentacao", "categoria", "principioAtivo", "descricao", "imagemUrl"}, "Contrato medicamento")
                 require(med == http(f"/{med['id']}"), "Seleção pelo ID")
         for term in ("inexistente-qa", "' OR 1=1 --", "Dipi%", "Dipi_", "x" * 100):
             require(search(term)["medicamentos"] == [], "Busca vazia/literal")

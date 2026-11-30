@@ -21,6 +21,8 @@ const loadingState = document.getElementById("loadingState");
 const errorState = document.getElementById("errorState");
 const resultsTitle = document.getElementById("resultsTitle");
 const comparisonPanel = document.getElementById("comparisonPanel");
+const avisoAcademico = document.getElementById("academicNotice");
+const avisoAcademicoSlot = document.getElementById("academicNoticeSlot");
 
 let buscaEmAndamento = null;
 let buscaAgendada = null;
@@ -271,6 +273,7 @@ function cancelarComparacao() {
 }
 
 function limparSelecao() {
+  if (avisoAcademico && avisoAcademicoSlot) avisoAcademicoSlot.append(avisoAcademico);
   window.pharmafindHistorico?.limpar();
   cancelarComparacao();
   medicamentoSelecionado = null;
@@ -432,14 +435,15 @@ function adicionarResumo(resumo) {
   grade.className = "summary-grid";
 
   [
-    ["Ofertas cadastradas", String(resumo.totalOfertas), false],
-    ["Ofertas disponíveis", String(resumo.totalDisponiveis), false],
-    ["Menor preço", formatarPreco(resumo.menorPreco), true],
-    ["Média", formatarPreco(resumo.mediaPreco), true],
-    ["Economia potencial", formatarPreco(resumo.economiaPotencial), true]
-  ].forEach(([rotulo, valor, monetario]) => {
+    ["Ofertas cadastradas", String(resumo.totalOfertas), false, "count"],
+    ["Ofertas disponíveis", String(resumo.totalDisponiveis), false, "count"],
+    ["Menor preço", formatarPreco(resumo.menorPreco), true, resumo.menorPreco === null ? "neutral" : "best"],
+    ["Média", formatarPreco(resumo.mediaPreco), true, "average"],
+    ["Economia potencial", formatarPreco(resumo.economiaPotencial), true,
+      resumo.economiaPotencial === null || resumo.economiaPotencial === 0 ? "neutral" : "savings"]
+  ].forEach(([rotulo, valor, monetario, estilo]) => {
     const cartao = document.createElement("article");
-    cartao.className = "offer-card summary-card";
+    cartao.className = `offer-card summary-card summary-${estilo}`;
     cartao.append(
       criarElemento("h3", "", rotulo),
       criarElemento("p", monetario ? "product-price" : "", valor)
@@ -447,11 +451,13 @@ function adicionarResumo(resumo) {
     grade.appendChild(cartao);
   });
   comparisonContent.append(titulo, grade);
+  if (avisoAcademico) comparisonContent.append(avisoAcademico);
 }
 
 function criarCartaoOferta(oferta, maisProxima) {
   const card = document.createElement("article");
   card.className = `offer-card${oferta.disponivel ? "" : " unavailable"}`;
+  if (oferta.menorPreco && oferta.disponivel) card.classList.add("best-offer");
 
   const dados = document.createElement("div");
   dados.append(
@@ -501,10 +507,12 @@ function renderizarComparacao(dados, medicamento) {
   comparisonContent.replaceChildren();
   adicionarResumo(dados.resumo);
 
-  if (dados.avisos.length) {
+  const avisosComplementares = dados.avisos.filter(aviso => !avisoAcademico
+    || aviso !== "Ofertas demonstrativas: farmácias e preços fictícios.");
+  if (avisosComplementares.length) {
     const avisos = document.createElement("ul");
     avisos.className = "api-notices";
-    dados.avisos.forEach((aviso) => avisos.appendChild(criarElemento("li", "", aviso)));
+    avisosComplementares.forEach((aviso) => avisos.appendChild(criarElemento("li", "", aviso)));
     comparisonContent.appendChild(avisos);
   }
 
@@ -530,6 +538,7 @@ function renderizarComparacao(dados, medicamento) {
 }
 
 async function consultarComparacao(medicamento) {
+  if (avisoAcademico && avisoAcademicoSlot) avisoAcademicoSlot.append(avisoAcademico);
   window.pharmafindHistorico?.limpar();
   cancelarComparacao();
   const controller = new AbortController();

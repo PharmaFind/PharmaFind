@@ -278,3 +278,7 @@ de ordenação corrigem os defeitos residuais do commit `42643dd`.
 Publicação e validação técnica não equivalem a revisão humana, merge ou encerramento
 da Issue #15. A consulta por preço funciona sem localização e após GPS negado;
 proximidade real continua dependente da U05, e histórico/gráfico da U09.
+
+## U09 — implementação local de 30/11/2026
+
+A Issue #19 já contém a ampliação aprovada para média mensal, cores por segmento, indicadores, histórico completo e imagens. A implementação desta branch acrescenta seis meses dinâmicos por oferta, Chart.js local, processamento BigDecimal e imagens opcionais via MySQL. Para conciliar os seis medicamentos com o antigo cenário sem ofertas, o solicitante autorizou nesta sessão uma oferta adicional de Ibuprofeno (3013); a demonstração passa a 13 ofertas, mantendo intactas as 12 anteriores. Histórico vazio/insuficiente e medicamento sem ofertas continuam testáveis em fixtures. SPEC v1.2/API atualizadas; procedimentos e resultados reais em [docs/U09-HISTORICO-PRECOS.md](docs/U09-HISTORICO-PRECOS.md). Publicação, revisão humana e merge são pendências separadas; nenhum estado remoto foi alterado.

@@ -353,3 +353,13 @@ Referências: [SPEC §6.1](../docs/SPEC.md), [ADR 003](../docs/ADR/003-persisten
 [atualização automática](https://dev.mysql.com/doc/refman/8.0/en/timestamp-initialization.html)
 [TIMESTAMP e fusos](https://dev.mysql.com/doc/refman/8.0/en/datetime.html)
 e [execução de arquivos SQL](https://dev.mysql.com/doc/refman/8.0/en/mysql-batch-commands.html).
+
+## Atualização U09 — banco demonstrativo existente
+
+A migração 004 adiciona apenas MEDICAMENTO.IMAGEM_URL opcional; não altera a granularidade diária de HISTORICO_PRECO. O seed historico-imagens.sql associa seis ilustrações locais e insere 91 pontos determinísticos nas 13 ofertas (3013 de Ibuprofeno autorizada pelo solicitante em 30/11/2026). As 12 ofertas anteriores são preservadas. A inicialização nova e --reaplicar incluem ambas as etapas; a seed base U01 permite somente essa oferta adicional conhecida.
+
+Banco pharmafind_demo já criado: **não use o instalador para recriar o banco**. Com backup recuperável, esquema 003b e sem escritas simultâneas, execute `Atualizar-DemonstracaoU09.ps1`. Ele exige o alvo existente pharmafind_demo, usa credencial em memória, interrompe no primeiro erro e não grava senha/SQL em logs. Migração DDL faz commit implícito; falha de seed pode deixar a coluna criada, com carga revertida ao fechar a conexão. Reexecução idêntica é segura; conflitos são recusados. Não use --force no cliente MySQL.
+
+Os comandos completos, verificação da carga, regras de persistência e limitações de passagem de mês estão em [U09-HISTORICO-PRECOS.md](../docs/U09-HISTORICO-PRECOS.md). `Registrar-Preco.sql` é demonstração controlada em ambiente descartável, sem endpoint administrativo. Não apaga histórico; consolida somente o ponto do dia ao mudar o preço, atomicamente com a oferta.
+
+O verificador histórico `tests/verificar-inicializacao.sql` e as contagens originais da U01 descrevem a seed base (12 ofertas/sem histórico), anterior à extensão. Para a inicialização atual completa, use as consultas e o harness U09 documentados no relatório; não interprete contagens históricas como critérios da massa ampliada.

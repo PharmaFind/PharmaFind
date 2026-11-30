@@ -1,7 +1,7 @@
-# PharmaFind — Contratos HTTP/JSON do PharmaFind (alinhados à SPEC v1.1)
+# PharmaFind — Contratos HTTP/JSON do PharmaFind (alinhados à SPEC v1.2)
 
-**Status:** busca, comparação e interface (U03/U04/U06) integradas à `develop` pelo PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43). Localização U05 foi corrigida e homologada tecnicamente no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), direcionado à `develop` e aguardando revisão humana; resultados estão em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). Histórico U09 permanece proposto.
-**Documento de referência:** [SPEC v1.1](SPEC.md). **Registro inicial:** 12/11/2026. **Refinamento:** 16/11/2026.  
+**Status:** busca, comparação e interface (U03/U04/U06) integradas à `develop` pelo PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43). Localização U05 foi corrigida e homologada tecnicamente no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), integrado à `develop` na base desta U09; resultados estão em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). Histórico U09 implementado localmente para revisão na Issue #19, com [homologação direcionada](U09-HISTORICO-PRECOS.md).
+**Documento de referência:** [SPEC v1.2](SPEC.md). **Registro inicial:** 12/11/2026. **Refinamento:** 16/11/2026.
 **Arquitetura aprovada pela coordenação em 23/11/2026:** Java 21 + Spring Boot / Spring Web + Spring JDBC + Maven + MySQL; API consumida por **HTML/CSS/JavaScript sem React/Vite**, conforme ADRs 001/004 e a não adoção de React registrada no ADR 006. A comparação usa `BigDecimal` no motor; não altera dados.
 
 ## 1. Princípios
@@ -12,7 +12,7 @@
 - Arrays vazios são `[]`; informação não disponível é `null`, e não `0` inventado. Respostas de erro têm formato uniforme.
 - A API não conhece trajetos de ruas, vendas, reservas, disponibilidade comercial real, previsão de preços ou medicamentos recomendados. O histórico demonstrativo (U09) usa dados fictícios persistidos da oferta exata.
 - Todos os exemplos deste documento são **dados artificiais apenas para especificação e teste**. Os IDs, CEPs, preços e datas de exemplo **não descrevem registros já gravados**.
-- As rotas de busca e consulta por ID (U03) e de comparação (U04) estão implementadas; o endpoint de histórico continua proposto para U09.
+- As rotas de busca e consulta por ID (U03) e de comparação (U04) estão implementadas; o endpoint de histórico está implementado na U09 (seção 11).
 
 ## 2. Visão geral dos endpoints
 
@@ -387,7 +387,7 @@ Para `status: "nao_informada"` ou `"nao_mapeado"`, todas as distâncias são `nu
 
 **Estado do código nesta branch — U01/#10:** o esquema tem as quatro tabelas do MVP, sem USUARIO, InnoDB, par medicamento/farmácia `UNIQUE`, preço `DECIMAL(10,2)` positivo, `DISPONIVEL` restrito a `0/1` e `DATA_ATUALIZACAO TIMESTAMP` automática, permitindo `NULL` desconhecido. Coordenadas permanecem `DECIMAL(10,7)`. A seed versionada fornece 6 medicamentos, 4 farmácias e 12 ofertas; os CEPs ficam em JSON, sem nova tabela. Instalação, migração, UTC e modo estrito em [database/README.md](../database/README.md). **Suíte SQL ampliada e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); U01 não implementa endpoints.**
 
-**U02–U04:** `backend/` contém aplicação Spring Boot/JDBC e repositórios de leitura, incluindo `MEDICAMENTO.APRESENTACAO` como campo próprio. A U03 implementa busca e consulta por ID. A U04 implementa comparação por ID exato, motor monetário independente, DTOs da resposta e consulta SQL parametrizada de ofertas/farmácias. O histórico segue pendente para U09. Evidências de build/testes e HTTP com MySQL real estão em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md).
+**U02–U04:** `backend/` contém aplicação Spring Boot/JDBC e repositórios de leitura, incluindo `MEDICAMENTO.APRESENTACAO` como campo próprio. A U03 implementa busca e consulta por ID. A U04 implementa comparação por ID exato, motor monetário independente, DTOs da resposta e consulta SQL parametrizada de ofertas/farmácias. O histórico está implementado localmente conforme seção 11. Evidências de build/testes e HTTP com MySQL real estão em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md).
 
 **Separação entre as camadas HTTP e de dados:**
 
@@ -396,7 +396,7 @@ Para `status: "nao_informada"` ou `"nao_mapeado"`, todas as distâncias são `nu
 3. **Repository** consulta medicamentos/farmácias/ofertas no MySQL com parâmetros vinculados, sem concatenar entradas do usuário em SQL.
 4. **DTOs** representam os contratos JSON definidos aqui, separando-os das entidades persistidas.
 
-O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). Localização/distância estão implementadas no PR #45; histórico segue pendente para U09. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
+O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). Localização/distância estão implementadas no PR #45; histórico está implementado localmente conforme seção 11. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
 
 ## 9. Critérios de aceitação do contrato
 
@@ -410,8 +410,8 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 | **CA-API06** | ID inexistente dá `404`; falha de banco dá `503` sem rastros internos. | CT14; RNF38 |
 | **CA-API07** | Entrada é validada também no servidor e consulta SQL é parametrizada. | CT15; RNF23/RNF24 |
 | **CA-API08** | A resposta mantém nomes/preços/datas fictícios e identifica indisponibilidade. | CT02/CT17; RF20/RF30/RF31 |
-| **CA-API09** | Histórico recupera somente pontos da oferta correspondente ao medicamento e à farmácia consultados, em ordem cronológica. | SPEC CT21/CT23; RF35/RN13 |
-| **CA-API10** | Variação nominal e percentual corretas apenas com dois pontos de datas distintas e preço inicial positivo; caso contrário `null`. | SPEC CT21/CT22; RF37/RF38/RN14 |
+| **CA-API09** | Série individual recupera somente a oferta do par consultado; média usa o mesmo medicamento exato, com meses em ordem cronológica. | SPEC CT21/CT23; RF35/RN13 |
+| **CA-API10** | Variação nominal e percentual corretas apenas com dois meses distintos e preço inicial positivo; caso contrário `null`. | SPEC CT21/CT22; RF37/RF38/RN14 |
 | **CA-API11** | A consulta de histórico não gera valores aleatórios; dados fictícios persistidos e estados vazios estão documentados e verificados. | SPEC CT22/CT24; U09 |
 
 **Status dos testes:** CT01/CT03/CT20 e CT02–CT07 têm testes Java e HTTP com MySQL real em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A homologação integrada U05 valida CEP/GPS, estados, distâncias, fallback, browser, hashes MySQL e limites de execução em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). O desempate de proximidade permanece sujeito a ratificação da equipe; execução técnica não equivale a aprovação.
@@ -426,75 +426,53 @@ O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da funda�
 
 **Não há endpoints de autenticação (`/login`), administração de farmácias (`/farmacias/atualizar`), pagamentos (`/pagamentos`) ou alertas (`/alertas`) neste MVP.** Também **não há um endpoint genérico `/historico`**: a única rota de histórico prevista é a **consulta de leitura específica** `GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}`, descrita nas seções 2 e 11 para a U09. Não criar endpoints administrativos ou funcionalidades além da SPEC por inferência de tabelas legadas.
 
-## 11. Histórico demonstrativo de preços — U09 (contrato novo proposto)
+## 11. Histórico demonstrativo de preços — U09 (implementado)
 
-A decisão de incluir histórico e gráfico no produto foi informada em 16/11/2026. Este endpoint de **leitura** é um acréscimo justificado por U09 [#19](https://github.com/PharmaFind/PharmaFind/issues/19); os outros três endpoints da seção 2 permanecem conceitualmente inalterados.
+`GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}`. Ambos os IDs devem ser inteiros positivos de 32 bits; farmaciaId é obrigatório. Recupera o medicamento exato e a oferta do par, sem misturar apresentações. Apenas leitura, CORS de localhost/127.0.0.1:5501. Mesmo envelope de erro da seção 7.
 
-### 11.1 Requisição
+A ampliação aprovada em 30/11/2026 substitui o antigo contrato **proposto**, que devolvia pontos diários e resumo de uma série. Os três endpoints existentes conservam seus campos e recebem o atributo aditivo `medicamento.imagemUrl` (também nos objetos da busca/detalhe).
 
-```http
-GET /api/v1/medicamentos/10/historico?farmaciaId=2 HTTP/1.1
-Accept: application/json
-```
+### Resposta 200
 
-- `id`: inteiro positivo correspondente ao medicamento exato.
-- `farmaciaId`: inteiro positivo **obrigatório**; o histórico é restrito à oferta formada pelo par medicamento/farmácia.
-- Datas/preços devem vir de `HISTORICO_PRECO` associado à oferta; não gerar uma série aleatória em cada consulta.
-- A U01/#33 fixa um ponto por oferta/dia (`DATA_REGISTRO DATE`, preço positivo e par oferta/data único). A U09 deve definir gravação/atualização respeitando essa granularidade; eventos intradiários exigem nova decisão.
+| Campo | Tipo / significado |
+|---|---|
+| medicamento | Mesmo objeto de detalhes: id, nome, dosagem, apresentacao, categoria, principioAtivo, descricao, imagemUrl. |
+| farmaciaId / farmaciaNome | Inteiro / texto. Farmácia selecionada. |
+| inicio / fim | ISO DATE. Primeiro dia de cinco meses atrás e hoje, calendário America/Sao_Paulo. Não inclui datas futuras. |
+| status | disponivel (2+ meses individuais), insuficiente (1), vazio (0). |
+| meses | Exatamente seis objetos em ordem cronológica, mesmo em histórico vazio. |
+| indicadores | ultimoMes, periodo, menorPreco, diferencaMedia. |
 
-### 11.2 Resposta 200 (dados totalmente fictícios)
-
-```json
-{
-  "medicamentoId": 10,
-  "farmaciaId": 2,
-  "ofertaId": 1,
-  "historico": [
-    { "data": "2026-11-01", "preco": 9.90 },
-    { "data": "2026-11-04", "preco": 10.50 },
-    { "data": "2026-11-12", "preco": 8.99 }
-  ],
-  "resumo": {
-    "primeiroPreco": 9.90,
-    "ultimoPreco": 8.99,
-    "variacaoAbsoluta": -0.91,
-    "variacaoPercentual": -9.19
-  },
-  "avisos": ["Histórico ilustrativo com preços fictícios de demonstração."]
-}
-```
-
-O gráfico Chart.js integrado ao JavaScript existente deverá exibir pontos em ordem cronológica crescente, com preço em reais. **Variação absoluta = último − primeiro**; **percentual = (variação absoluta / primeiro) × 100**. Neste exemplo, de R$ 9,90 para R$ 8,99: **−R$ 0,91** e **−9,19%** (arredondamento a duas casas, regra final ainda sujeita à aprovação). `BigDecimal` é a escolha para cálculo monetário no backend, sem confiar no número formatado do frontend.
-
-### 11.3 Histórico insuficiente
-
-Uma oferta com zero pontos deve retornar `200` e `historico: []`; com um ponto, retornar esse ponto. Em ambos os casos, **`variacaoAbsoluta` e `variacaoPercentual` são `null`**, sem gráfico ou tendência fabricada. `primeiroPreco`/`ultimoPreco` podem refletir o único preço existente, e devem ser `null` na ausência total de pontos.
+Cada objeto de `meses` contém:
 
 ```json
-{
-  "medicamentoId": 10,
-  "farmaciaId": 2,
-  "ofertaId": 1,
-  "historico": [],
-  "resumo": {
-    "primeiroPreco": null,
-    "ultimoPreco": null,
-    "variacaoAbsoluta": null,
-    "variacaoPercentual": null
-  },
-  "avisos": ["Ainda não existem registros históricos para esta oferta fictícia."]
-}
+{"mes":"2026-11","parcial":true,"preco":14.00,"media":15.50,"quantidadeFarmacias":3,"diferencaMonetaria":-1.50,"diferencaPercentual":-9.68,"classificacao":"abaixo"}
 ```
 
-**Tratamento de erros [PROPOSTA]:** `400` para `id`/`farmaciaId` inválidos ou ausentes; `404` para medicamento ou par medicamento/farmácia inexistente; `503` para indisponibilidade de dados; `500` para erro inesperado tratado. Usar o envelope de erro da seção 7. Não usar dados de outra farmácia como fallback nem devolver `0` para variação não calculável.
+Exemplo artificial: em 15/11/2026, a resposta inclui junho–novembro e novembro é parcial. `parcial=false` no último dia. `preco` é o último preço válido da farmácia naquele mês. `media` considera o último preço válido de cada farmácia do **mesmo ID**, com pesos iguais e sem filtro pela disponibilidade atual (não existe disponibilidade histórica no modelo). `quantidadeFarmacias` pode ser 1; a UI identifica amostra única. Mês sem observações individuais usa preco/diferenças null e classificacao indisponivel; mês sem amostra usa media null, quantidadeFarmacias 0. Não há carregamento de valores do mês anterior ou do preço atual.
 
-**Verificações:** CT21–CT24 da SPEC v1.1, além de integridade e testes de persistência registrados em PR. Nenhuma resposta acima comprova implementação ou execução real.
+`classificacao`: abaixo, acima, igual ou indisponivel. Média, diferenças e percentuais usam BigDecimal, HALF_UP a duas casas; percentual e diferença calculados com soma/n exata, evitando arredondar previamente a média. Pode haver diferenças pequenas ao tentar recalcular o percentual a partir da média já arredondada do JSON.
 
-### Mapeamento SQL/JSON complementar — U01/#33
+`indicadores.ultimoMes` e `indicadores.periodo` são null quando não calculáveis. Quando disponíveis:
 
-MEDICAMENTO.APRESENTACAO é campo próprio e será mapeado ao campo proposto `apresentacao`
-nos resultados de busca, detalhes e medicamento da comparação. Os exemplos acima foram alinhados;
-DESCRICAO continua independente. O Repository Java deve usar os nomes SQL canônicos em maiúsculas,
-consultar pelo ID e preservar dosagens/apresentações distintas. Nenhuma rota foi criada/alterada.
-O MVP não possui autenticação nem cadastro: USUARIO foi retirada da instalação nova e sua remoção
-em bases anteriores é manutenção controlada separada, sem endpoint ou impacto nos IDs do domínio.
+```json
+{"mesInicial":"2026-10","mesFinal":"2026-11","precoInicial":15.00,"precoFinal":14.00,"diferencaMonetaria":-1.00,"diferencaPercentual":-6.67,"classificacao":"queda"}
+```
+
+- ultimoMes exige atual e imediatamente anterior; nunca atravessa lacunas.
+- periodo compara primeiro/último **mês** válido, exigindo dois meses distintos.
+- diferença = final − inicial; percentual = diferença / inicial × 100. Classificação: queda, alta, igual.
+- menorPreco = `{"preco":13.00,"data":"2026-09-01"}` ou null. Considera todos os registros da farmácia no intervalo, inclusive intramensais; empate usa a primeira data.
+- diferencaMedia repete o objeto mensal do mês atual; diferenças null quando não calculáveis. Fórmula percentual = (preço − média) / média × 100. O sinal negativo indica abaixo.
+
+Histórico vazio responde 200, seis meses e métricas individuais null. A média pode existir porque outras farmácias têm registros; isso não cria observações da farmácia selecionada.
+
+### Erros
+
+400 PARAMETRO_INVALIDO para IDs ausentes/inválidos; 404 MEDICAMENTO_NAO_ENCONTRADO, FARMACIA_NAO_ENCONTRADA ou OFERTA_NAO_ENCONTRADA conforme o vínculo ausente; 503 DADOS_INDISPONIVEIS para conexão indisponível; 500 ERRO_INTERNO para falhas inesperadas. Não expõe SQL, credenciais ou stack trace.
+
+### Imagens locais e persistência
+
+`MEDICAMENTO.IMAGEM_URL VARCHAR(255) NULL` é lida pelo JDBC. O DTO só aceita `assets/medicamentos/[a-z0-9-]+.(svg|webp|png)` e retorna null para protocolos/caminhos inseguros. O frontend aplica a mesma restrição defensiva e usa medicamento-placeholder.svg para null/arquivo ausente. Os arquivos são servidos pelo servidor estático existente. Não há endpoint de arquivos arbitrários ou upload.
+
+O histórico mantém um ponto positivo por oferta/dia DATE. Não há API administrativa: `database/Registrar-Preco.sql` demonstra atualização transacional e consolidação diária, sem alterar os GET/POST de leitura. Procedimentos e dados em [U09-HISTORICO-PRECOS.md](U09-HISTORICO-PRECOS.md).

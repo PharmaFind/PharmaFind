@@ -1,0 +1,113 @@
+{
+  "medicamento": {
+    "id": 1003,
+    "nome": "Paracetamol",
+    "dosagem": "750 mg",
+    "apresentacao": "20 comprimidos",
+    "categoria": "Analgésico",
+    "principioAtivo": "Paracetamol",
+    "descricao": "Apresentação demonstrativa fictícia: 20 comprimidos.",
+    "imagemUrl": "assets/medicamentos/paracetamol-750.svg"
+  },
+  "farmaciaId": 2003,
+  "farmaciaNome": "Farmácia Demo Recanto",
+  "inicio": "2026-06-01",
+  "fim": "2026-11-30",
+  "status": "disponivel",
+  "meses": [
+    {
+      "mes": "2026-06",
+      "parcial": false,
+      "preco": 9.99,
+      "media": 9.25,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 0.74,
+      "diferencaPercentual": 8.04,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-07",
+      "parcial": false,
+      "preco": 9.19,
+      "media": 8.98,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 0.21,
+      "diferencaPercentual": 2.34,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-08",
+      "parcial": false,
+      "preco": 8.39,
+      "media": 7.05,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 1.34,
+      "diferencaPercentual": 19.06,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-09",
+      "parcial": false,
+      "preco": 7.59,
+      "media": 6.78,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 0.81,
+      "diferencaPercentual": 11.95,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-10",
+      "parcial": false,
+      "preco": 6.79,
+      "media": 6.85,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": -0.06,
+      "diferencaPercentual": -0.83,
+      "classificacao": "abaixo"
+    },
+    {
+      "mes": "2026-11",
+      "parcial": false,
+      "preco": 5.99,
+      "media": 6.58,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": -0.59,
+      "diferencaPercentual": -8.97,
+      "classificacao": "abaixo"
+    }
+  ],
+  "indicadores": {
+    "ultimoMes": {
+      "mesInicial": "2026-10",
+      "mesFinal": "2026-11",
+      "precoInicial": 6.79,
+      "precoFinal": 5.99,
+      "diferencaMonetaria": -0.8,
+      "diferencaPercentual": -11.78,
+      "classificacao": "queda"
+    },
+    "periodo": {
+      "mesInicial": "2026-06",
+      "mesFinal": "2026-11",
+      "precoInicial": 9.99,
+      "precoFinal": 5.99,
+      "diferencaMonetaria": -4.0,
+      "diferencaPercentual": -40.04,
+      "classificacao": "queda"
+    },
+    "menorPreco": {
+      "preco": 3.99,
+      "data": "2026-09-01"
+    },
+    "diferencaMedia": {
+      "mes": "2026-11",
+      "parcial": false,
+      "preco": 5.99,
+      "media": 6.58,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": -0.59,
+      "diferencaPercentual": -8.97,
+      "classificacao": "abaixo"
+    }
+  }
+}

@@ -33,20 +33,20 @@ O sistema **não recomenda tratamentos, não vende, não reserva, não processa 
 
 ### Funcionalidades adicionais incluídas no planejamento
 
-- **Histórico de preços com gráfico (U09):** registros fictícios persistidos por medicamento e farmácia; evolução temporal, variação nominal e percentual quando calculáveis. Implementar **depois de assegurar o fluxo principal**, sem previsões ou scraping. [Issue #19](https://github.com/PharmaFind/PharmaFind/issues/19).
+- **Histórico de preços com gráfico (U09):** registros fictícios persistidos por medicamento e farmácia; evolução temporal, variação nominal e percentual quando calculáveis. Implementado localmente com Chart.js, duas séries mensais e indicadores; sem previsões ou scraping. [Issue #19](https://github.com/PharmaFind/PharmaFind/issues/19).
 - **Revisão integral do frontend (U10):** auditar páginas, responsividade, navegação, acessibilidade e **as observações reais do professor**, ainda a registrar na Issue antes de afirmar correções. [Issue #20](https://github.com/PharmaFind/PharmaFind/issues/20).
 
 **Gestão de escopo em 23/11:** não há congelamento formal do escopo. U09 (histórico/gráfico) e U10 continuam no planejamento; priorizar integração de busca e comparação. Ampliações devem ser registradas em Issue e validadas com PO/equipe quanto a prazo, dependências e evidências. **Responsáveis U02–U07 estão pendentes de validação.**
 
 **Fora da entrega:** autenticação/cadastro no fluxo público, painel administrativo de farmácias, pagamentos, pedidos, integração automática de preços reais, recomendações clínicas, favoritos, alertas, previsão de preços, score combinado preço/distância, geocodificação de qualquer CEP e rotas por ruas.
 
-## 3. Estado do código — U05 e U08, 29/11/2026
+## 3. Estado do código — U09, 30/11/2026
 
 | Componente | Estado **verificado por inspeção e validações executadas** |
 |---|---|
 | Frontend | `frontend/consulta.js` busca medicamentos e consulta a comparação pela API; seleção usa o ID exato. A integração U06 foi incorporada à `develop` pelo PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43). A localização opcional U05 está nesta branch, no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), aguardando revisão humana. |
-| Banco MySQL | Quatro tabelas, `APRESENTACAO` própria e carga com 6 medicamentos, 4 farmácias e 12 ofertas; três CEPs mapeados em JSON. Evidências históricas SQL preservadas em [database/tests/RESULTADOS.md](database/tests/RESULTADOS.md). A integração JDBC foi validada em `pharmafind_test` isolado ([evidências U02](backend/tests/RESULTADOS.md)); revisão humana pendente. |
-| Backend Java / Spring Boot | Busca U03, comparação U04 e localização/distância U05 estão implementadas nesta branch; a homologação técnica de U05 está registrada em [docs/U05-HOMOLOGACAO.md](docs/U05-HOMOLOGACAO.md). O PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45) aguarda revisão humana. Histórico U09 permanece pendente. |
+| Banco MySQL | Quatro tabelas, `APRESENTACAO` própria e carga com 6 medicamentos, 4 farmácias e 13 ofertas na massa U09 (12 anteriores preservadas), 91 pontos históricos e seis imagens; três CEPs mapeados em JSON. Evidências históricas SQL preservadas em [database/tests/RESULTADOS.md](database/tests/RESULTADOS.md). A integração JDBC foi validada em `pharmafind_test` isolado ([evidências U02](backend/tests/RESULTADOS.md)); revisão humana pendente. |
+| Backend Java / Spring Boot | Busca U03, comparação U04 e localização/distância U05 estão implementadas nesta branch; a homologação técnica de U05 está registrada em [docs/U05-HOMOLOGACAO.md](docs/U05-HOMOLOGACAO.md). O PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45) aguarda revisão humana. Histórico mensal U09 implementado localmente para revisão: duas séries, quatro indicadores e imagens dinâmicas. [Reprodução e evidências](docs/U09-HISTORICO-PRECOS.md). |
 | API e interface | U06 está integrada à `develop` pelo PR #43. A U05 complementa o mesmo fluxo com CEP/GPS opcional, distância, ordenação e destaque independente de proximidade; evidências de navegador/API/MySQL ficam em [docs/U05-HOMOLOGACAO.md](docs/U05-HOMOLOGACAO.md). |
 | Testes, agentes e ambiente | Build Maven e testes Java presentes em `backend/`; evidências e limites históricos em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). `AGENTS.md` documenta orientações para agentes, **não comprova um agente instalado**. |
 | Automação local U08 | Os comandos `Iniciar-PharmaFind.ps1` e `Parar-PharmaFind.ps1`, o módulo auxiliar e os testes foram incorporados da `develop` pelo PR #46 (commit `499cc98`), referente à Issue [#44](https://github.com/PharmaFind/PharmaFind/issues/44). Resultados e limitações da execução original estão em [docs/U08-AUTOMACAO-LOCAL.md](docs/U08-AUTOMACAO-LOCAL.md). |
@@ -69,7 +69,7 @@ A integração U06 e a automação U08 já foram incorporadas à `develop`; a U0
 | Testes | JUnit/Spring Boot Test para backend; testes JavaScript e de interface a definir na U07. |
 | Organização | GitHub Issues, Kanban, branches `feature/*`, PR para `develop`, revisão humana. |
 
-As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface integrada consome os contratos U03/U04/U05 descritos em [docs/API.md](docs/API.md); o CEP de sessão atravessa home e consulta, enquanto coordenadas GPS permanecem em memória na página de consulta. Sem localização, CEP não mapeado ou coordenadas de farmácia ausentes, a comparação por preço continua. O mapa oficial `database/seeds/ceps-teste.json` é incluído no JAR pelo Maven. Histórico U09 não faz parte desta alteração. As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
+As versões verificadas e as configurações de execução estão em [backend/README.md](backend/README.md). A interface integrada consome os contratos U03/U04/U05 descritos em [docs/API.md](docs/API.md); o CEP de sessão atravessa home e consulta, enquanto coordenadas GPS permanecem em memória na página de consulta. Sem localização, CEP não mapeado ou coordenadas de farmácia ausentes, a comparação por preço continua. O mapa oficial `database/seeds/ceps-teste.json` é incluído no JAR pelo Maven. Histórico U09 acrescentado localmente conforme [documentação própria](docs/U09-HISTORICO-PRECOS.md). As decisões estão explicadas nos [ADRs](docs/ADR/), em especial [ADR 001](docs/ADR/001-arquitetura.md), [ADR 004](docs/ADR/004-backend-java.md) e [ADR 006](docs/ADR/006-frontend-react.md), que registra a não adoção de React no MVP.
 
 ## 5. Como executar **o que realmente existe**
 
@@ -112,7 +112,7 @@ Depois serve **somente `frontend/`** em loopback na porta 5501 e abre
 `http://127.0.0.1:5501/consulta.html`. A compilacao de inicializacao nao executa testes.
 Busca e comparacao por preco ja estao integradas pelo PR #43. Nesta branch, a U05
 acrescenta CEP/GPS opcional e distancia em linha reta, em revisao no PR #45;
-o historico U09 permanece pendente. A homologacao original da automacao U08 foi
+o historico U09 esta implementado localmente para revisao (docs/U09-HISTORICO-PRECOS.md). A homologacao original da automacao U08 foi
 executada sobre a base anterior a U05; seus resultados e limites estao no relatorio abaixo.
 
 Para encerrar, inclusive em outro terminal/diretorio usando o caminho do script:

@@ -1,0 +1,113 @@
+{
+  "medicamento": {
+    "id": 1006,
+    "nome": "Omeprazol",
+    "dosagem": "20 mg",
+    "apresentacao": "28 cápsulas",
+    "categoria": "Categoria demonstrativa",
+    "principioAtivo": "Omeprazol",
+    "descricao": "Apresentação demonstrativa fictícia: 28 cápsulas.",
+    "imagemUrl": "assets/medicamentos/omeprazol-20.svg"
+  },
+  "farmaciaId": 2004,
+  "farmaciaNome": "Farmácia Demo Gama Sul",
+  "inicio": "2026-06-01",
+  "fim": "2026-11-30",
+  "status": "disponivel",
+  "meses": [
+    {
+      "mes": "2026-06",
+      "parcial": false,
+      "preco": 22.5,
+      "media": 19.43,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 3.07,
+      "diferencaPercentual": 15.78,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-07",
+      "parcial": false,
+      "preco": 21.7,
+      "media": 19.17,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 2.53,
+      "diferencaPercentual": 13.22,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-08",
+      "parcial": false,
+      "preco": 20.9,
+      "media": 17.23,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 3.67,
+      "diferencaPercentual": 21.28,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-09",
+      "parcial": false,
+      "preco": 20.1,
+      "media": 16.97,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 3.13,
+      "diferencaPercentual": 18.47,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-10",
+      "parcial": false,
+      "preco": 19.3,
+      "media": 17.03,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 2.27,
+      "diferencaPercentual": 13.31,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-11",
+      "parcial": false,
+      "preco": 18.5,
+      "media": 16.77,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 1.73,
+      "diferencaPercentual": 10.34,
+      "classificacao": "acima"
+    }
+  ],
+  "indicadores": {
+    "ultimoMes": {
+      "mesInicial": "2026-10",
+      "mesFinal": "2026-11",
+      "precoInicial": 19.3,
+      "precoFinal": 18.5,
+      "diferencaMonetaria": -0.8,
+      "diferencaPercentual": -4.15,
+      "classificacao": "queda"
+    },
+    "periodo": {
+      "mesInicial": "2026-06",
+      "mesFinal": "2026-11",
+      "precoInicial": 22.5,
+      "precoFinal": 18.5,
+      "diferencaMonetaria": -4.0,
+      "diferencaPercentual": -17.78,
+      "classificacao": "queda"
+    },
+    "menorPreco": {
+      "preco": 16.5,
+      "data": "2026-09-01"
+    },
+    "diferencaMedia": {
+      "mes": "2026-11",
+      "parcial": false,
+      "preco": 18.5,
+      "media": 16.77,
+      "quantidadeFarmacias": 3,
+      "diferencaMonetaria": 1.73,
+      "diferencaPercentual": 10.34,
+      "classificacao": "acima"
+    }
+  }
+}

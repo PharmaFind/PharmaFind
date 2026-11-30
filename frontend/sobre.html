@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="pt-BR">
+<html lang="pt-BR" data-theme="light">
 
 <head>
 
@@ -310,20 +310,25 @@
 
   </style>
 
+  <link rel="icon" type="image/svg+xml" href="medicamento-placeholder.svg">
 </head>
 
 
 <body>
 
+  <a class="skip-link" href="#conteudo-principal">Ir para o conteúdo principal</a>
 
   <main class="container">
 
 
     <div class="utility">
 
-      <span>
-        Conheça o projeto PharmaFind.
-      </span>
+      <div class="utility-summary">
+        <span>Conheça o projeto PharmaFind.</span>
+        <span id="locationStatus" class="utility-location-status" role="status" aria-live="polite">
+          Sem localização aplicada; a comparação por preço funciona normalmente.
+        </span>
+      </div>
 
 
       <div class="utility-actions">
@@ -331,6 +336,7 @@
         <button
           id="cepOpen"
           class="utility-button"
+          type="button"
         >
           Informe seu CEP
         </button>
@@ -339,8 +345,13 @@
         <button
           id="locOpen"
           class="utility-button"
+          type="button"
         >
           Usar localização
+        </button>
+
+        <button id="removeLocation" class="utility-button" type="button" hidden>
+          Remover localização
         </button>
 
       </div>
@@ -399,11 +410,6 @@
           </a>
         </li>
 
-        <li class="auth-actions">
-          <a class="auth-login-button" href="login.html">Entrar</a>
-          <a class="auth-signup-button" href="conta.html">Criar conta</a>
-        </li>
-
       </ul>
 
 
@@ -439,13 +445,10 @@
         Sobre nós
       </a>
 
-      <a class="auth-login-button" href="login.html">Entrar</a>
-      <a class="auth-signup-button" href="conta.html">Criar conta</a>
-
     </div>
 
 
-    <header class="about-header">
+    <header class="about-header" id="conteudo-principal" tabindex="-1">
 
       <span>
         SOBRE NÓS
@@ -500,7 +503,7 @@
         </h2>
 
         <p>
-          A primeira versão utiliza dez medicamentos
+          Esta versão utiliza medicamentos
           demonstrativos, permitindo validar o fluxo
           antes de desenvolver uma estrutura maior.
         </p>
@@ -676,8 +679,8 @@
 
 
       <p>
-        Podemos usar sua localização aproximada
-        para simular ofertas próximas.
+        Podemos solicitar sua localização aproximada.
+        A localização pode ser usada para calcular distâncias em linha reta.
       </p>
 
 
@@ -725,7 +728,7 @@
 
 
     <p>
-      Usado somente para simular sua região.
+      CEP opcional; a comparação continua sem localização.
     </p>
 
 
@@ -752,7 +755,6 @@
 
 
   <script src="script.js"></script>
-  <script src="auth.js"></script>
 
 </body>
 </html>

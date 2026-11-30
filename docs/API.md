@@ -1,18 +1,18 @@
-# PharmaFind — Contratos HTTP/JSON propostos (alinhados à SPEC v1.1)
+# PharmaFind — Contratos HTTP/JSON do PharmaFind (alinhados à SPEC v1.2)
 
-**Status de toda esta API: PROPOSTA, NÃO IMPLEMENTADA.**  
-**Documento de referência:** [SPEC v1.1](SPEC.md). **Registro inicial:** 12/11/2026. **Refinamento:** 16/11/2026.  
-**Arquitetura-alvo:** Java 21 + Spring Boot / Spring Web + Spring JDBC, API consumida por React + JavaScript + Vite, conforme ADRs 001/004/006 **submetidos à revisão da equipe**. A árvore atualmente inspecionada **não contém servidor nem rotas HTTP**.
+**Status:** busca, comparação e interface (U03/U04/U06) integradas à `develop` pelo PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43). Localização U05 foi corrigida e homologada tecnicamente no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), integrado à `develop` na base desta U09; resultados estão em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). Histórico U09 implementado localmente para revisão na Issue #19, com [homologação direcionada](U09-HISTORICO-PRECOS.md).
+**Documento de referência:** [SPEC v1.2](SPEC.md). **Registro inicial:** 12/11/2026. **Refinamento:** 16/11/2026.
+**Arquitetura aprovada pela coordenação em 23/11/2026:** Java 21 + Spring Boot / Spring Web + Spring JDBC + Maven + MySQL; API consumida por **HTML/CSS/JavaScript sem React/Vite**, conforme ADRs 001/004 e a não adoção de React registrada no ADR 006. A comparação usa `BigDecimal` no motor; não altera dados.
 
 ## 1. Princípios
 
-- Base provisória: `/api/v1`; conteúdo `application/json; charset=utf-8`; valores monetários em reais, representados no JSON como **números decimais**, com cálculo exato no servidor (Java `BigDecimal` **proposto**).
+- Base: `/api/v1`; conteúdo `application/json; charset=utf-8`; valores monetários em reais, representados no JSON como **números decimais**, com cálculo exato no servidor usando Java `BigDecimal`.
 - Rotas de **leitura** para visitantes, **sem login e sem painel administrativo**. Preços/disponibilidade são modificados pela equipe **diretamente no MySQL**, fora desta API.
 - Nunca misturar medicamentos por nome parecido: a consulta de ofertas usa **ID exato**, inclusive quando as dosagens diferem (SPEC RN06).
 - Arrays vazios são `[]`; informação não disponível é `null`, e não `0` inventado. Respostas de erro têm formato uniforme.
 - A API não conhece trajetos de ruas, vendas, reservas, disponibilidade comercial real, previsão de preços ou medicamentos recomendados. O histórico demonstrativo (U09) usa dados fictícios persistidos da oferta exata.
 - Todos os exemplos deste documento são **dados artificiais apenas para especificação e teste**. Os IDs, CEPs, preços e datas de exemplo **não descrevem registros já gravados**.
-- Todos os formatos, rotas, critérios de desempate e códigos de erro abaixo dependem de aprovação da equipe em PR antes de virarem contrato implementado.
+- As rotas de busca e consulta por ID (U03) e de comparação (U04) estão implementadas; o endpoint de histórico está implementado na U09 (seção 11).
 
 ## 2. Visão geral dos endpoints
 
@@ -20,14 +20,14 @@
 |---|---|---|---|
 | `GET` | `/api/v1/medicamentos?termo={texto}` | Buscar lista de medicamentos por nome completo ou parcial, sem ofertas. | RF01–RF03, RF25, RN06 |
 | `GET` | `/api/v1/medicamentos/{id}` | Ler detalhes de um medicamento específico para seleção. | RF03–RF04, RF26, RN06 |
-| `POST` | `/api/v1/medicamentos/{id}/comparacao` | **Consulta sem alteração de dados**: obter ofertas, resumo econômico e, opcionalmente, distância/ordenação. | RF05–RF23, RF30–RF34, RN01–RN12 |
+| `POST` | `/api/v1/medicamentos/{id}/comparacao` | **Consulta sem alteração de dados**: obter ofertas, resumo econômico e distâncias opcionais por CEP mapeado ou GPS autorizado. | RF05–RF23, RF30–RF34, RN01–RN12 |
 | `GET` | `/api/v1/medicamentos/{id}/historico?farmaciaId={id}` | Ler histórico temporal **fictício** de uma oferta medicamento/farmácia, sem modificar preços. | RF35–RF38, RN13/RN14, U09 (#19) |
 
-**Por que POST para comparação?** É uma **proposta** para transportar o GPS no corpo da requisição, em vez de expor coordenadas precisas na URL e no histórico convencional de parâmetros. O endpoint é de leitura (não cria pedido nem modifica ofertas). A equipe pode preferir outro desenho, desde que preserve privacidade, critérios de aceite e documentação.
+**Por que POST para comparação?** Transporta parâmetros opcionais no corpo, sem expor coordenadas precisas na URL. O endpoint é de leitura (não cria pedido nem modifica ofertas).
 
 ## 3. GET `/api/v1/medicamentos?termo={texto}`
 
-**Entrada:** parâmetro de query `termo` obrigatório, string não vazia após remover espaços nas pontas. Busca parcial sem diferenciar maiúsculas/minúsculas **[PROPOSTA]**. Limite de 100 caracteres **[PROPOSTA]** para entrada previsível. Quando o campo está em branco, o cliente deve orientar a informar um termo; se requisitar em branco, o servidor retorna `400`.
+**Entrada:** parâmetro de query `termo` obrigatório, string não vazia após remover espaços nas pontas. A busca parcial sem diferenciar maiúsculas/minúsculas e o limite de 100 caracteres foram adotados na U03. Quando o campo está em branco, o cliente deve orientar a informar um termo; se requisitar em branco, o servidor retorna `400`.
 
 ```http
 GET /api/v1/medicamentos?termo=Dipi HTTP/1.1
@@ -45,6 +45,7 @@ Accept: application/json
       "id": 10,
       "nome": "Dipirona",
       "dosagem": "500 mg",
+      "apresentacao": "20 comprimidos",
       "categoria": "Analgésico",
       "principioAtivo": "Dipirona sódica",
       "descricao": "Apresentação demonstrativa de 500 mg"
@@ -53,6 +54,7 @@ Accept: application/json
       "id": 11,
       "nome": "Dipirona",
       "dosagem": "1 g",
+      "apresentacao": "10 comprimidos",
       "categoria": "Analgésico",
       "principioAtivo": "Dipirona sódica",
       "descricao": "Apresentação demonstrativa de 1 g"
@@ -73,7 +75,7 @@ Accept: application/json
 
 É importante **não** transformar dois registros de dosagens diferentes em um único medicamento. A seleção de um `id` acontece na interface antes de consultar suas ofertas (RF03/RN06).
 
-**Erros:** `400` se `termo` ausente/vazio/com mais de 100 caracteres; `503` se fonte de dados indisponível; `500` para erro inesperado tratado. Exemplos de erro na seção 7.
+**Erros:** `400` se `termo` ausente/vazio/com mais de 100 caracteres; `503` se fonte de dados indisponível; `500` para erro inesperado tratado. Respostas usam o envelope de erro da seção 7, sem detalhes internos.
 
 ## 4. GET `/api/v1/medicamentos/{id}`
 
@@ -91,13 +93,14 @@ Accept: application/json
   "id": 10,
   "nome": "Dipirona",
   "dosagem": "500 mg",
+  "apresentacao": "20 comprimidos",
   "categoria": "Analgésico",
   "principioAtivo": "Dipirona sódica",
   "descricao": "Apresentação demonstrativa de 500 mg"
 }
 ```
 
-**Erros:** `400` para ID fora do formato permitido (por exemplo, `abc` ou zero), `404` para ID válido não cadastrado, `503` para banco indisponível.
+**Erros:** `400` para ID fora do formato permitido (por exemplo, `abc` ou zero), `404` para ID válido não cadastrado, `503` para banco indisponível e `500` para erro inesperado tratado. Respostas usam o envelope de erro da seção 7, sem detalhes internos.
 
 ## 5. POST `/api/v1/medicamentos/{id}/comparacao`
 
@@ -116,7 +119,18 @@ Accept: application/json
 }
 ```
 
-Também se propõe aceitar `{}` como corpo equivalente (ordenar por preço, sem localização); **corpo ausente não deve quebrar o serviço** e poderá ser tratado como `{}` se a equipe aprovar.
+`{}`, o JSON `null` e o corpo ausente são aceitos como equivalentes (ordenar por preço, sem localização). `ordenacao` aceita `preco` ou `distancia`. Sem localização válida, solicitação por distância é respondida por preço com aviso. Com CEP mapeado ou GPS válido, `status: "calculavel"` e distâncias são calculadas apenas para farmácias com coordenadas válidas.
+
+Um objeto `localizacao` vazio, de tipo incompatível ou sem `origem` é inválido. Os dados de GPS e CEP são mutuamente exclusivos; coordenadas devem ser números JSON, não textos numéricos. O frontend mantém somente o CEP em `sessionStorage` durante a sessão; coordenadas GPS permanecem em memória e não são gravadas no banco.
+
+Coordenadas que excedem a representação numérica finita (por exemplo, `1e309` ou
+`-1e309` em latitude/longitude) são rejeitadas com `400 PARAMETRO_INVALIDO`, assim
+como coordenadas fora dos limites, tipos incompatíveis ou pares incompletos.
+As quatro páginas com CEP usam o mesmo indicador e remoção; ao voltar pelo histórico,
+o frontend relê o CEP da sessão e invalida solicitações GPS da página anterior.
+
+O corpo deve conter um único documento JSON. Conteúdo adicional após o objeto
+(por exemplo, `{} {}` ou `{} lixo`) recebe `400 PARAMETRO_INVALIDO`.
 
 ### 5.2 Requisição: usando CEP de teste
 
@@ -130,7 +144,7 @@ Também se propõe aceitar `{}` como corpo equivalente (ordenar por preço, sem 
 }
 ```
 
-O CEP `72429-005` corresponde à entrada `72429005` do mapa versionado em `database/seeds/ceps-teste.json`, autorizada na U01 com ponto representativo de demonstração. A aceitação/normalização do hífen continua proposta. O comportamento para CEP **bem formado mas não mapeado**, como `99999-999`, é retornar preços normalmente, com `status: "nao_mapeado"` (seção 6). O mapa também inclui `72444240` e `72620100`; [fontes e limitações](../database/seeds/README.md#ceps-e-pontos-de-teste). Nenhuma rota está implementada.
+O CEP `72429-005` corresponde à entrada `72429005` do mapa versionado em `database/seeds/ceps-teste.json`, autorizada na U01 com ponto representativo de demonstração. O servidor aceita oito dígitos com ou sem hífen e normaliza a entrada. CEP **bem formado mas não mapeado**, como `99999-999`, retorna preços normalmente, com `status: "nao_mapeado"` (seção 6). O mapa também inclui `72444240` e `72620100`; [fontes e limitações](../database/seeds/README.md#ceps-e-pontos-de-teste).
 
 ### 5.3 Requisição: usando GPS já consentido pelo navegador
 
@@ -147,17 +161,19 @@ O CEP `72429-005` corresponde à entrada `72429005` do mapa versionado em `datab
 
 Coordenadas acima são **somente exemplo de contrato**, não localização real de farmácia ou usuário. O front-end pede permissão **antes** da chamada. O backend **não assume** que permissão foi concedida por existir o campo; o consentimento é mediado pelo navegador e a equipe deve garantir que a interface só envie GPS após ação autorizada. Sem consentimento, o cliente envia `localizacao: null` ou oferece CEP.
 
-### 5.4 Validação de entrada [PROPOSTA]
+### 5.4 Validação de entrada
+
+ID e ordenação são validados na U04. As regras de CEP/GPS abaixo são aplicadas pela U05.
 
 | Campo | Regras |
 |---|---|
-| `id` | Inteiro positivo; `404` se válido mas inexistente. |
-| `ordenacao` | Opcional: `"preco"` (padrão) ou `"distancia"`; outro valor → `400`. |
-| `localizacao` | Opcional: `null`, ou objeto de CEP, ou objeto de GPS. Não misturar origens no mesmo objeto. |
-| `localizacao.origem` | Se informado, deve ser `"cep"` ou `"gps"`. |
-| `cep` | Oito algarismos, podendo receber hífen `NNNNN-NNN` **[PROPOSTA]**; validar e normalizar no servidor. CEP válido não cadastrado **não é erro de formato**. |
-| `latitude` | Número de `-90` a `90`; obrigatório para `origem: gps`. |
-| `longitude` | Número de `-180` a `180`; obrigatório para `origem: gps`. |
+| `id` | Inteiro positivo; `404` se válido mas inexistente; valor inválido → `400`. |
+| `ordenacao` | Opcional: `"preco"` (padrão) ou `"distancia"`; outro valor → `400`. Sem localização válida, `distancia` cai para preço com aviso. |
+| `localizacao` | Opcional e anulável. Se não for `null`, deve ser objeto não vazio com `origem` e os campos correspondentes a uma única origem. `{}` recebe `400`. |
+| `localizacao.origem` | Texto exato `"cep"` ou `"gps"`; campo ausente, outro tipo ou outro valor recebe `400`. |
+| `cep` | Para `origem: cep`, texto de oito algarismos, com ou sem hífen `NNNNN-NNN`; CEP válido não cadastrado retorna `200` com `status: "nao_mapeado"`. CEP numérico, malformado ou combinado com campos GPS recebe `400`. |
+| `latitude` | Para `origem: gps`, número JSON no intervalo `[-90,90]`; obrigatório. Texto, `null` ou fora do intervalo recebe `400`. |
+| `longitude` | Para `origem: gps`, número JSON no intervalo `[-180,180]`; obrigatório. Texto, `null` ou fora do intervalo recebe `400`. |
 | Coordenadas de farmácia | Só calcular distância quando as duas coordenadas existem e são válidas. Nunca usar `(0,0)` como substituto de ausência. |
 
 ### 5.5 Resposta 200 — comparação com duas ofertas válidas e uma indisponível
@@ -170,6 +186,7 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
     "id": 10,
     "nome": "Dipirona",
     "dosagem": "500 mg",
+    "apresentacao": "20 comprimidos",
     "categoria": "Analgésico",
     "principioAtivo": "Dipirona sódica",
     "descricao": "Apresentação demonstrativa de 500 mg"
@@ -251,8 +268,10 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 - A oferta C custa menos, porém está **indisponível**: permanece identificada, mas não participa das estatísticas e nunca recebe `menorPreco: true` (RN02/RN07).
 - `menorPreco`, `mediaPreco` e `economiaPotencial` são valores monetários **numéricos**; a interface formata `R$ 8,99`. Os exemplos exibem duas casas, mas o JSON numérico não garante preservação textual de zeros finais: **a formatação é responsabilidade do cliente**.
 - `horarioAbertura`/`horarioFechamento`: `HH:mm` quando cadastrados, senão `null`. **Não** se declara “aberta agora” por comparação ingênua de horários.
-- `dataAtualizacao`: ISO 8601 com offset quando disponível, ou `null` para data desconhecida. A coluna `TIMESTAMP` e a política UTC estão definidas na etapa U01; a serialização Java continua não implementada. A data do exemplo é artificial, não um registro comprovado.
-- Para preço empatado, todas as ofertas disponíveis no menor valor podem receber `menorPreco: true` **[PROPOSTA]**; ordenação estável é `preco ASC`, depois `farmaciaId ASC`.
+- `dataAtualizacao`: ISO 8601 com offset quando disponível, ou `null` para data desconhecida. A coluna `TIMESTAMP` e a política UTC estão definidas na etapa U01; a U04 serializa o instante em UTC (`Z`). A data do exemplo é artificial, não um registro comprovado.
+- Para preço empatado, todas as ofertas disponíveis e válidas no menor valor recebem `menorPreco: true`; ordenação estável é `preco ASC`, depois `farmaciaId ASC`.
+- A média usa duas casas decimais com `HALF_UP`. Com uma oferta elegível, menor preço e média são o próprio preço e a economia é `0.00`. Sem oferta elegível, as três métricas são `null`.
+- A U06 valida o envelope antes de renderizar: preços positivos e finitos dentro do limite de `DECIMAL(10,2)`, contagens coerentes com as listas, IDs únicos, disponibilidade e destaques compatíveis. Horários devem representar horas reais; datas devem representar instantes válidos com offset, ou `null`. A interface confere os destaques contra o menor preço recebido, sem recalcular média, economia ou ranking. JSON inválido e estrutura incompatível são comunicados separadamente das falhas de rede; requisições sem resposta têm limite de 15 segundos.
 - O campo `farmacia` retorna somente dados demonstrativos de exibição. No futuro, a equipe pode decidir um contrato separado para detalhes; **não há endpoint administrativo** no MVP.
 
 ### 5.6 Resposta 200 — nenhuma oferta cadastrada
@@ -263,6 +282,7 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
     "id": 10,
     "nome": "Dipirona",
     "dosagem": "500 mg",
+    "apresentacao": "20 comprimidos",
     "categoria": "Analgésico",
     "principioAtivo": "Dipirona sódica",
     "descricao": "Apresentação demonstrativa de 500 mg"
@@ -283,11 +303,11 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 }
 ```
 
-**Todas as ofertas indisponíveis:** mesmo envelope, `totalOfertas > 0`, `totalDisponiveis: 0`, `ofertasDisponiveis: []`, array `ofertasIndisponiveis` preenchido e **métricas `null`**. Mensagem deve explicar que há ofertas registradas, mas nenhuma disponível; não confundir com ausência de medicamentos na busca.
+**Todas as ofertas indisponíveis:** mesmo envelope, `totalOfertas > 0`, `totalDisponiveis: 0`, `ofertasDisponiveis: []`, array `ofertasIndisponiveis` preenchido e **métricas `null`**. O aviso explica que há ofertas registradas, mas nenhuma disponível; não confundir com ausência de medicamentos na busca.
 
 ## 6. Localização e distância
 
-### Estado da localização na resposta [PROPOSTA]
+### Estado da localização na resposta
 
 | `localizacao.status` | Significado | Resultado |
 |---|---|---|
@@ -308,13 +328,15 @@ Exemplo integral para **nenhuma localização informada**. Os dados são fictíc
 
 O exemplo é **recorte de campos** da resposta `200`, não outro tipo de resposta. As listas de ofertas e `resumo` seguem presentes como na seção 5.5.
 
-**Distância:** calcular em linha reta entre `(latitude, longitude)` do usuário e da farmácia, em quilômetros, por Haversine ou equivalente. Não utilizar ViaCEP como serviço de latitude/longitude: ele **não fornece coordenadas**. O arredondamento de distância a 2 casas e a ordenação de coordenadas ausentes por último são **propostas**. Pontos de teste e origem estão em `database/seeds/ceps-teste.json`; a farmácia fictícia 2004 fica sem coordenadas para verificar ausência de distância. O cálculo e a leitura do mapa pelo backend ainda dependem da U05/U02.
+**Distância:** calcular em linha reta entre `(latitude, longitude)` do usuário e da farmácia, em quilômetros, por Haversine, limitando o intermediário a `[0,1]` antes da raiz/arco-seno. A distância é arredondada a 2 casas com HALF_UP. `ordenacaoAplicada: "distancia"` somente quando a requisição solicitou distância e pelo menos uma oferta **disponível** tem distância conhecida; ofertas indisponíveis podem exibir sua distância, mas não habilitam nem participam do ranking das disponíveis. Caso contrário, o servidor aplica preço e avisa. Coordenadas ausentes ficam depois das conhecidas no ranking por distância. O desempate implementado é `farmaciaId ASC` e depois `ofertaId ASC`, preservando o comportamento da implementação; a ratificação da equipe continua pendente. Pontos de teste estão na única fonte `database/seeds/ceps-teste.json`, empacotada pelo Maven no JAR. A farmácia fictícia 2004 fica sem coordenadas.
+
+Para `status: "nao_informada"` ou `"nao_mapeado"`, todas as distâncias são `null`. `status: "calculavel"` identifica uma origem GPS ou CEP mapeada; ainda pode haver distância `null` para farmácia sem coordenadas. A ordenação por distância, quando aplicada, usa apenas `ofertasDisponiveis`; as listas de disponíveis e indisponíveis permanecem separadas.
 
 **GPS negado/indisponível:** é um evento tratado **no navegador**, portanto não há resposta HTTP específica para “permissão negada”. O front-end deve oferecer CEP de teste ou consulta sem posição; **não simular coordenadas**.
 
 ## 7. Erros HTTP padronizados
 
-### Estrutura comum [PROPOSTA]
+### Envelope de erro implementado
 
 ```json
 {
@@ -353,7 +375,7 @@ O exemplo é **recorte de campos** da resposta `200`, não outro tipo de respost
 {
   "erro": {
     "codigo": "DADOS_INDISPONIVEIS",
-    "mensagem": "Não foi possível consultar as ofertas agora.",
+    "mensagem": "Não foi possível consultar os dados agora.",
     "detalhes": []
   }
 }
@@ -363,16 +385,18 @@ O exemplo é **recorte de campos** da resposta `200`, não outro tipo de respost
 
 ## 8. Modelo de dados e implementação em Java
 
-**Estado do código nesta branch — U01/#10:** o esquema tem as cinco tabelas existentes, InnoDB, par medicamento/farmácia `UNIQUE`, preço `DECIMAL(10,2)` positivo, `DISPONIVEL` restrito a `0/1` e `DATA_ATUALIZACAO TIMESTAMP` automática, permitindo `NULL` desconhecido. Coordenadas permanecem `DECIMAL(10,7)`. A seed versionada fornece 6 medicamentos, 4 farmácias e 12 ofertas; os CEPs ficam em JSON, sem nova tabela. Instalação, migração, UTC e modo estrito em [database/README.md](../database/README.md). **Suíte SQL ampliada e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); não há API implementada.**
+**Estado do código nesta branch — U01/#10:** o esquema tem as quatro tabelas do MVP, sem USUARIO, InnoDB, par medicamento/farmácia `UNIQUE`, preço `DECIMAL(10,2)` positivo, `DISPONIVEL` restrito a `0/1` e `DATA_ATUALIZACAO TIMESTAMP` automática, permitindo `NULL` desconhecido. Coordenadas permanecem `DECIMAL(10,7)`. A seed versionada fornece 6 medicamentos, 4 farmácias e 12 ofertas; os CEPs ficam em JSON, sem nova tabela. Instalação, migração, UTC e modo estrito em [database/README.md](../database/README.md). **Suíte SQL ampliada e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); U01 não implementa endpoints.**
 
-**Separação de responsabilidades na arquitetura-alvo (ainda não implementada):**
+**U02–U04:** `backend/` contém aplicação Spring Boot/JDBC e repositórios de leitura, incluindo `MEDICAMENTO.APRESENTACAO` como campo próprio. A U03 implementa busca e consulta por ID. A U04 implementa comparação por ID exato, motor monetário independente, DTOs da resposta e consulta SQL parametrizada de ofertas/farmácias. O histórico está implementado localmente conforme seção 11. Evidências de build/testes e HTTP com MySQL real estão em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md).
 
-1. **Controller** recebe HTTP, valida campos e devolve códigos/JSON, sem fórmulas monetárias embutidas.
-2. **Service** filtra ofertas válidas/disponíveis, calcula resumo com decimal exato, ordena e calcula distâncias opcionalmente.
+**Separação entre as camadas HTTP e de dados:**
+
+1. **Controller** recebe HTTP, valida campos e devolve códigos/JSON, sem fórmulas monetárias embutidas; U03 já entrega os GET de busca e consulta por ID.
+2. **Service** valida termo/ID na U03 e orquestra a comparação na U04; o motor independente calcula métricas com `BigDecimal`. Localização/distância pertencem à U05.
 3. **Repository** consulta medicamentos/farmácias/ofertas no MySQL com parâmetros vinculados, sem concatenar entradas do usuário em SQL.
 4. **DTOs** representam os contratos JSON definidos aqui, separando-os das entidades persistidas.
 
-O uso previsto de Spring Boot, Spring JDBC e Java 21 consta no ADR 004, sujeito à revisão do PR documental. Nomes concretos de classes, versões de dependências e portas só serão registrados após implementação. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
+O uso de Spring Boot, Spring JDBC e Java 21 consta no ADR 004. Classes da fundação, versões verificadas e comandos estão em [backend/README.md](../backend/README.md). Localização/distância estão implementadas no PR #45; histórico está implementado localmente conforme seção 11. Não persistir GPS do usuário; não criar login administrativo para fazer updates no banco; registrar erros sem dados sensíveis.
 
 ## 9. Critérios de aceitação do contrato
 
@@ -382,87 +406,73 @@ O uso previsto de Spring Boot, Spring JDBC e Java 21 consta no ADR 004, sujeito 
 | **CA-API02** | `POST /comparacao` retorna estatísticas corretas para 8.99/10.99 e exclui 7.50 indisponível. | CT02; RF31/RF32/RN07 |
 | **CA-API03** | Sem oferta: `[]`/`null`, sem valores numéricos inventados. | CT05/CT06; RN08 |
 | **CA-API04** | Sem localização e GPS negado não impedem preços. | CT08/CT12; RN10 |
-| **CA-API05** | CEP inválido dá `400`; CEP correto mas não mapeado dá `200` + aviso. | CT10/CT11; RF33 |
+| **CA-API05** | CEP inválido dá `400`; CEP correto mas não mapeado dá `200` + aviso; CEP mapeado e GPS válido calculam distâncias quando possível. | CT09–CT11/CT13; RF10–RF18/RF33; U05 |
 | **CA-API06** | ID inexistente dá `404`; falha de banco dá `503` sem rastros internos. | CT14; RNF38 |
 | **CA-API07** | Entrada é validada também no servidor e consulta SQL é parametrizada. | CT15; RNF23/RNF24 |
 | **CA-API08** | A resposta mantém nomes/preços/datas fictícios e identifica indisponibilidade. | CT02/CT17; RF20/RF30/RF31 |
-| **CA-API09** | Histórico recupera somente pontos da oferta correspondente ao medicamento e à farmácia consultados, em ordem cronológica. | SPEC CT21/CT23; RF35/RN13 |
-| **CA-API10** | Variação nominal e percentual corretas apenas com dois pontos de datas distintas e preço inicial positivo; caso contrário `null`. | SPEC CT21/CT22; RF37/RF38/RN14 |
+| **CA-API09** | Série individual recupera somente a oferta do par consultado; média usa o mesmo medicamento exato, com meses em ordem cronológica. | SPEC CT21/CT23; RF35/RN13 |
+| **CA-API10** | Variação nominal e percentual corretas apenas com dois meses distintos e preço inicial positivo; caso contrário `null`. | SPEC CT21/CT22; RF37/RF38/RN14 |
 | **CA-API11** | A consulta de histórico não gera valores aleatórios; dados fictícios persistidos e estados vazios estão documentados e verificados. | SPEC CT22/CT24; U09 |
 
-**Status dos testes:** acima são **cenários a executar**, não resultados observados. A implementação deve anexar evidências reais nos PRs; nenhum teste foi executado como parte da redação documental.
+**Status dos testes:** CT01/CT03/CT20 e CT02–CT07 têm testes Java e HTTP com MySQL real em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md). A homologação integrada U05 valida CEP/GPS, estados, distâncias, fallback, browser, hashes MySQL e limites de execução em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). O desempate de proximidade permanece sujeito a ratificação da equipe; execução técnica não equivale a aprovação.
 
 ## 10. Decisões em aberto
 
-- Aprovar rotas, nomes de campos, limites de busca e formato de erros deste contrato.
-- A escolha-alvo Java 21 + Spring Boot + Spring JDBC + Maven e frontend React + JavaScript + Vite foi informada pela coordenação em 16/11; confirmar aceite coletivo via PR e compatibilidade com as exigências do professor, além das versões/testes/harness.
-- Fixar regras de preço válido, empate, arredondamento da média e da distância com atualização explícita da SPEC.
-- Integrar o backend à massa fictícia; a suíte SQL ampliada e o inicializador/reaplicação da U01 passaram ([evidência](../database/tests/RESULTADOS.md)). O contrato HTTP e o mapeamento SQL/JSON ainda não foram implementados ou testados.
-- Integrar o mapa local de CEPs/pontos de teste já versionado e documentado; nenhuma cobertura geográfica universal é prometida.
+- Aprovar o contrato e os campos do histórico U09 antes da implementação.
+- Stack aprovada pela coordenação em 23/11: Java 21 + Spring Boot + Spring JDBC + Maven + MySQL e frontend HTML/CSS/JavaScript. A integração de busca/comparação está publicada em `feature/15-interface-mvp`, PR #43, sujeita à revisão humana e ao merge. Testes históricos com stub e testes finais com navegador/Java/MySQL simultâneos estão distinguidos em [U06-HOMOLOGACAO.md](U06-HOMOLOGACAO.md). Versões e reprodução estão em [backend/README.md](../backend/README.md). O professor informou que Spring Boot é permitido.
+- Localização/distância U05 está implementada no PR #45; arredondamento é HALF_UP em duas casas e CEP/GPS são opcionais. A homologação real e suas limitações estão em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md).
+- A integração JDBC de leitura com a massa fictícia foi validada na U02 ([evidência Java](../backend/tests/RESULTADOS.md)); a suíte SQL ampliada e o inicializador/reaplicação da U01 têm [evidência própria](../database/tests/RESULTADOS.md). O mapa local continua limitado aos três CEPs versionados; nenhuma cobertura geográfica universal é prometida.
 - Definir eventual política de cache/logs que evite retenção indevida de GPS; exigir HTTPS se houver publicação em produção.
 
 **Não há endpoints de autenticação (`/login`), administração de farmácias (`/farmacias/atualizar`), pagamentos (`/pagamentos`) ou alertas (`/alertas`) neste MVP.** Também **não há um endpoint genérico `/historico`**: a única rota de histórico prevista é a **consulta de leitura específica** `GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}`, descrita nas seções 2 e 11 para a U09. Não criar endpoints administrativos ou funcionalidades além da SPEC por inferência de tabelas legadas.
 
-## 11. Histórico demonstrativo de preços — U09 (contrato novo proposto)
+## 11. Histórico demonstrativo de preços — U09 (implementado)
 
-A decisão de incluir histórico e gráfico no produto foi informada em 16/11/2026. Este endpoint de **leitura** é um acréscimo justificado por U09 [#19](https://github.com/PharmaFind/PharmaFind/issues/19); os outros três endpoints da seção 2 permanecem conceitualmente inalterados.
+`GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}`. Ambos os IDs devem ser inteiros positivos de 32 bits; farmaciaId é obrigatório. Recupera o medicamento exato e a oferta do par, sem misturar apresentações. Apenas leitura, CORS de localhost/127.0.0.1:5501. Mesmo envelope de erro da seção 7.
 
-### 11.1 Requisição
+A ampliação aprovada em 30/11/2026 substitui o antigo contrato **proposto**, que devolvia pontos diários e resumo de uma série. Os três endpoints existentes conservam seus campos e recebem o atributo aditivo `medicamento.imagemUrl` (também nos objetos da busca/detalhe).
 
-```http
-GET /api/v1/medicamentos/10/historico?farmaciaId=2 HTTP/1.1
-Accept: application/json
-```
+### Resposta 200
 
-- `id`: inteiro positivo correspondente ao medicamento exato.
-- `farmaciaId`: inteiro positivo **obrigatório**; o histórico é restrito à oferta formada pelo par medicamento/farmácia.
-- Datas/preços devem vir de `HISTORICO_PRECO` associado à oferta; não gerar uma série aleatória em cada consulta.
-- A gravação de histórico por dia ou por evento dependerá de política explícita de persistência na U09 (a tabela existente usa `DATA_REGISTRO DATE`).
+| Campo | Tipo / significado |
+|---|---|
+| medicamento | Mesmo objeto de detalhes: id, nome, dosagem, apresentacao, categoria, principioAtivo, descricao, imagemUrl. |
+| farmaciaId / farmaciaNome | Inteiro / texto. Farmácia selecionada. |
+| inicio / fim | ISO DATE. Primeiro dia de cinco meses atrás e hoje, calendário America/Sao_Paulo. Não inclui datas futuras. |
+| status | disponivel (2+ meses individuais), insuficiente (1), vazio (0). |
+| meses | Exatamente seis objetos em ordem cronológica, mesmo em histórico vazio. |
+| indicadores | ultimoMes, periodo, menorPreco, diferencaMedia. |
 
-### 11.2 Resposta 200 (dados totalmente fictícios)
-
-```json
-{
-  "medicamentoId": 10,
-  "farmaciaId": 2,
-  "ofertaId": 1,
-  "historico": [
-    { "data": "2026-11-01", "preco": 9.90 },
-    { "data": "2026-11-04", "preco": 10.50 },
-    { "data": "2026-11-12", "preco": 8.99 }
-  ],
-  "resumo": {
-    "primeiroPreco": 9.90,
-    "ultimoPreco": 8.99,
-    "variacaoAbsoluta": -0.91,
-    "variacaoPercentual": -9.19
-  },
-  "avisos": ["Histórico ilustrativo com preços fictícios de demonstração."]
-}
-```
-
-O gráfico React/Chart.js exibe pontos em ordem cronológica crescente, com preço em reais. **Variação absoluta = último − primeiro**; **percentual = (variação absoluta / primeiro) × 100**. Neste exemplo, de R$ 9,90 para R$ 8,99: **−R$ 0,91** e **−9,19%** (arredondamento a duas casas, regra final ainda sujeita à aprovação). `BigDecimal` é a escolha para cálculo monetário no backend, sem confiar no número formatado do frontend.
-
-### 11.3 Histórico insuficiente
-
-Uma oferta com zero pontos deve retornar `200` e `historico: []`; com um ponto, retornar esse ponto. Em ambos os casos, **`variacaoAbsoluta` e `variacaoPercentual` são `null`**, sem gráfico ou tendência fabricada. `primeiroPreco`/`ultimoPreco` podem refletir o único preço existente, e devem ser `null` na ausência total de pontos.
+Cada objeto de `meses` contém:
 
 ```json
-{
-  "medicamentoId": 10,
-  "farmaciaId": 2,
-  "ofertaId": 1,
-  "historico": [],
-  "resumo": {
-    "primeiroPreco": null,
-    "ultimoPreco": null,
-    "variacaoAbsoluta": null,
-    "variacaoPercentual": null
-  },
-  "avisos": ["Ainda não existem registros históricos para esta oferta fictícia."]
-}
+{"mes":"2026-11","parcial":true,"preco":14.00,"media":15.50,"quantidadeFarmacias":3,"diferencaMonetaria":-1.50,"diferencaPercentual":-9.68,"classificacao":"abaixo"}
 ```
 
-**Tratamento de erros [PROPOSTA]:** `400` para `id`/`farmaciaId` inválidos ou ausentes; `404` para medicamento ou par medicamento/farmácia inexistente; `503` para indisponibilidade de dados; `500` para erro inesperado tratado. Usar o envelope de erro da seção 7. Não usar dados de outra farmácia como fallback nem devolver `0` para variação não calculável.
+Exemplo artificial: em 15/11/2026, a resposta inclui junho–novembro e novembro é parcial. `parcial=false` no último dia. `preco` é o último preço válido da farmácia naquele mês. `media` considera o último preço válido de cada farmácia do **mesmo ID**, com pesos iguais e sem filtro pela disponibilidade atual (não existe disponibilidade histórica no modelo). `quantidadeFarmacias` pode ser 1; a UI identifica amostra única. Mês sem observações individuais usa preco/diferenças null e classificacao indisponivel; mês sem amostra usa media null, quantidadeFarmacias 0. Não há carregamento de valores do mês anterior ou do preço atual.
 
-**Verificações:** CT21–CT24 da SPEC v1.1, além de integridade e testes de persistência registrados em PR. Nenhuma resposta acima comprova implementação ou execução real.
+`classificacao`: abaixo, acima, igual ou indisponivel. Média, diferenças e percentuais usam BigDecimal, HALF_UP a duas casas; percentual e diferença calculados com soma/n exata, evitando arredondar previamente a média. Pode haver diferenças pequenas ao tentar recalcular o percentual a partir da média já arredondada do JSON.
+
+`indicadores.ultimoMes` e `indicadores.periodo` são null quando não calculáveis. Quando disponíveis:
+
+```json
+{"mesInicial":"2026-10","mesFinal":"2026-11","precoInicial":15.00,"precoFinal":14.00,"diferencaMonetaria":-1.00,"diferencaPercentual":-6.67,"classificacao":"queda"}
+```
+
+- ultimoMes exige atual e imediatamente anterior; nunca atravessa lacunas.
+- periodo compara primeiro/último **mês** válido, exigindo dois meses distintos.
+- diferença = final − inicial; percentual = diferença / inicial × 100. Classificação: queda, alta, igual.
+- menorPreco = `{"preco":13.00,"data":"2026-09-01"}` ou null. Considera todos os registros da farmácia no intervalo, inclusive intramensais; empate usa a primeira data.
+- diferencaMedia repete o objeto mensal do mês atual; diferenças null quando não calculáveis. Fórmula percentual = (preço − média) / média × 100. O sinal negativo indica abaixo.
+
+Histórico vazio responde 200, seis meses e métricas individuais null. A média pode existir porque outras farmácias têm registros; isso não cria observações da farmácia selecionada.
+
+### Erros
+
+400 PARAMETRO_INVALIDO para IDs ausentes/inválidos; 404 MEDICAMENTO_NAO_ENCONTRADO, FARMACIA_NAO_ENCONTRADA ou OFERTA_NAO_ENCONTRADA conforme o vínculo ausente; 503 DADOS_INDISPONIVEIS para conexão indisponível; 500 ERRO_INTERNO para falhas inesperadas. Não expõe SQL, credenciais ou stack trace.
+
+### Imagens locais e persistência
+
+`MEDICAMENTO.IMAGEM_URL VARCHAR(255) NULL` é lida pelo JDBC. O DTO só aceita `assets/medicamentos/[a-z0-9-]+.(svg|webp|png)` e retorna null para protocolos/caminhos inseguros. O frontend aplica a mesma restrição defensiva e usa medicamento-placeholder.svg para null/arquivo ausente. Os arquivos são servidos pelo servidor estático existente. Não há endpoint de arquivos arbitrários ou upload.
+
+O histórico mantém um ponto positivo por oferta/dia DATE. Não há API administrativa: `database/Registrar-Preco.sql` demonstra atualização transacional e consolidação diária, sem alterar os GET/POST de leitura. Procedimentos e dados em [U09-HISTORICO-PRECOS.md](U09-HISTORICO-PRECOS.md).

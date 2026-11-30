@@ -1,6 +1,7 @@
 # PharmaFind — CONTEXTO DO PROJETO
 
-> **Base 1.0 (11/11/2026) | Atualizações factuais de 12 e 16/11/2026 | Contexto consolidado**
+> **Base 1.0 (11/11/2026) | Histórico factual de 12 e 16/11 | Decisão de stack atualizada em 23/11/2026**
+> **Precedência temporal:** decisões atuais da seção 4 e do registro de 23/11 prevalecem sobre descrições históricas de React/stack em registros datados anteriores. Não confundir documentos com código executado.
 > **Fontes:** Documento de Visão do PharmaFind (`DOC.PharmaFind.pdf`); materiais da disciplina (`DocumentoRomes.pdf` e `SDD.pdf`); estado do repositório observado em 11–12/11/2026; inspeção direta da organização `PharmaFind/PharmaFind` em 12/11/2026; decisões do grupo informadas à equipe.
 > **Legenda:** `[CONFIRMADO]` decisão aprovada pelo grupo; `[IMPLEMENTADO]` artefato ou comportamento identificável no código versionado, sem implicar teste de execução; `[VERIFICADO]` fato confirmado por inspeção do código ou do GitHub, com sua origem identificada; `[PROPOSTA]` definição ainda não aprovada; `[PENDENTE]` validação, decisão ou implementação não concluída. Rótulos legados preservados neste arquivo: `[DOCUMENTO]` indica origem no Documento de Visão; `[OBSERVADO]` corresponde a inspeção do repositório, **não** a teste executado; `[ATENÇÃO]` indica risco; `[AÇÃO]` indica providência. A combinação de rótulos não transforma uma proposta em decisão confirmada.
 >
@@ -18,7 +19,7 @@
 - **Localização:** **opcional**; distância **aproximada em linha reta**, quando houver coordenadas. A primeira versão usará **CEPs de teste da região e coordenadas previamente cadastradas**. GPS do navegador depende de consentimento.
 - **Ofertas indisponíveis:** **aparecem identificadas como indisponíveis**, mas **não participam da média, menor preço, economia, ranking de ofertas disponíveis nem do destaque de melhor preço**.
 - **Processamento:** menor preço, média, economia potencial e ranking das ofertas válidas; sem score composto preço/distância. Histórico de preços por oferta e gráfico entram como U09 (#19).
-- **Interface:** migrar/adaptar o visual existente para React + JavaScript + Vite, reutilizar CSS viável e corrigir observações reais do professor em U10 (#20); sem login/cadastro no fluxo do MVP.
+- **Interface:** manter e adaptar HTML/CSS/JavaScript existentes, integrando à API Java e corrigindo observações reais do professor em U10 (#20); React/Vite não serão usados neste MVP, conforme ADR 006.
 - **Equipe:** quatro desenvolvedores identificados, mas **apenas alguns podem colaborar em 11–12/11**. Não presumir disponibilidade de todos; revisões precisam ser verdadeiras.
 - **Modelo comercial futuro:** farmácias parceiras pagariam pelo serviço e manteriam ofertas atualizadas. **Sem painel de farmácias, cobrança nem autenticação nesta entrega.**
 
@@ -49,9 +50,10 @@
 - [VERIFICADO EM 16/11] PRs #5–#8 integraram documentação à `develop`; PR [#9](https://github.com/PharmaFind/PharmaFind/pull/9) aprovado por `@tainayyxy` e integrado à `main` em 16/11. `main` não é mais apenas código original. Issues #2–#4 ainda estavam abertas na última consulta. O Kanban foi criado e demonstrado por captura do usuário; movimentos não verificados por API.
 - [IMPLEMENTADO/VERIFICADO POR CÓDIGO] Pastas de implementação na `develop`: `frontend/` (HTML/CSS/JavaScript) e `database/PharmaFindDB.sql` (script de criação de tabelas MySQL), além de `.vscode/settings.json`. Esta constatação decorre da inspeção de arquivos e não comprova execução do banco.
 - [IMPLEMENTADO/VERIFICADO POR CÓDIGO] `frontend/consulta.js` contém **dez medicamentos demonstrativos fixados no próprio JavaScript**; a página possui busca textual, filtros de tipo e farmácia, ordenação local por preço e cartões com botão demonstrativo que abre um `alert`, **sem consulta HTTP ao backend**. Não há seleção seguida de comparação de várias ofertas de um mesmo medicamento. `frontend/index.html` ainda inclui links de login e cadastro. A presença dos scripts não equivale à validação funcional no navegador.
-- [VERIFICADO POR INSPEÇÃO] Não há backend Java, configuração de execução Java, dados iniciais SQL, testes automatizados ou integração efetiva do front-end ao MySQL na árvore inspecionada da `develop`; **não foram executados testes de funcionamento nesta auditoria**. O JavaScript `frontend/script.js` obtém coordenadas pelo navegador e as registra em `console.log`, mas **não calcula distâncias de ofertas nem integra o GPS ao MySQL**; CEP e autenticação demonstrativa usam `localStorage` no front-end. O registro de coordenadas no console deve ser revisto antes da entrega integrada.
-- [OBSERVADO] `database/PharmaFindDB.sql` define `USUARIO`, `FARMACIA`, `MEDICAMENTO`, `MEDICAMENTO_FARMACIA` e `HISTORICO_PRECO`. A associação de ofertas possui preço decimal e unicidade medicamento/farmácia, mas **não contém `disponibilidade` nem `data_atualizacao`**. O script não cria o database nem insere dados demonstrativos.
-- [CONFIRMADO] **Não existe código mais recente fora do GitHub que deva ser integrado:** o repositório é o ponto de partida real da continuação.
+- [ESTADO LOCAL DA BRANCH U02] `backend/` contém aplicação Spring Boot, configuração JDBC e repositórios de leitura; esta presença não comprova compilação ou conexão MySQL. Endpoints de negócio e integração efetiva do frontend continuam pendentes. O JavaScript `frontend/script.js` obtém coordenadas pelo navegador e as registra em `console.log`, mas não calcula distâncias nem integra o GPS ao backend.
+- [CONFERÊNCIA LOCAL U02 EM 26/11/2026] O merge `21eec81` incorpora a `develop` em `53c7ae2` (PR #34): `database/PharmaFindDB.sql` define quatro tabelas, sem USUARIO, e inclui `APRESENTACAO` obrigatória. A branch U02 contém os repositórios Java correspondentes; evidências de execução em `backend/tests/RESULTADOS.md`. Não há endpoints de negócio nem integração do frontend.
+- [ATUALIZAÇÃO EM 29/11/2026 — `feature/15-interface-mvp`] A busca U03 e a comparação U04 já existem no backend; nesta branch, `frontend/consulta.js` consome ambas por HTTP, seleciona o ID exato, exibe resumo/estados vazios e apresenta avisos de fallback da ordenação por distância. CORS está limitado às origens locais documentadas no `backend/README.md`. `mvn -B -ntp clean test` e `mvn -B -ntp package` passaram no harness isolado com 45 testes, 0 falhas e 0 ignorados; a homologação também verificou 68 respostas HTTP. Os fluxos de interface anteriores foram exercitados no navegador com um stub HTTP local, não com Java/MySQL na mesma sessão. A implementação está submetida à PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43), ainda sem revisão humana, merge ou fechamento da Issue; esta nota não altera a pendência de U05/U09.
+- [HISTÓRICO ANTERIOR À U06] A descrição anterior registrava que não havia código novo fora do GitHub. A implementação U06 passou a ser submetida pela PR [#43](https://github.com/PharmaFind/PharmaFind/pull/43); esta nota histórica não substitui o estado atual da branch nem declara merge ou aceite.
 - [AÇÃO] Preservar o visual existente; implementar o novo fluxo por Issue e PR; tirar login/cadastro da navegação ativa sem atribuir a mudança a uma implementação já feita.
 
 ## 4. Stack e escolha de ferramentas
@@ -59,8 +61,8 @@
 - [CONFIRMADO] **Núcleo tecnológico:** HTML, CSS, JavaScript, Java e MySQL.
 - [CONFIRMADO] **Frameworks e bibliotecas são permitidos e bem-vindos** quando simplificarem o desenvolvimento. As tecnologias não precisam ser usadas de forma “pura”.
 - [CONFIRMADO] A seção de stack/arquitetura do Documento de Visão foi preenchida provisoriamente; **não é uma decisão técnica vinculante**.
-- [ESCOLHA DE IMPLEMENTAÇÃO, SOB REVISÃO] React + JavaScript + Vite, preservando CSS; Java 21 + Spring Boot (Spring Web) + Spring JDBC + Maven; MySQL; Chart.js para histórico. JUnit e Vitest são planejados. **Sem TypeScript**. ADRs 001/004/006 aguardam revisão; nada disso é declarado implementado.
-- [DIRETRIZ] React foi selecionado para estruturação de componentes, não por aparência profissional. Evitar TypeScript, Next.js, microsserviços e ferramentas sem necessidade; priorizar integração executável e U06/U10.
+- [APROVADA PELA COORDENAÇÃO EM 23/11; PR EM REVISÃO] Frontend **HTML/CSS/JavaScript**, com backend **Java 21 + Spring Boot (Spring Web) + Spring JDBC + Maven** e **MySQL**. Chart.js pode ser utilizado no histórico U09 sem React. ADR 001/004 vigentes; ADR 006 registra React/Vite não adotados no MVP. Nada disso comprova integração implementada.
+- [DIRETRIZ ATUAL] Reutilizar páginas existentes e simplificar componentes em JS; não criar estrutura React/Vite nesta entrega. Evitar TypeScript, Next.js e microsserviços. A prioridade funcional é U02–U04, seguida de interface, testes e U09 planejada.
 
 ## 5. Fluxo principal do usuário
 
@@ -79,7 +81,7 @@
 - [CONFIRMADO] Farmácias demonstrativas terão coordenadas **cadastradas na base de teste**, mesmo sendo estabelecimentos fictícios; dados e endereços devem ser marcados como demonstrativos.
 - [DOCUMENTO/CONFIRMADO] Geolocalização do navegador só será consultada mediante autorização do usuário; se recusada/indisponível, o visitante pode usar um CEP de teste ou continuar sem distância.
 - [PROPOSTA] Quando a localização não estiver disponível: não exibir distâncias inventadas, indicar que a ordenação por proximidade depende da localização e manter normalmente a comparação por preços.
-- [PENDENTE] Selecionar os CEPs de teste concretos e suas coordenadas, definir a origem/documentação dos valores e descrever a mensagem para CEPs fora da base; incluir casos de teste de autorização negada e coordenadas ausentes.
+- [U01 VERIFICADA NA MAIN] Três CEPs de teste com coordenadas documentadas em `database/seeds/ceps-teste.json`; ainda falta integrar cálculo/resposta na U05 e testar CEP não mapeado, permissão negada e coordenadas ausentes.
 - [ATENÇÃO] **ViaCEP não fornece latitude e longitude**; uma consulta de CEP não produz automaticamente distância. Serviço externo de geocodificação para todos os CEPs pertence a evolução futura, se necessário.
 
 ## 7. Base de dados, ofertas e disponibilidade
@@ -90,9 +92,9 @@
 - [CONFIRMADO] **Ofertas indisponíveis devem permanecer visíveis**, com identificação explícita como “Indisponível”, para dar transparência ao usuário. Elas **não são elegíveis para menor preço, média, economia potencial, ranking de preços disponíveis nem indicação de melhor oferta**.
 - [CONFIRMADO] Quando não houver ofertas disponíveis para o medicamento, não calcular média/economia fictícias; mostrar estado vazio/aviso claro, podendo listar ofertas indisponíveis separadamente.
 - [DOCUMENTO] Informar nome, endereço e horário da farmácia quando cadastrados, além de aviso de que valores podem mudar.
-- [AÇÃO] O script SQL atual (`database/PharmaFindDB.sql`) contém medicamentos, farmácias, associação de ofertas e histórico, mas **precisa ser revisado** para acomodar disponibilidade e data de atualização coerentes com o escopo; não afirmar que isso já está implementado.
+- [ATUALIZAÇÃO 23/11] A U01 foi integrada à `main` no PR #27: oferta tem disponibilidade e data de atualização, migrações e seed com 6 medicamentos, 4 farmácias e 12 ofertas. O PR #29 propõe sincronizar essas mudanças à `develop` (ainda requer revisão/merge). O professor testou as restrições existentes, apontando ajustes adicionais em HISTORICO_PRECO, FARMACIA e MEDICAMENTO; **API/Java/frontend integrados ainda não existem**.
 - [CONFIRMADO] **Modelo de negócio futuro:** farmácias pagariam para participar e seriam responsáveis pelo cadastro e pela atualização de suas ofertas. Não implementar login/painel de farmácias, cobranças ou integração de preços reais até 30/11.
-- [PENDENTE] Definir na SPEC valores e validações dos campos de disponibilidade/data de atualização (ex.: booleano, data e regras de ausência), com migração SQL compatível.
+- [U01 ATUALIZADA] Disponibilidade e data de atualização estão definidas no banco de `main`; os detalhes constam em `database/README.md` e `docs/SPEC.md`. Pendentes as restrições adicionais indicadas pelo professor (histórico, CEP/coordenadas e unicidade da apresentação).
 
 ## 8. Processamento e critérios de comparação
 
@@ -200,7 +202,7 @@
 3. **Base de testes geográfica:** escolher os **CEPs concretos do Gama/arredores** e suas coordenadas; documentar a origem dos pontos e criar uma resposta clara a CEP não mapeado. A abordagem (mapeamento local) já está decidida.
 4. **Detalhes de persistência:** especificar disponibilidade, data de atualização e regras de validação no SQL, incluindo como uma oferta indisponível será distinguida visualmente.
 5. **Regras técnicas:** aprovar/revisar propostas efetivas da SPEC v1.1 e API, em especial regras de preço, histórico, desempate e persistência. Documentar não equivale a implementar.
-6. **Escolha da stack:** React + JavaScript + Vite, Java 21 + Spring Boot + Spring JDBC + Maven + MySQL, com Chart.js e testes planejados; aceitação coletiva via PR dos ADRs 001/004/006.
+6. **Stack decidida em 23/11:** HTML/CSS/JavaScript + Java 21 + Spring Boot + Spring JDBC + Maven + MySQL; Chart.js poderá atender a U09 em JS puro. ADRs 001/004 refletem a escolha, ADR 006 registra a não adoção de React no MVP. Revisão humana dos PRs pendente.
 7. **Evidência de colaboração:** PR #9 revisado por `@tainayyxy` e integrado à `main` em 16/11. Issues #2–#4 ainda precisam de validação/encerramento; novas Issues não são prova de código concluído.
 
 8. **Apostila e submissão:** conferir com o professor as exigências do documento `DocumentoRomes.pdf` sobre agente configurado, Docker, harness, evidências e PDF único de submissão. Esses artefatos não foram implementados na etapa de produção dos Markdown.
@@ -215,7 +217,7 @@
 
 Esta atualização **não altera decisões de produto**. Corrige informações factuais sobre proprietário, branches, proteção, **Issues #2–#4, PRs #5–#7**, estrutura documental, SQL e implementação. Em 12/11/2026, os PRs #5–#7 já foram integrados à `develop`, mas as Issues correspondentes ainda estavam abertas. Publicar documentação não demonstra execução de funcionalidades nem aprovação automática de propostas técnicas. As datas de entrega são as relatadas pela equipe, não certificações de aceite.
 
-## Atualização de decisões e riscos — 16/11/2026
+## Atualização de decisões e riscos — 16/11/2026 (registro histórico, superado onde houver decisões de 23/11)
 
 - **Entrega final confirmada:** 30/11/2026; a antiga previsão de 19/11 foi corrigida. A etapa documental de 12/11 permanece histórico real.
 - **Equipe:** Everton usa `@MrEve3`. A atribuição de Issues depende de conversa com a equipe.
@@ -228,5 +230,55 @@ Esta atualização **não altera decisões de produto**. Corrige informações f
 - `DOC.PharmaFind.pdf`: Documento de Visão do Produto (38 páginas), especialmente seções 4, 10, 14, 16, 17, 19, 22, 26 e 27.
 - `DocumentoRomes.pdf`: roteiro de entrega e governança por Issue, PR, SPEC, agente e testes.
 - `SDD.pdf`: visão geral da abordagem Spec-Driven Development.
-- [ADR 006](docs/ADR/006-frontend-react.md): estratégia React sem TypeScript. [AGENTS.md](AGENTS.md): orientações para agentes de IA.
+- [ADR 006](docs/ADR/006-frontend-react.md): registro histórico da proposta React/Vite, não adotada no MVP em 23/11. [AGENTS.md](AGENTS.md): orientações para agentes de IA.
 - GitHub: https://github.com/PharmaFind/PharmaFind (repositório atual, observado em 12/11/2026; acesso anterior `tainayyxy/PharmaFind`).
+
+## Decisões e acompanhamento — 23/11/2026
+
+- **Stack aprovada pela coordenação:** HTML/CSS/JavaScript no frontend; Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven no backend; MySQL. React/Vite não faz parte desta entrega; ver ADRs 001, 004 e 006. A revisão humana do PR formalizará a alteração no repositório.
+- **Escopo não congelado:** U09 (histórico/gráfico) e U10 permanecem no planejamento; a coordenação autorizou considerar ampliação, mas toda nova funcionalidade exige Issue, análise de impacto em prazo/dependências e alinhamento com PO/equipe. A busca/seleção/comparação integrada continua sendo critério central.
+- **Distribuição de trabalho:** responsáveis das U02–U07 aguardam validação; não atribuir tarefas por inferência. U08/U10 têm assignees já registrados no GitHub.
+- **Governança:** PR #29 integrado para sincronização excepcional `main` → `develop`; PR #31 também integrado, porém a checagem de origem/destino **ainda não é obrigatória na ruleset** até ser testada e configurada. Issue #30 acompanha prioridades. A aprovação de PR não comprova testes de aplicação.
+- **Correções da avaliação do professor:** banco da U01 atende com ressalvas e requer restrições adicionais; front-end não está integrado à API. O relatório não atribuiu nota. Os registros anteriores datados neste arquivo são históricos, não uma descrição do estado técnico em 23/11.
+
+## Correção complementar de persistência — U01/#33
+
+Escopo autorizado pelo solicitante em 23/11/2026: apresentação comercial própria e identidade
+única (nome/dosagem/apresentação), preço histórico positivo e um ponto por oferta/dia, CEP válido
+ou ausente e coordenadas ambas válidas ou ambas ausentes. A implementação preserva IDs e dados
+válidos, sem criar pontos históricos nem implementar backend/frontend.
+O MVP não possui autenticação nem cadastro; a instalação nova não cria USUARIO.
+Bancos anteriores mantêm a tabela até inspeção de registros/dependências, backup recuperável
+e remoção controlada aprovada por alvo, independente das etapas 003a/003b.
+As menções anteriores às cinco tabelas e à ausência de apresentação são registros históricos.
+Os PRs #29/#32 estão integrados; esta alteração complementar exige revisão humana própria.
+Testes desta correção e limites de ambiente em database/tests/RESULTADOS.md.
+
+## Validação local da fundação U02 — 26/11/2026
+
+Na branch `feature/11-backend-java-persistencia`, o merge `21eec81` de `develop` em
+`53c7ae2` combina os PRs #34/#36. Compilação, 19 testes com MySQL habilitado,
+empacotamento e inicialização do JAR passaram. A integração usou somente `pharmafind_test`
+em instância temporária isolada; CT17 foi revertido e os hashes dos dados foram preservados.
+Evidências em [backend/tests/RESULTADOS.md](backend/tests/RESULTADOS.md). Os registros anteriores
+datados permanecem históricos. Não há endpoints de negócio, motor de preços ou frontend integrado.
+Reprodução por outro integrante e revisão humana independente continuam pendentes.
+
+## Homologação final da interface U06 — 29/11/2026, PR #43
+
+Este registro sucede as descrições históricas de ausência de endpoints e os testes
+anteriores de interface com stub. A implementação de busca/seleção/comparação está
+publicada em `feature/15-interface-mvp`, na PR #43 para `develop`. A homologação final
+usa Brave, frontend HTTP, JAR Java e MySQL descartável simultaneamente; roteiro,
+matriz, hashes e capturas estão em [docs/U06-HOMOLOGACAO.md](docs/U06-HOMOLOGACAO.md).
+Respostas malformadas, concorrência e timeout têm testes complementares com stub,
+identificados separadamente. A validação do contrato e a preservação dos controles
+de ordenação corrigem os defeitos residuais do commit `42643dd`.
+
+Publicação e validação técnica não equivalem a revisão humana, merge ou encerramento
+da Issue #15. A consulta por preço funciona sem localização e após GPS negado;
+proximidade real continua dependente da U05, e histórico/gráfico da U09.
+
+## U09 — implementação local de 30/11/2026
+
+A Issue #19 já contém a ampliação aprovada para média mensal, cores por segmento, indicadores, histórico completo e imagens. A implementação desta branch acrescenta seis meses dinâmicos por oferta, Chart.js local, processamento BigDecimal e imagens opcionais via MySQL. Para conciliar os seis medicamentos com o antigo cenário sem ofertas, o solicitante autorizou nesta sessão uma oferta adicional de Ibuprofeno (3013); a demonstração passa a 13 ofertas, mantendo intactas as 12 anteriores. Histórico vazio/insuficiente e medicamento sem ofertas continuam testáveis em fixtures. SPEC v1.2/API atualizadas; procedimentos e resultados reais em [docs/U09-HISTORICO-PRECOS.md](docs/U09-HISTORICO-PRECOS.md). Publicação, revisão humana e merge são pendências separadas; nenhum estado remoto foi alterado.

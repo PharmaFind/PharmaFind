@@ -1,0 +1,113 @@
+{
+  "medicamento": {
+    "id": 1002,
+    "nome": "Dipirona",
+    "dosagem": "1 g",
+    "apresentacao": "10 comprimidos",
+    "categoria": "Analgésico",
+    "principioAtivo": "Dipirona sódica",
+    "descricao": "Apresentação demonstrativa fictícia: 10 comprimidos.",
+    "imagemUrl": "assets/medicamentos/dipirona-1g.svg"
+  },
+  "farmaciaId": 2004,
+  "farmaciaNome": "Farmácia Demo Gama Sul",
+  "inicio": "2026-06-01",
+  "fim": "2026-11-30",
+  "status": "disponivel",
+  "meses": [
+    {
+      "mes": "2026-06",
+      "parcial": false,
+      "preco": 13.5,
+      "media": 15.75,
+      "quantidadeFarmacias": 2,
+      "diferencaMonetaria": -2.25,
+      "diferencaPercentual": -14.29,
+      "classificacao": "abaixo"
+    },
+    {
+      "mes": "2026-07",
+      "parcial": false,
+      "preco": 14.0,
+      "media": 15.6,
+      "quantidadeFarmacias": 2,
+      "diferencaMonetaria": -1.6,
+      "diferencaPercentual": -10.26,
+      "classificacao": "abaixo"
+    },
+    {
+      "mes": "2026-08",
+      "parcial": false,
+      "preco": 14.5,
+      "media": 15.45,
+      "quantidadeFarmacias": 2,
+      "diferencaMonetaria": -0.95,
+      "diferencaPercentual": -6.15,
+      "classificacao": "abaixo"
+    },
+    {
+      "mes": "2026-09",
+      "parcial": false,
+      "preco": 15.0,
+      "media": 15.3,
+      "quantidadeFarmacias": 2,
+      "diferencaMonetaria": -0.3,
+      "diferencaPercentual": -1.96,
+      "classificacao": "abaixo"
+    },
+    {
+      "mes": "2026-10",
+      "parcial": false,
+      "preco": 15.5,
+      "media": 15.15,
+      "quantidadeFarmacias": 2,
+      "diferencaMonetaria": 0.35,
+      "diferencaPercentual": 2.31,
+      "classificacao": "acima"
+    },
+    {
+      "mes": "2026-11",
+      "parcial": false,
+      "preco": 16.0,
+      "media": 15.0,
+      "quantidadeFarmacias": 2,
+      "diferencaMonetaria": 1.0,
+      "diferencaPercentual": 6.67,
+      "classificacao": "acima"
+    }
+  ],
+  "indicadores": {
+    "ultimoMes": {
+      "mesInicial": "2026-10",
+      "mesFinal": "2026-11",
+      "precoInicial": 15.5,
+      "precoFinal": 16.0,
+      "diferencaMonetaria": 0.5,
+      "diferencaPercentual": 3.23,
+      "classificacao": "alta"
+    },
+    "periodo": {
+      "mesInicial": "2026-06",
+      "mesFinal": "2026-11",
+      "precoInicial": 13.5,
+      "precoFinal": 16.0,
+      "diferencaMonetaria": 2.5,
+      "diferencaPercentual": 18.52,
+      "classificacao": "alta"
+    },
+    "menorPreco": {
+      "preco": 13.5,
+      "data": "2026-06-20"
+    },
+    "diferencaMedia": {
+      "mes": "2026-11",
+      "parcial": false,
+      "preco": 16.0,
+      "media": 15.0,
+      "quantidadeFarmacias": 2,
+      "diferencaMonetaria": 1.0,
+      "diferencaPercentual": 6.67,
+      "classificacao": "acima"
+    }
+  }
+}

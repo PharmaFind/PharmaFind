@@ -1,13 +1,25 @@
-# PharmaFind — Especificação Técnica (SPEC v1.1)
+# PharmaFind — Especificação Técnica (SPEC v1.2)
 
-**Estado:** refinamento substantivo v1.1, proposto na Issue [#18](https://github.com/PharmaFind/PharmaFind/issues/18) para revisão da equipe; **não representa implementação ou aceite coletivo antes do PR**.  
-**Data de elaboração da v1.0:** 12/11/2026. **Refinamento v1.1:** 16/11/2026. **Entrega final informada:** 30/11/2026.  
-**Fontes:** [`CONTEXTO.md`](../CONTEXTO.md) (prioridade para decisões recentes), Documento de Visão do Produto (RF01–RF30, RNF01–RNF42, RN01–RN05) e apostilas de SDD do professor Romes.  
+**Revisão v1.2 — 30/11/2026:** ampliação U09 aprovada na Issue #19 (duas séries, indicadores, imagens e massa histórica). Oferta 3013 de Ibuprofeno autorizada explicitamente nesta sessão; 13 ofertas na demonstração, preservadas as 12 anteriores. Revisão humana e merge pendentes.
+
+**Estado anterior:** SPEC v1.1 anterior consolidada na Issue [#18](https://github.com/PharmaFind/PharmaFind/issues/18); **atualização de 23/11/2026** registra a stack aceita pela coordenação e a não adoção de React no MVP, sob revisão humana da [Issue #30](https://github.com/PharmaFind/PharmaFind/issues/30). Nenhum contrato proposto ou código é automaticamente implementado.
+**Data de elaboração da v1.0:** 12/11/2026. **Refinamento v1.1:** 16/11/2026. **Entrega final informada:** 30/11/2026.
+**Fontes:** [`CONTEXTO.md`](../CONTEXTO.md) (prioridade para decisões recentes), Documento de Visão do Produto (RF01–RF30, RNF01–RNF42, RN01–RN05) e apostilas de SDD do professor Romes.
+**Documentos de Visão de origem:** [histórico e versões em Markdown](visao/README.md) (registros históricos, sem substituir esta SPEC).
 **Contratos detalhados:** [`docs/API.md`](API.md). **Decisões técnicas:** [`docs/ADR/`](ADR/).
 
-> **Leitura obrigatória:** esta SPEC descreve o **comportamento a implementar**, não a implementação atual. O código observado em `develop` mantém dados fixos em JavaScript, não possui backend Java, não consulta o MySQL e não oferece ainda as estatísticas descritas. Requisitos originários do Documento de Visão preservam seus IDs; novos requisitos derivados de decisões do `CONTEXTO.md` recebem IDs a partir de RF31. As definições técnicas sinalizadas como **[PROPOSTA]** exigem validação da equipe.
+> **Leitura obrigatória:** esta SPEC descreve requisitos, mas não substitui evidências de execução. U03/U04/U06 estão integradas à `develop`; U05 está implementada e homologada tecnicamente no PR [#45](https://github.com/PharmaFind/PharmaFind/pull/45), integrado à `develop` na base desta U09. Comandos, ambiente, resultados e limitações estão em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). Histórico U09 implementado localmente na Issue #19; homologação e limites em [U09-HISTORICO-PRECOS.md](U09-HISTORICO-PRECOS.md). Requisitos originários do Documento de Visão preservam seus IDs; novos requisitos derivados de decisões do `CONTEXTO.md` recebem IDs a partir de RF31.
 
 ## 1. Problema, objetivo e fronteira
+
+**Homologação U06 em 29/11/2026:** o fluxo de busca/seleção/comparação da PR #43 tem
+execução integrada de Brave, Java e MySQL descartável registrada em
+[U06-HOMOLOGACAO.md](U06-HOMOLOGACAO.md). Os testes históricos com stub não são
+usados como prova dessa integração. A validação de respostas não recalcula as
+métricas no frontend; os controles de ordenação permanecem no DOM durante a carga.
+O parecer cobre o fluxo por preço e GPS negado/fallback. A proximidade real é
+implementada no PR #45 e sua homologação é registrada em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md).
+Revisão humana e merge continuam etapas separadas.
 
 ### Problema
 
@@ -25,7 +37,7 @@ Permitir que uma pessoa **pesquise medicamentos por nome, selecione um registro 
 - Ofertas indisponíveis visíveis e sinalizadas, mas excluídas dos indicadores econômicos.
 - Menor preço, média aritmética, economia potencial (`maior preço válido − menor preço válido`) e ranking crescente das ofertas disponíveis.
 - Localização **optativa**: coordenadas fornecidas pelo navegador com permissão ou **CEPs de teste do Gama/região previamente mapeados**, com distância em linha reta calculável.
-- Interface existente reutilizada/adaptada em React + JavaScript + Vite, com mensagens de erro e estados vazios; sem necessidade de conta.
+- Interface HTML/CSS/JavaScript existente reutilizada/adaptada, consumindo a API Java sem migração React/Vite; estados de erro e vazios, sem necessidade de conta.
 - Histórico temporal **fictício** por medicamento **e farmácia**, com gráfico de linha e variações calculáveis (U09, #19).
 - Auditoria e correções do frontend conforme observações **reais** do professor, ainda a registrar e validar (U10, #20).
 
@@ -40,10 +52,10 @@ Autenticação/cadastro (inclusive telas legadas como parte do fluxo ativo), pai
 | HTML, CSS, JavaScript; Java e MySQL | **[CONFIRMADO]** | Linguagens e base persistente definidas pela equipe. |
 | Dados de farmácias e preços fictícios, região Gama e arredores | **[CONFIRMADO]** | Não alegar farmácias ou preços comerciais reais. |
 | Layout do front-end existente | **[CONFIRMADO]** | Manter identidade e adaptar navegação/consulta. |
-| Stack-alvo | **[DEFINIDA PARA IMPLEMENTAÇÃO / EM REVISÃO]** | React + JavaScript + Vite, CSS reaproveitado; Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven; MySQL; Chart.js planejado. ADR 001/004/006. **Não implementada.** |
+| Stack-alvo | **[APROVADA PELA COORDENAÇÃO EM 23/11 / PR EM REVISÃO]** | HTML + CSS + JavaScript; Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven; MySQL. Fluxo por preço integrado na PR #43, com [homologação U06](U06-HOMOLOGACAO.md). U05 implementada nesta branch; gráfico U09 segue pendente. ADR 001/004 aceitos; ADR 006 registra React não adotado no MVP. |
 | Dados de disponibilidade e data da oferta | **[IMPLEMENTADO NESTA BRANCH]** | Campos, validações, migração em duas etapas e seed de 6 medicamentos/4 farmácias/12 ofertas. Suíte ampliada, limpeza protegida e inicialização/reaplicação passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); revisão humana pendente. |
-| CEPs e respectivas coordenadas | **[MAPA DE TESTE VERSIONADO]** | Três CEPs reais em `database/seeds/ceps-teste.json`, com pontos representativos e origem documentada. Dados não certificam geocodificação postal; integração depende da U05/U02. |
-| API HTTP v1 documentada aqui | **[PROPOSTA]** | Os três contratos existentes e o novo contrato de leitura de histórico U09 aguardam validação; não há endpoints implementados. |
+| CEPs e respectivas coordenadas | **[MAPA DE TESTE VERSIONADO]** | Três CEPs com pontos representativos em `database/seeds/ceps-teste.json`, fonte única empacotada no JAR; não certificam geocodificação postal. |
+| API HTTP v1 documentada aqui | **[U03/U04/U05 IMPLEMENTADAS NESTA BRANCH]** | Busca/seleção/comparação integradas à `develop`; U05 foi homologada tecnicamente no PR #45, ainda sujeita à revisão humana. Contrato de histórico U09 permanece pendente. |
 
 ## 2. Requisitos funcionais (RF)
 
@@ -93,9 +105,9 @@ Autenticação/cadastro (inclusive telas legadas como parte do fluxo ativo), pai
 | **RF33** | Aceitar CEP de teste mapeado para coordenadas e continuar comparando preços quando o CEP não estiver contemplado. | CONTEXTO §§6 e 9. | **[CONFIRMADO]** comportamento; formato de retorno é **[PROPOSTA]**. |
 | **RF34** | Quando nenhuma oferta elegível existir, mostrar ausência de preços comparáveis sem apresentar médias ou economia inventadas. | CONTEXTO §§7–9. | **[CONFIRMADO]** |
 | **RF35** | Consultar histórico de preços fictícios de uma oferta específica (medicamento + farmácia). | U09; usar IDs exatos e registros persistidos, sem misturar ofertas. |
-| **RF36** | Exibir evolução dos preços em gráfico de linha com data e valor. | U09; Chart.js planejado; não gerar pontos artificiais durante cada consulta. |
-| **RF37** | Mostrar variação nominal e percentual entre primeiro e último registro cronológico quando possível. | U09; requer dois registros de datas distintas e primeiro preço positivo. |
-| **RF38** | Exibir estado de histórico insuficiente/ausente sem inventar tendência ou percentual. | U09; retorno com lista vazia ou dados insuficientes e métricas `null`. |
+| **RF36** | Exibir seis meses calendários em duas séries (farmácia e média), sob demanda por card. | Chart.js local; último preço mensal por farmácia, pesos iguais; sem pontos inventados. |
+| **RF37** | Mostrar variação mensal, variação no período, menor preço observado e diferença para média atual. | Dois meses distintos para variação no período; meses consecutivos para mensal; precisão decimal. |
+| **RF38** | Exibir estado de histórico insuficiente/ausente sem inventar tendência ou percentual. | U09; sempre seis posições mensais, ausências e indicadores não calculáveis `null`. |
 
 ## 3. Requisitos não funcionais (RNF)
 
@@ -114,11 +126,11 @@ IDs seguem o Documento de Visão. O documento original **salta RNF15**; **não e
 | **RNF23–RNF25** | Validação no servidor, SQL parametrizado, proteção contra XSS. | Casos inválidos/maliciosos de entrada e revisão de consulta/renderização. |
 | **RNF26** | Não solicitar CPF/telefone/dados pessoais sem necessidade no MVP. | Verificar telas e contratos públicos. |
 | **RNF27–RNF29** | Chaves estrangeiras, IDs únicos e oferta por par válido medicamento/farmácia. | Inspecionar schema e testar FKs/UNIQUE no MySQL. |
-| **RNF30** | Preço em tipo monetário com duas casas decimais. | `DECIMAL(10,2)` no SQL; `BigDecimal` em Java é **[PROPOSTA]**. |
+| **RNF30** | Preço em tipo monetário com duas casas decimais. | `DECIMAL(10,2)` no SQL e `BigDecimal` no cálculo monetário Java (U04). |
 | **RNF31** | CEP brasileiro com oito dígitos. | Testar oito dígitos, pontuação opcional normalizada [PROPOSTA], incompleto e inválido. |
 | **RNF32–RNF33** | Coordenadas com precisão adequada; data de atualização válida quando adotada. | Inspecionar `DECIMAL(10,7)` atual; executar os testes da migração de `TIMESTAMP`/UTC (U01). |
 | **RNF34–RNF35** | Compatibilidade com navegadores modernos e uso móvel em conexão comum. | Testar Chrome/Edge/Firefox/Safari onde disponíveis; registrar cobertura real. |
-| **RNF36** | Separação MVC entre interface, controle, negócio e persistência. | **[PROPOSTA DE ARQUITETURA]** O Documento de Visão indicou MVC, mas a equipe definiu a stack/arquitetura do PDF como provisória; validar antes de tratar como decisão fechada. |
+| **RNF36** | Separação MVC entre interface, controle, negócio e persistência. | **[DECISÃO TÉCNICA DA COORDENAÇÃO EM 23/11]** Frontend HTML/CSS/JS → Controller/Service/Repository Java Spring Boot → MySQL; validar na implementação. |
 | **RNF37** | Código versionado, alterações relevantes registradas. | Conferir branch/PR/commits no GitHub. |
 | **RNF38–RNF40** | Erros tratados, estados vazios, busca continua sem GPS. | Testar falha de banco, nenhuma oferta e GPS negado. |
 | **RNF41** | Aviso de possíveis mudanças em preço/disponibilidade. | Inspecionar aviso e exibição da atualização existente. |
@@ -141,23 +153,23 @@ IDs seguem o Documento de Visão. O documento original **salta RNF15**; **não e
 | **RN09** | Distância, quando conhecida, é **aproximada e em linha reta**, calculada entre coordenadas, sem prometer rota/tempo de viagem. | CONTEXTO §6, confirmada. |
 | **RN10** | O usuário pode consultar e comparar preços **sem fornecer localização**; GPS exige consentimento. | CONTEXTO §§5–6, confirmada. |
 | **RN11** | Dados demonstrativos são fictícios e alterados pela equipe **diretamente no MySQL**; não existe painel de farmácias no MVP. | CONTEXTO §§7,9, confirmada. |
-| **RN12** | A economia potencial é a diferença entre **maior e menor preço válido disponível** do medicamento exato, não um desconto comercial garantido. | CONTEXTO §8, confirmada no conceito; tratamento de uma oferta é [PROPOSTA] na seção 6. |
+| **RN12** | A economia potencial é a diferença entre **maior e menor preço válido disponível** do medicamento exato, não um desconto comercial garantido. | CONTEXTO §8; tratamento de uma oferta adotado na U04, seção 6.2. |
 | **RN13** | O histórico é exclusivo de uma mesma oferta (medicamento + farmácia) e composto por registros fictícios persistidos em ordem cronológica. | Decisão de escopo 16/11/2026; U09 (#19). |
-| **RN14** | Variação absoluta = último preço − primeiro preço; variação percentual = (variação absoluta ÷ primeiro preço) × 100, somente com **duas datas distintas** e primeiro preço positivo. Caso contrário, métricas `null`. | Decisão de escopo 16/11/2026; regras técnicas de arredondamento continuam submetidas à revisão. |
+| **RN14** | Variação absoluta = último preço − primeiro preço; variação percentual = (variação absoluta ÷ primeiro preço) × 100, somente com **dois meses distintos** e primeiro preço positivo. Caso contrário, métricas `null`. | Ampliação aprovada em 30/11/2026; HALF_UP a duas casas. |
 
 ## 5. Critérios de aceite e cenários
 
-Cada teste a seguir é um **caso especificado, não executado**. A identificação `CT` deve ser reproduzida em testes automatizados ou em evidência manual no PR que implementar a unidade.
+Cada linha a seguir especifica um cenário esperado. A identificação `CT` deve ser reproduzida em testes automatizados ou em evidência manual no PR que implementar a unidade. Resultados de U03/U04 estão em [backend/tests/RESULTADOS.md](../backend/tests/RESULTADOS.md); a homologação fim a fim U05 está em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md). A execução de uma unidade não implica execução dos cenários das demais.
 
 | CT | Cenário / dados de entrada | Resultado de aceite | RF/RN |
 |---|---|---|---|
 | **CT01** | Buscar `Dipi` com pelo menos dois medicamentos de dosagens diferentes cadastrados. | Lista contém resultados compatíveis e permite selecionar um ID. **Não** mostra ofertas misturadas antes da seleção. | RF01–RF04, RN06 |
 | **CT02** | Selecionar um medicamento com três ofertas, duas disponíveis (R$ 8,99 e R$ 10,99) e uma indisponível (R$ 7,50). | Mostra 3 ofertas, marca 1 indisponível; menor R$ 8,99, média R$ 9,99, economia R$ 2,00; ranking elegível R$ 8,99 → R$ 10,99. | RF05–RF09, RF31–RF32, RN02/RN07 |
 | **CT03** | Consulta de medicamento com preço em outra dosagem, ID diferente. | Nenhuma oferta do outro ID aparece; cálculos não a utilizam. | RF03/RF07, RN06 |
-| **CT04** | Medicamento com **uma oferta válida** de R$ 12,00. | Menor e média R$ 12,00; economia R$ 0,00 [PROPOSTA]; lista contém 1 elegível. | RF32, RN08/RN12 |
+| **CT04** | Medicamento com **uma oferta válida** de R$ 12,00. | Menor e média R$ 12,00; economia R$ 0,00 conforme seção 6.2; lista contém 1 elegível. | RF32, RN08/RN12 |
 | **CT05** | Medicamento com **zero ofertas cadastradas**. | Lista vazia, aviso “nenhuma oferta cadastrada”; métricas `null`, nunca zero enganoso. | RF23/RF34, RN08 |
 | **CT06** | Medicamento com **três ofertas, todas indisponíveis**. | Lista mostra 3 indisponíveis; `totalDisponiveis = 0`; menor/média/economia `null`, nenhum destaque melhor oferta. | RF31/RF34, RN07/RN08 |
-| **CT07** | Duas ofertas disponíveis **com o mesmo menor preço**. | Empate respeita critério determinístico [PROPOSTA] da seção 6, sem declarar uma oferta melhor por preço. | RF08/RF09, RN04 |
+| **CT07** | Duas ofertas disponíveis **com o mesmo menor preço**. | Empate respeita critério determinístico da seção 6.2, sem declarar uma oferta melhor por preço. | RF08/RF09, RN04 |
 | **CT08** | Usuário pesquisa sem CEP/GPS. | Comparação de preços funciona; distâncias `null`; ordenar por distância não produz distâncias artificiais. | RF14/RF17, RN10 |
 | **CT09** | CEP válido de teste com coordenadas mapeadas. | Distância em km, descrita como linha reta, calculada só para farmácias com coordenadas. | RF10–RF11/RF16–RF18, RN09 |
 | **CT10** | CEP com 7 ou 9 dígitos. | Entrada rejeitada com erro de formato; não consulta CEP externo. | RF11, RNF31 |
@@ -168,10 +180,10 @@ Cada teste a seguir é um **caso especificado, não executado**. A identificaç�
 | **CT15** | Pesquisa com entrada maliciosa no termo. | Entrada validada e saída tratada; consulta parametrizada, sem SQL injetável nem execução HTML. | RNF23–RNF25 |
 | **CT16** | Acessar fluxo principal via teclado em viewport de 320 px. | Campo, seleção, resultado e troca de ordenação operáveis; foco visível e sem rolagem horizontal desnecessária. | RNF01–RNF03/RNF10–RNF13 |
 | **CT17** | Ofertas persistidas no MySQL são alteradas pela equipe em ambiente de teste. | A próxima consulta exibe dados atualizados da base, com data real de atualização se registrada. | RF26–RF30, RN11 |
-| **CT18** | Pedido de ordenação por distância sem localização válida. | Resposta informativa com ordenação por preço [PROPOSTA]; interface não falha. | RF18, RN10 |
-| **CT19** | Duas farmácias equidistantes / uma coordenada ausente. | Empate determinístico [PROPOSTA] e distância ausente posicionada após distâncias conhecidas. | RF18/RF19, RN09 |
+| **CT18** | Pedir ordenação por distância sem localização válida ou sem distância conhecida para ofertas disponíveis; depois solicitar com distâncias válidas. | Sem distâncias elegíveis, aplicar preço com aviso. Com alguma distância disponível, ordenar as disponíveis por proximidade; indisponíveis permanecem em lista separada e não habilitam o ranking. | RF18, RN10 |
+| **CT19** | Duas farmácias equidistantes / uma coordenada ausente. | Distância ausente após as conhecidas; desempate implementado por `farmaciaId ASC` e depois `ofertaId ASC`, pendente de ratificação da equipe. A farmácia mais próxima é destacada somente entre disponíveis com distância conhecida, independentemente do menor preço. | RF18/RF19, RN04/RN09 |
 | **CT20** | Busca por termo inexistente. | Lista de medicamentos vazia com orientação ao usuário; não equivale a medicamento sem ofertas. | RF01–RF03, RF23 |
-| **CT21** | Histórico de uma oferta com 01/11 R$ 9,90, 04/11 R$ 10,50 e 12/11 R$ 8,99 (dados fictícios). | Lista/linha ordenada por data, diferença de **−R$ 0,91** e variação de **−9,19%** com duas casas; sem dados de outra farmácia. | RF35–RF37, RN13/RN14 |
+| **CT21** | Histórico de uma oferta com 01/10 R$ 9,90, 04/11 R$ 10,50 e 12/11 R$ 8,99 (dados fictícios). | Último preço mensal de outubro/novembro, diferença **−R$ 0,91**, variação **−9,19%**, média com pesos iguais; sem dados de outra apresentação. | RF35–RF37, RN13/RN14 |
 | **CT22** | Histórico vazio ou com apenas um ponto válido. | Sem linha/tendência fabricada; sem variação percentual/nominal calculada (`null`). | RF38, RN14 |
 | **CT23** | Histórico solicitado para medicamento e farmácia cujo par não possui oferta ou ID é inválido. | Não mostrar histórico de outra oferta; contrato distingue identificador inválido de oferta não encontrada. | RF35, RN13 |
 | **CT24** | Atualização de preços e histórico com datas fictícias reproduzíveis. | Registros permanecem persistidos, com critério documentado de criação/atualização, sem duplicações indevidas ou valores diferentes a cada consulta. | RF35–RF37, RN13 |
@@ -179,9 +191,9 @@ Cada teste a seguir é um **caso especificado, não executado**. A identificaç�
 
 **Fixtures para CT02–CT06:** os cenários estão materializados na carga `database/seeds/demonstracao.sql`, com IDs/dados fixos e farmácias fictícias. A suíte SQL da massa e a inicialização/reaplicação em clone descartável passaram no MySQL 8.0.45 ([evidência](../database/tests/RESULTADOS.md)); isso não comprova os fluxos HTTP/interface. Ver [massa e verificação](../database/seeds/README.md).
 
-## 6. Contratos e decisões técnicas a validar antes da implementação
+## 6. Contratos e decisões técnicas — estado da implementação
 
-Os itens abaixo são **[PROPOSTA]**, exceto as decisões de persistência da seção 6.1 autorizadas pelo usuário para a etapa U01/#10 nesta branch. A autorização de implementação não substitui a revisão humana do PR nem aprova os demais contratos.
+As decisões de persistência da seção 6.1 foram autorizadas para U01/#10/#33; as regras de busca/preço foram adotadas em U03/U04; a localização está implementada no PR #45. O histórico U09 segue o contrato implementado na seção 6.4. A homologação técnica não substitui revisão humana, e o desempate por distância continua sujeito à ratificação da equipe.
 
 ### 6.1 Oferta válida e persistência — etapa U01/#10 autorizada em 17/11/2026
 
@@ -204,13 +216,13 @@ Os itens abaixo são **[PROPOSTA]**, exceto as decisões de persistência da se�
   só executa a carga idempotente nesse banco. Para validar o executável, admite um alvo
   alternativo exclusivamente `pharmafind_u01_test_inicializado_<identificador>`, após
   consulta de existência. Não recriar nem apagar bancos existentes.
-- `database/seeds/ceps-teste.json` é a lista local para U05: `72429005`, `72444240` e
-  `72620100`. CEPs confirmados em páginas IFB/UnB; pontos representativos de teste, com
-  origem explícita. Não são centroides oficiais nem geocodificação universal. Farmácias
-  usam pontos sintéticos; a farmácia 2004 fica sem coordenadas para CT13.
+- `database/seeds/ceps-teste.json` é a única fonte local U05: `72429005`, `72444240` e
+  `72620100`; o Maven empacota o próprio arquivo no JAR e o backend valida sua estrutura.
+  CEPs confirmados em páginas IFB/UnB; pontos representativos, não centroides oficiais
+  nem geocodificação universal. A farmácia 2004 fica sem coordenadas para CT13.
 - Não se acrescenta tabela permanente ou endpoint para o mapa. Fontes, estrutura JSON,
   IDs/cenários e comandos em [database/seeds/README.md](../database/seeds/README.md).
-  Preparar os dados de CT09 não comprova cálculo de distância nem integração de API.
+  Os testes HTTP/browser da U05 são registrados em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md).
 
 ### 6.2 Cálculo e ordenação
 
@@ -225,32 +237,35 @@ Se |P| >= 1:
   economiaPotencial = max(P) - min(P)
 ```
 
-- Usar cálculo decimal exato no backend (`BigDecimal` em Java é **[PROPOSTA]**) e **HALF_UP** na média em duas casas (empates no arredondamento para longe de zero).
-- Para **uma oferta válida**, `economiaPotencial = 0.00`; não chamar isso de promoção. Para nenhuma válida, retornar `null`.
-- Desempate de **preço**: `preco ASC`, depois `farmaciaId ASC` [PROPOSTA]. Duas farmácias com mesmo preço continuam empatadas no valor; evitar atribuir superioridade inexistente.
-- Ofertas indisponíveis permanecem em `ofertasIndisponiveis`, não no `rankingDisponiveis`. Para **distância**, aplicar `distanciaKm ASC` apenas às elegíveis; coordenadas ausentes por último, com desempate por `farmaciaId` [PROPOSTA]. Distância física pode ser mostrada em oferta indisponível, mas **não a torna uma opção comprável**.
-- `distanciaKm`: fórmula **Haversine** ou equivalente geodésico para ponto a ponto, em linha reta, arredondada a **2 casas** para exibição [PROPOSTA]; não inferir distância de CEP sem coordenadas.
-- Pesquisa textual: remover espaços nas pontas, correspondência parcial sem diferenciar maiúsculas/minúsculas [PROPOSTA]; não combinar IDs de apresentações diferentes.
+- Usar cálculo decimal exato no backend com `BigDecimal` e **HALF_UP** na média em duas casas (empates no arredondamento para longe de zero); regra confirmada para U04.
+- Para **uma oferta válida**, `economiaPotencial = 0.00`; não chamar isso de promoção. Para nenhuma válida, retornar `null`; regra confirmada para U04.
+- Desempate de **preço**: `preco ASC`, depois `farmaciaId ASC`. Duas farmácias com mesmo preço continuam empatadas no valor e todas as disponíveis no menor preço são destacadas; regra confirmada para U04.
+- Ofertas indisponíveis permanecem em `ofertasIndisponiveis`, não no ranking das disponíveis. A ordenação por distância só se aplica quando pelo menos uma oferta disponível tem distância conhecida; distância em oferta indisponível pode ser exibida, mas não habilita ranking nem a torna uma opção comprável. As listas permanecem separadas.
+- `distanciaKm`: fórmula **Haversine**, intermediário limitado a `[0,1]`, em linha reta, arredondada a **2 casas com HALF_UP**; não inferir distância sem coordenadas. O desempate que o PR preserva é distância crescente, ausentes por último, `farmaciaId ASC` e depois `ofertaId ASC`; a equipe ainda precisa ratificar o desempate.
+- Pesquisa textual: remover espaços nas pontas, correspondência parcial sem diferenciar maiúsculas/minúsculas, termo de até 100 caracteres, conforme U03/API; não combinar IDs de apresentações diferentes.
 
 ### 6.3 CEP/GPS e erros
 
-- CEP: aceitar **oito dígitos**; aceitar `NNNNN-NNN` e normalizar o hífen **é proposta**, não comportamento confirmado. Um CEP bem formado, porém **não mapeado**, não deve bloquear preço.
+- CEP: aceitar **oito dígitos**, com ou sem hífen `NNNNN-NNN`, validando o padrão no cliente e no servidor. CEP bem formado, mas não mapeado, retorna `200` com aviso e não bloqueia preços.
 - O navegador solicita GPS **somente por ação explícita** do visitante. Ao negar, o front-end não deve simular posição nem gravá-la.
 - Enviar coordenadas para comparação somente quando fornecidas/autorizadas; não persistir a localização do usuário no MySQL.
-- Contratos HTTP propostos: `GET /api/v1/medicamentos?termo=`, `GET /api/v1/medicamentos/{id}` e `POST /api/v1/medicamentos/{id}/comparacao`. O último `POST` **consulta** sem alterar dados, escolhido provisoriamente para não pôr coordenadas de GPS em uma URL de consulta. Confira exemplos, validações, estados vazios e erros em [`API.md`](API.md).
+- Contratos HTTP implementados em U03/U04/U05: `GET /api/v1/medicamentos?termo=`, `GET /api/v1/medicamentos/{id}` e `POST /api/v1/medicamentos/{id}/comparacao`. O último `POST` **consulta** sem alterar dados, evitando coordenadas GPS na URL. O corpo de localização é estritamente validado; CEP/GPS estão integrados na comparação. Confira estados e erros em [`API.md`](API.md).
 
-### 6.4 Histórico de preços (U09 — decisão de escopo e detalhes a implementar)
+### 6.4 Histórico de preços — U09, ampliação aprovada em 30/11/2026
 
-- O histórico pertence **à mesma oferta**, identificada pelo medicamento exato e pela farmácia; não combinar preços de apresentações ou estabelecimentos diferentes (RN13).
-- Utilizar registros **fictícios persistidos em MySQL**. A tabela `HISTORICO_PRECO` existe no SQL legado (`DATA_REGISTRO DATE`), mas ainda não tem dados nem regra de gravação automatizada. A U09 deve definir, testar e documentar se a granularidade será **um ponto por dia** ou registros por evento com migração a `DATETIME` antes de criar dados.
-- Gráfico de linha com datas cronológicas e preços em reais; o navegador apresenta valores recebidos da API, não séries simuladas a cada carregamento.
-- Exibir `variacaoAbsoluta` e `variacaoPercentual` só com pelo menos **dois registros de datas distintas** e primeiro preço maior que zero. Valor negativo significa queda. Com série insuficiente, métricas `null` (RN14).
-- O endpoint adicional **proposto** de leitura é `GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}`, detalhado em [API.md](API.md). Não altera a rota de comparação das ofertas atuais.
-- Escopo mínimo: **um medicamento + uma farmácia por gráfico**. Previsões, scraping e séries avançadas não fazem parte desta entrega.
+- Consulta por IDs exatos do medicamento e farmácia, preservando dosagem/apresentação. Período: primeiro dia de cinco meses atrás até hoje em `America/Sao_Paulo`; seis posições mensais ordenadas. Mês atual parcial até o último dia.
+- Recuperação em lote dos registros válidos; último registro por farmácia/mês, sem preenchimento de lacunas. Média aritmética com um voto por farmácia, incluindo a selecionada. Disponibilidade atual não remove histórico, pois não há disponibilidade histórica no modelo.
+- Quatro indicadores no backend: atual versus mês imediatamente anterior; primeiro versus último mês válido; menor preço de todos os registros (inclui intramensais; empate usa primeira data); diferença atual para média. Percentuais e valores com BigDecimal/HALF_UP a duas casas, sem arredondar a média intermediária antes do percentual. Ausência = null, sem divisão por zero.
+- Chart.js 4.4.8 versionado localmente, duas séries lineares sem suavização ou conexão de lacunas. Série individual verde abaixo/vermelha acima/cinza igual ou indisponível; média azul acinzentada tracejada. Gradiente de segmento muda cor na interseção linear, sem inserir observações. Indicadores temporais usam queda verde/alta vermelha independentemente da linha. Tabela acessível e textos complementam as cores.
+- Expansão independente por card com lazy loading, cache durante a comparação, estados de carga/erro/repetição, descarte de requisições e destruição de gráficos na troca de consulta. Backend calcula as métricas; frontend só apresenta e interpola a cor visual.
+- HISTORICO_PRECO mantém preço positivo e um ponto/oferta/dia. Não existe fluxo de atualização na API. `database/Registrar-Preco.sql` demonstra transação bloqueando a oferta, gravando preço e ponto diário juntos; última mudança do dia substitui o ponto daquele dia. Usar cliente que interrompa no primeiro erro, sem --force. Não guarda eventos intradiários.
+- Coluna opcional MEDICAMENTO.IMAGEM_URL via migração aditiva 004; API inclui imagemUrl em busca/detalhe/comparação/histórico. Somente referências locais assets/medicamentos são apresentadas; fallback genérico para ausência/erro. Seis ilustrações SVG originais sem marca, associação definida pelo banco.
+- Massa U09: seis medicamentos, quatro farmácias, **13 ofertas e 91 registros** (sete por oferta, seis meses). A oferta adicional 3013/1004/2001 custa R$ 11,50, disponível, autorizada pelo solicitante em 30/11; preserva as 12 ofertas U01. Cenário sem ofertas continua em fixture separada. Seeds idempotentes no mesmo mês e recusam conteúdo incompatível, sem sobrescrever histórico.
+- Contrato implementado: `GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}`. Campos e erros em [API.md](API.md); reprodução, evidências e limitações em [U09-HISTORICO-PRECOS.md](U09-HISTORICO-PRECOS.md).
 
 ## 7. Contrato de resposta — síntese
 
-> **Toda a seção é PROPOSTA, não endpoint implementado.** O JSON abaixo mostra o formato mínimo da comparação detalhada em `docs/API.md`.
+> O JSON abaixo descreve o contrato mínimo da comparação detalhada em `docs/API.md`. U05 amplia a comparação com localização opcional; histórico U09 permanece pendente.
 
 ```json
 {
@@ -284,15 +299,15 @@ As dez unidades possuem Issues registradas no repositório (U01–U08 criadas em
 | Unidade | Escopo permitido (E) | Verificação (V) | Restrições (R) | Dependências |
 |---|---|---|---|---|
 | **U01 — Ajustar esquema e massa demonstrativa** | SQL de medicamento/farmácia/oferta, disponibilidade, atualização, CEPs de teste mapeados e inserts fictícios. | CT03/CT05/CT06/CT09/CT17 e testes SQL de FKs, `UNIQUE`, preço inválido. | RN01/RN06/RN07/RN11; não trazer cadastro real nem painel. | Nenhuma; esquema, migração, seed/mapa e inicializador passaram na validação SQL; revisão humana pendente. |
-| **U02 — Inicializar backend Java e persistência** | Build e acesso controlado ao MySQL, sem interface administrativa. | Iniciar aplicação, conectar localmente, erro de conexão tratado, consultas parametrizadas. | RNF23–RNF25; framework pendente; nunca versionar senhas. | Decisão ADR004, U01 (para integração). |
+| **U02 — Inicializar backend Java e persistência** | Build e acesso controlado ao MySQL, sem interface administrativa. | Iniciar aplicação, conectar localmente, erro de conexão tratado, consultas parametrizadas. | RNF23–RNF25; Spring Boot/Spring JDBC aceitos pela coordenação; nunca versionar senhas. | Decisão ADR004, U01 (para integração). |
 | **U03 — Busca/seleção exata** | Consulta e identificação de medicamentos por nome/ID. | CT01/CT03/CT20, validação HTTP/JSON da API. | RN06; não retornar ofertas de vários medicamentos juntas. | U01, U02. |
 | **U04 — Ofertas e motor de preços** | Consultar ofertas e produzir números/ranking em função testável isolada. | CT02–CT07; incluir todos-indisponíveis e empate. | RN01/RN02/RN07/RN08/RN12; não score composto. | U01–U03. |
-| **U05 — Localização/distância opcional** | CEPs mapeados, GPS autorizado e Haversine, sem rota. | CT08–CT13/CT18/CT19, GPS negado e coordenada ausente. | RN03/RN09/RN10; não tornar localização obrigatória. | U01, U02 e contrato da API. |
+| **U05 — Localização/distância opcional** | CEPs mapeados, GPS autorizado e Haversine, sem rota; integração no mesmo fluxo de comparação. | CT08–CT13/CT18/CT19, GPS negado, corrida CEP/GPS, remoção, RF19 e coordenada ausente. | RN03/RN09/RN10; localização nunca obrigatória. | U01, U02 e contrato da API; código e homologação no PR #45. |
 | **U06 — Adaptar interface ao fluxo** | Reaproveitar layout, pesquisa, seleção, ofertas, métricas, localização e remoção de login/cadastro da navegação. | CT01/CT02/CT06/CT08/CT12/CT14/CT16/CT20 manual e/ou automatizado. | RN05/RN06/RN07; identidade visual atual. | U03, U04; U05 para proximidade. |
 | **U07 — Testes, harness e evidências** | Testes automatizados de negócio/API e casos de borda; registrar comandos e saídas reais. | Reexecutar CT02–CT15 com dados fixos; resultados verificáveis. | Não fabricar testes/logs; a tecnologia deve corresponder à arquitetura aprovada. | Paralela a U02–U06, consolidada ao final. |
 | **U08 — Ambiente e instruções de agente** | Decidir/integrar ambiente reprodutível, Docker quando exigido, regras do agente e README de execução. | Clone limpo, comandos reproduzidos por segundo integrante, evidências reais. | Não alegar Docker, agente ou CI existentes antes do PR. | U02 e decisão das ferramentas. |
-| **U09 — Histórico de preços e gráfico** | Registros temporais fictícios por oferta, contrato JSON proposto, gráfico de linha e variações nominal/percentual calculáveis. | CT21–CT24 e teste de persistência por oferta. | RF35–RF38/RN13–RN14; não fabricar histórico nem previsão. | U01–U04, U06; integração com U07/U08. |
-| **U10 — Auditoria e correções do frontend** | Inventariar feedback real do professor, analisar e corrigir páginas, acessibilidade, navegação, responsividade e integração com React. | CT25 e evidências antes/depois dos pontos efetivamente reportados. | Não inventar crítica do professor nem duplicar trabalho U06. | U06, coordenação com U03/U04/U05/U09. |
+| **U09 — Histórico de preços e gráfico** | Histórico mensal por oferta, média, quatro indicadores, Chart.js local, massa completa e imagens dinâmicas. | CT21–CT24 e teste de persistência por oferta. | RF35–RF38/RN13–RN14; não fabricar histórico nem previsão. | U01–U04, U06; integração com U07/U08. |
+| **U10 — Auditoria e correções do frontend** | Inventariar feedback real do professor, analisar e corrigir páginas, acessibilidade, navegação, responsividade e integração com JavaScript. | CT25 e evidências antes/depois dos pontos efetivamente reportados. | Não inventar crítica do professor nem duplicar trabalho U06. | U06, coordenação com U03/U04/U05/U09. |
 
 **Critério de separação:** API depende das regras de negócio e da persistência, mas **não deve conter fórmulas de preço embutidas**. A decomposição acima é o plano de implementação, não declaração de camadas/pacotes já existentes.
 
@@ -317,23 +332,37 @@ As dez unidades possuem Issues registradas no repositório (U01–U08 criadas em
 | RNF01–RNF18, RNF34–RNF35 | U06/U07 | CT16 | Interface/acessibilidade |
 | RNF19–RNF33, RNF38–RNF42 | U01/U02/U05/U07/U08 | CT10–CT15/CT17 | Erros JSON, parâmetros, banco e execução |
 | RN01–RN12 | U01/U03/U04/U05/U07 | CT01–CT19 | Contrato e cálculo central |
-| RF35–RF38, RN13–RN14 | U01/U09/U06/U07 | CT21–CT24 | `GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}` (proposto) |
+| RF35–RF38, RN13–RN14 | U01/U09/U06/U07 | CT21–CT24 | `GET /api/v1/medicamentos/{id}/historico?farmaciaId={id}` (implementado localmente) |
 | RNF01–RNF18 e feedback real do professor | U06/U10/U07 | CT16, CT25 | Revisão visual/UX e acessibilidade |
 
 **Vinculação operacional:** em cada Issue usar `SPEC: U0X, RFxx, RNxx, CTxx`; a branch deve incluir o **número verdadeiro da Issue**; o PR referencia a Issue com `Refs #...` ou `Closes #...` **somente quando adequado**. Uma alteração substantiva nas regras deve resultar em PR com justificativa e atualização de documentos/testes. **A v1.1 documenta mudança real de prazo, stack, histórico e escopo de revisão do frontend; a aprovação depende do PR da Issue #18.**
 
 ## 10. Pendências que precisam de decisão ou execução
 
-1. **[REVISÃO DE EQUIPE]** Formalizar, pelo PR da [Issue #18](https://github.com/PharmaFind/PharmaFind/issues/18), a escolha de React + JavaScript + Vite, Java 21 + Spring Boot + Spring JDBC + Maven, MySQL e ferramentas complementares. A implementação **não existe ainda**; conferir exigência do professor sobre JSP/Servlets.
-2. **[PERSISTÊNCIA — U01]** Esquema, migração, seed e mapa de CEPs implementados nesta branch (§6.1). Suíte ampliada, limpeza protegida e inicialização/reaplicação passaram no MySQL 8.0.45, com [evidência](../database/tests/RESULTADOS.md). Obter revisão humana e atualizar Issue/Project conforme o trabalho real; os testes SQL não substituem integração ou revisão.
-3. **[CÁLCULOS]** Revisar/aceitar arredondamento monetário, empate por preço e ordenação por distância sem coordenadas; não prometer testes concluídos.
-4. **[GEOLOCALIZAÇÃO]** Integrar na U05/U02 o mapa JSON de três CEPs/pontos de teste já documentado na U01; testar o fluxo de distância. GPS continua opcional e depende de consentimento.
-5. **[API]** Validar contratos/erros de [API.md](API.md) antes da implementação, inclusive a nova consulta de histórico U09 sem alterar indevidamente os três contratos existentes.
-6. **[HISTÓRICO — U09]** Definir a gravação/atualização de pontos históricos (por dia ou por evento), massa fictícia cronológica, contrato JSON e testes CT21–CT24. A tabela SQL legada não comprova implementação.
+1. **[DECIDIDO PELA COORDENAÇÃO EM 23/11]** Stack HTML/CSS/JavaScript (sem React/Vite), Java 21 + Spring Boot + Spring Web + Spring JDBC + Maven e MySQL. ADR 001/004 registram decisão e ADR 006 descarta a migração React no MVP. O professor confirmou liberdade para escolher Spring Boot; validar versões e execução real.
+2. **[PERSISTÊNCIA — U01]** Esquema, migração, seed e mapa de CEPs estão documentados e testados na U01; conferir [evidência](../database/tests/RESULTADOS.md). Esses testes SQL não substituem integração ou revisão humana.
+3. **[U05 — HOMOLOGAÇÃO]** Correções e execução integrada constam em [U05-HOMOLOGACAO.md](U05-HOMOLOGACAO.md); revisar resultados reais, limitações e alterações do PR #45. Desempate por `farmaciaId`/`ofertaId` continua sujeito a ratificação da equipe.
+4. **[HISTÓRICO — U09]** Revisar implementação/contrato ampliado e evidências da Issue #19; publicação e revisão humana pendentes.
+6. **[HISTÓRICO — U09]** Reproduzir a demonstração por outro integrante conforme U09-HISTORICO-PRECOS.md; manter granularidade diária e não substituir dados existentes ao avançar o mês da seed.
 7. **[FRONTEND — U10]** Registrar as **observações exatas do professor** na [Issue #20](https://github.com/PharmaFind/PharmaFind/issues/20), corrigir telas e comprovar avaliações de UX/responsividade/teclado, sem presumir problemas específicos.
-8. **[COLABORAÇÃO]** Confirmar responsáveis das Issues #10–#17, #19 e #20; conduzir PRs por desenvolvedores diferentes e revisões cruzadas reais. `AGENTS.md` contém instruções, não comprova configuração operacional de agentes.
-9. **[ACADEMIA]** Confirmar com o professor exigências efetivas de agente, Docker, harness, PDF e evidências. Executar os CTs relevantes; nenhum teste é considerado aprovado apenas por estar descrito.
+8. **[COLABORAÇÃO — ATRIBUIÇÕES EM ESPERA]** Confirmar responsáveis das Issues #11–#16 após validação da coordenação; manter atribuições existentes de U08/U10 sem inventar novos responsáveis; conduzir PRs por desenvolvedores diferentes e revisões cruzadas reais. `AGENTS.md` contém instruções, não comprova configuração operacional de agentes.
+9. **[ACADEMIA]** O professor confirmou que Spring Boot é permitido e PDF único de links/evidências deve ir ao AVA; confirmar apenas eventuais detalhes adicionais de agente, Docker e harness. Executar os CTs relevantes; nenhum teste é considerado aprovado apenas por estar descrito.
 
 ---
 
-**Aprovação desta versão:** SPEC v1.1 proposta e submetida à revisão humana na Issue #18. A revisão do PR poderá aceitar ou solicitar ajustes; decisões técnicas pendentes devem permanecer identificadas, nunca presumidas.
+**Revisão de 23/11/2026:** a coordenação aprovou a stack simplificada, **sem congelar o escopo**. Histórico U09 continua planejado; expansão de funcionalidades exige Issue/avaliação de impacto e validação do PO/equipe. Responsáveis U02–U07 aguardam confirmação. Esta atualização documental depende de PR revisado e não comprova implementação.
+
+### Persistência complementar — decisão autorizada U01/#33 em 23/11/2026
+
+O MVP não possui autenticação nem cadastro. A instalação nova tem quatro tabelas, sem USUARIO;
+fixtures antigas mantêm a tabela somente para testar migração e recusa de perda de dados.
+A retirada em bancos anteriores é separada (003c), condicionada a tabela vazia, sem dependências,
+backup recuperável e autorização explícita do alvo não descartável. Não bloqueia 003a/003b.
+
+MEDICAMENTO tem APRESENTACAO VARCHAR(150) obrigatória/não vazia e identidade única por
+NOME/DOSAGEM/APRESENTACAO sob utf8mb4_unicode_ci, preservando os IDs. Diferentes dosagens e
+apresentações coexistem; valores desconhecidos impedem consolidar a migração.
+FARMACIA admite CEP NULL ou oito dígitos ASCII; coordenadas devem estar ambas NULL ou ambas
+preenchidas nos limites latitude [-90,90]/longitude [-180,180]. HISTORICO_PRECO exige preço
+positivo e unicidade por oferta/data DATE, preservando FK. Não há criação automática de histórico.
+Ver database/README.md e testes de integridade/migração da Issue #33 para execução e recuperação.

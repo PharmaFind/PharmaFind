@@ -113,3 +113,79 @@ Limites da U08: frontend em porta controlada na cópia de teste, -NoBrowser, sem
 Commits locais de implementação: `f763a4e` (histórico/gráfico), `1e79302` (massa/imagens) e `45debaa` (homologação); documentação/evidências no commit seguinte. Use `git log -4 --oneline` para as quatro referências finais. Não houve push, PR, merge nem atualização remota da Issue. A árvore final deve ser conferida com `git status --short`; logs auxiliares desta sessão estão em backend/target/u09-local (ignorados).
 
 **Parecer técnico:** apta para revisão humana, com os critérios funcionais demonstrados e as limitações acima explicitadas. A inclusão da oferta de Ibuprofeno tem autorização rastreável nesta sessão. O merge depende de publicação autorizada, revisor independente, proteções e aceite humano. A Issue permanece aberta; nenhum resultado técnico representa aprovação ou participação de integrantes.
+
+## Refinamento visual e UX — rodada de 30/11/2026
+
+Pedido de acabamento recebido após a entrega funcional, na mesma Issue #19 e branch `feature/19-historico-precos`, a partir de `e2ee92f`. Árvore inicialmente limpa; Issue real consultada novamente e busca de PRs sem resultados abertos. As observações a seguir vêm da avaliação solicitada e da inspeção no navegador, sem atribuir novo feedback ao professor.
+
+### Diagnóstico e execução inicial
+
+Foram examinadas a inicial, o catálogo, a consulta e a comparação em navegador real. A inicial U10 já usa azul institucional, DM Sans, superfícies claras, bordas suaves e sombras discretas. O histórico destoava: área branca sem divisão entre grupos, indicadores quase do tamanho dos textos auxiliares, legenda longa, valores agrupados por barras na tabela e botão com caractere de gráfico. A comparação acumulava o aviso da API, o institucional e outro texto completo em cada histórico. Menor preço/média/economia reutilizavam vermelho sem significado analítico. No celular, quatro indicadores empilhados tornavam o painel longo e as células da tabela ficavam comprimidas.
+
+O primeiro plano era abrir uma cópia descartável, mas as portas 8080/5501 já estavam ocupadas pelo **PharmaFind desta pasta**, iniciado pelo usuário via U08. Os processos foram identificados e preservados. `Iniciar-PharmaFind.ps1 -NoBrowser` confirmou “PharmaFind ja esta ativo. Nenhum processo duplicado”. A avaliação passou a reaproveitar esses servidores, somente com consultas HTTP e um navegador/perfil próprios. Não foram solicitadas credenciais, executados SQL/migrações/seeds nem encerrados os servidores do usuário.
+
+As capturas **antes** foram feitas antes de editar a apresentação. Após a primeira composição, houve inspeção visual real e segunda passada: resumo em orientação vertical, textos secundários mais legíveis, tooltip sem herdar tamanhos grandes do Pico e eixo com mês/ano em duas linhas quando há mudança de ano. O modelo e os valores permanecem os da API.
+
+### Direção visual e alterações por componente
+
+| Componente | Resultado |
+|---|---|
+| Avisos | Um único aviso institucional suave, com ícone informativo, logo após o resumo. O mesmo elemento volta ao local do catálogo ao retornar à pesquisa. A mensagem equivalente da API é retirada apenas da apresentação; atualização, erros, distância e indisponibilidade continuam visíveis. Cada histórico usa somente a etiqueta “Dados demonstrativos”. |
+| Histórico | Painel tonalizado com borda/arredondamento, cabeçalho e período compacto. Contraste entre superfície, indicadores e gráfico; integração com o próprio card. |
+| Indicadores | Percentuais e valores maiores, números tabulares, direção por SVG, linguagem “mais barato/mais caro”, contexto temporal secundário. Queda/abaixo em verde suave; alta/acima em vermelho suave; mínimo em azul; indisponível/estável neutro. A formatação em magnitude absoluta serve apenas à leitura; classificação e números vêm do backend. |
+| Gráfico | Superfície azul clara também aplicada à área de plotagem por plugin local da instância. Linha principal mais forte, pontos com contorno e hover, média tracejada mais leve. Meses compactos; quando há mudança de ano, rótulos em duas linhas mantêm a cronologia legível. |
+| Tooltip | Componente HTML local com mês/ano, preço, média, diferenças separadas, posição semântica e amostra explícita. Usa textContent/DOM, sem HTML de dados externos. O tooltip visual é complementar à tabela acessível. |
+| Legenda | Quatro amostras visuais de linha: abaixo, acima, igual/sem comparação e média. Legenda nativa desativada para evitar duplicação. |
+| Tabela | Cabeçalho azul, linhas alternadas, valores monetários alinhados, diferenças em colunas separadas, etiquetas de posição e amostra como “2 farmácias”. Mês mais recente destacado discretamente. Semântica table/th/scope preservada; região focável com rolagem horizontal local e indicação no celular. |
+| Expansão/estados | Botão com SVG, chevron, superfície azul e foco visível; mantém nome, aria-expanded/controls, teclado, lazy loading, cache e instâncias independentes. Carga com status, erro com alerta/retry e preferência por movimento reduzido respeitada. |
+| Resumo/ofertas | Valores e títulos com hierarquia; menor preço e economia positiva em verde, média azul/neutra e contagens neutras. Valores não calculáveis e economia zero usam tom neutro. Preço atual da oferta segue em destaque, com badges de menor preço/proximidade preservados. |
+
+Arquivos de produto modificados: `frontend/historico.js`, `frontend/historico.css`, `frontend/consulta.js` e `frontend/consulta.html`. Roteiro de validação: `backend/tests/homologar_u09_visual.py`. Este documento e `docs/evidencias/u09/refinamento/` registram a rodada. Não houve alteração de `backend/src/`, banco, migrations, seeds, API ou SPEC. A função de interpolação `corSegmento` foi preservada integralmente, assim como tension=0 e spanGaps=false; nenhuma série/observação foi criada para melhorar o desenho.
+
+### Evidências antes e depois
+
+O caso comparável é **Dipirona 1 g / 10 comprimidos, Farmácia Demo Ponte Alta**, com a mesma resposta HTTP antes/depois. As pastas contêm 17 capturas anteriores e 23 finais (40 ao todo), além dos relatórios JSON. A revisão estética incluiu desktop, mobile, tabela aberta, dois históricos, tooltip e estados. As capturas de componente são as referências principais; capturas de página anteriores podem incluir foco ou navegação sticky na posição de rolagem do teste.
+
+| Largura | Antes | Depois |
+|---|---|---|
+| 320 px | [Histórico](evidencias/u09/refinamento/antes/historico-320.png) | [Histórico](evidencias/u09/refinamento/depois/historico-320.png) |
+| 390 px | [Histórico](evidencias/u09/refinamento/antes/historico-390.png) | [Histórico](evidencias/u09/refinamento/depois/historico-390.png) |
+| 768 px | [Histórico](evidencias/u09/refinamento/antes/historico-768.png) | [Histórico](evidencias/u09/refinamento/depois/historico-768.png) |
+| 1280 px | [Histórico](evidencias/u09/refinamento/antes/historico-1280.png) | [Histórico](evidencias/u09/refinamento/depois/historico-1280.png) |
+| 1920 px | [Histórico](evidencias/u09/refinamento/antes/historico-1920.png) | [Histórico](evidencias/u09/refinamento/depois/historico-1920.png) |
+
+Outros comparativos: [resumo/ofertas antes](evidencias/u09/refinamento/antes/ofertas-fechadas-1280.png) e [depois](evidencias/u09/refinamento/depois/ofertas-fechadas-1280.png); [dois históricos](evidencias/u09/refinamento/depois/dois-historicos.png); [tooltip](evidencias/u09/refinamento/depois/tooltip-1280.png); [carregamento](evidencias/u09/refinamento/depois/carregamento-390.png); [erro/retry](evidencias/u09/refinamento/depois/erro-390.png). [Relatório final](evidencias/u09/refinamento/depois/resultado.json) e [navegador](evidencias/u09/refinamento/depois/browser.json).
+
+### Verificações efetivamente executadas nesta rodada
+
+- **69 testes JavaScript aprovados**, zero falhas: contrato/validações, localização e interpolação simétrica/assimétrica/igualdade existentes. Comando: `node --test frontend/tests/*.test.cjs`.
+- **97 verificações de navegador aprovadas**, zero falhas e zero exceções JavaScript, pelo novo roteiro que reutiliza BrowserQA/CDP existente. Brave headless real, perfil isolado, nas larguras 320, 390, 768, 1280 e 1920.
+- Sem overflow horizontal da página nas etapas verificadas; rolagem da tabela confinada ao componente em 320/390, inclusive usando Seta Direita com a região focada. Grade e destaque dos valores, seis linhas da tabela, amostra explícita e quatro itens de legenda conferidos.
+- Teclado/aria, expansão independente, duas instâncias simultâneas, reabertura sem nova consulta, descarte de gráficos ao voltar e aviso institucional único validados nas cinco larguras. Duas séries/dados exatamente iguais aos da API, sem suavização e sem ligar lacunas.
+- Tooltip exercitado por movimento real do ponteiro. Carregamento, erro, nova tentativa, dados vazios/insuficientes, movimento reduzido e rótulos de virada de ano/parcial conferidos. CEP/distância e remoção de localização continuaram operacionais. Paracetamol preservou ofertas indisponíveis e resumo neutro; Loratadina manteve economia zero neutra; imagens dinâmicas e oferta de Ibuprofeno preservadas.
+- **Nove pares de texto/fundo renderizados** medidos em sRGB: 5,51:1 a 14,21:1. Incluem indicadores favorável/desfavorável/mínimo, badges de posição, cabeçalho da tabela, legenda, etiqueta demonstrativa e aviso institucional. As razões individuais estão em `contrast` no JSON; a medição não constitui certificação integral WCAG.
+- Snapshot das respostas das **seis apresentações e 13 históricos** permaneceu idêntico ao anterior ao refinamento e também entre início/fim do teste. Não foram utilizados endpoints de escrita; o POST de comparação é a consulta de leitura já documentada. A função de interpolação e os arquivos de regras/contratos permaneceram iguais. Não foram reexecutados testes Java/MySQL nesta rodada exclusivamente de apresentação; os resultados anteriores continuam separados acima.
+- `node --check`, compilação sintática Python e `git diff --check` passaram. Dois ajustes foram necessários no próprio adaptador de testes: o helper antigo não conhecia ArrowRight e esperava uma expressão JavaScript em texto na verificação de contraste; corrigidos antes da rodada final. Não eram defeitos da aplicação.
+
+### Reprodução e limites desta rodada
+
+Com a demonstração já preparada conforme a entrega funcional:
+
+```powershell
+Set-Location 'C:\Codes\vscode\PharmaFind'
+Set-ExecutionPolicy -Scope Process -ExecutionPolicy Bypass
+.\Iniciar-PharmaFind.ps1 -NoBrowser
+# Acesse http://127.0.0.1:5501/consulta.html?termo=Dipi e recarregue com Ctrl+F5.
+node --test frontend/tests/*.test.cjs
+python -u backend/tests/homologar_u09_visual.py
+```
+
+**Não é necessário aplicar novas migrações ou reaplicar a massa para este acabamento.** O roteiro visual requer os servidores desta cópia em 8080/5501 e a massa U09 já disponível; verifica os arquivos servidos e preserva os processos existentes. O navegador de teste é fechado ao fim, mantendo a aplicação do usuário ativa. Usa Python/websocket-client e o mecanismo CDP já disponíveis, sem novas dependências da aplicação.
+
+Os dados principais e capturas comparáveis usam API/Java/MySQL existentes. Ausência, insuficiência, carregamento/erro e rótulos de virada de ano/parcial usam **fixtures de resposta restritas ao navegador de teste**, identificadas em controlledFixtures, sem gravar no banco. Na fixture de calendário somente os rótulos de período são deslocados para validar a apresentação; ela não representa observações históricas reais. As larguras móveis são emulação de viewport no navegador Windows, sem alegar teste em aparelhos físicos ou auditoria integral de acessibilidade. Nenhuma sessão pessoal do navegador foi utilizada.
+
+Parecer: refinamento apto para revisão humana, com comparação estética real e preservação funcional fundamentada nos testes e snapshots acima. Commit de estilo e commit documental são separados da entrega funcional; consultar `git log` para referências finais. Não houve push, PR, merge ou alteração remota da Issue. Os servidores e os dados existentes foram preservados.
+
+Referências técnicas da renderização: [tooltip externo do Chart.js](https://www.chartjs.org/docs/latest/configuration/tooltip.html#external-custom-tooltips) e [plugins por instância](https://www.chartjs.org/docs/latest/developers/plugins.html). São recursos da biblioteca local existente; não houve instalação de outra dependência.
+
+Commit local de interface e validação visual: `947f11a`. Documentação e capturas registradas no commit seguinte da mesma branch. A referência completa está em `git log -2 --oneline`.

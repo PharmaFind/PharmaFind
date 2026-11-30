@@ -6,6 +6,8 @@ Projeto acadêmico de Programação Web — Análise e Desenvolvimento de Sistem
 Professor: **Romes Heriberto Araújo**.  
 Repositório: <https://github.com/PharmaFind/PharmaFind>.
 
+**Entrega acadêmica — U11:** [Relatório final de desenvolvimento, resultados e contribuições](docs/RELATORIO-FINAL.md), com trajetória do projeto, arquitetura, processamento de dados, contribuições dos seis integrantes e evidências reais da versão integrada após a U09 (30/11/2026).
+
 ## Como começar a desenvolver (U08)
 
 **Primeira vez no projeto?** Leia o [Manual de instalação, Git e agentes](docs/GUIA-ONBOARDING-AGENTES.md). Ele explica: **clone/pull da `develop` do repositório oficial**, ferramentas Windows/PowerShell (Git, Java 21, MySQL e VS Code; Node/npm opcionais, não exigidos pelo frontend aprovado), instalação do **Codex** e o **prompt-padrão** que lê os arquivos MD e pergunta a Issue antes de programar.

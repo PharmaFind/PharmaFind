@@ -38,6 +38,8 @@ if not "%U01_BANCO:~64,1%"=="" exit /b 2
 if not defined TEMP exit /b 2
 if not exist "%~dp0PharmaFindDB.sql" exit /b 2
 if not exist "%~dp0seeds\demonstracao.sql" exit /b 2
+if not exist "%~dp0migrations\004-imagem-medicamento.sql" exit /b 2
+if not exist "%~dp0seeds\historico-imagens.sql" exit /b 2
 set "U01_SQL_FILE=%TEMP%\pharmafind_u01_init_%RANDOM%_%RANDOM%_%RANDOM%.sql"
 set "U01_EXISTENCE_FILE=%U01_SQL_FILE%_existencia.txt"
 if exist "%U01_SQL_FILE%" (
@@ -56,6 +58,10 @@ if exist "%U01_EXISTENCE_FILE%" exit /b 2
         echo USE %U01_BANCO%;
     )
     type "%~dp0seeds\demonstracao.sql"
+    echo.
+    type "%~dp0migrations\004-imagem-medicamento.sql"
+    echo.
+    type "%~dp0seeds\historico-imagens.sql"
     echo.
 ) > "%U01_SQL_FILE%"
 if errorlevel 1 (

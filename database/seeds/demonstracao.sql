@@ -87,6 +87,9 @@ SET @u01_seed_compativel = @u01_seed_compativel AND NOT EXISTS (
         SELECT 1 FROM MEDICAMENTO_FARMACIA o JOIN u01_seed_medicamentos m ON m.ID_MEDICAMENTO = o.ID_MEDICAMENTO
         LEFT JOIN u01_seed_ofertas s ON s.ID_MEDICAMENTO_FARMACIA = o.ID_MEDICAMENTO_FARMACIA
         WHERE s.ID_MEDICAMENTO_FARMACIA IS NULL
+            -- U09/#19: oferta adicional expressamente autorizada; demais extras continuam conflitos.
+            AND NOT (o.ID_MEDICAMENTO_FARMACIA=3013 AND o.ID_MEDICAMENTO=1004
+                AND o.ID_FARMACIA=2001 AND o.PRECO=11.50 AND o.DISPONIVEL=1)
     );
 
 -- Erro identificavel se um ID, par ou conteudo conflitar. Nenhum UPDATE/REPLACE/IGNORE.

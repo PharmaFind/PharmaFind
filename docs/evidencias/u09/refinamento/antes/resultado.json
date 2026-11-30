@@ -1,0 +1,167 @@
+{
+  "fase": "antes",
+  "httpPort": 8080,
+  "existingServersPreserved": true,
+  "launcherReused": true,
+  "checks": [],
+  "responseHash": "8504f188e76fdad4dd415d8080f629237bdbb9982f2ea447bf6b98305e660244",
+  "browser": {
+    "checks": [
+      {
+        "name": "sem overflow 320",
+        "passed": true
+      },
+      {
+        "name": "sem overflow 390",
+        "passed": true
+      },
+      {
+        "name": "sem overflow 768",
+        "passed": true
+      },
+      {
+        "name": "sem overflow 1280",
+        "passed": true
+      },
+      {
+        "name": "sem overflow 1920",
+        "passed": true
+      }
+    ],
+    "network": [
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+        "status": 200
+      }
+    ],
+    "comparisons": {},
+    "existingFrontend": {
+      "url": "http://127.0.0.1:5501/",
+      "verifiedSourceHashes": {
+        "script.js": "8901af38a2877f3887f144329f5dc49823b3d4073c804a4d4cebe51f0cf77f97",
+        "consulta.js": "d27951122c7f340e96f487d2df46a1e9d1a11b0c3f78c1007c7355035705248d",
+        "style.css": "5de3750f259e79436c5ad7723ce44108163c402cbc605434d8b472efa18ac67e"
+      },
+      "serverPreserved": true,
+      "apiSourceOverride": false
+    },
+    "version": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/158.0.8127.92",
+      "revision": "@80c75da68097f674d782368eae87463b89d1720",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "jsVersion": "15.8.62.31"
+    },
+    "executable": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+    "runtimeErrors": [],
+    "processesStopped": true,
+    "passed": 5,
+    "failed": 0
+  },
+  "apiResponsesUnchanged": true,
+  "success": true,
+  "sourceHashes": {
+    "frontend\\como-funciona.html": "295676b1dab7e3111d66f37ed9af1f33ec8f2a3f19fcd1fe88f574dbe24cc4bb",
+    "frontend\\consulta.html": "ff58c17602589cce908aa73878b700e75b3214bebe2ad8a3a185e1c95a248dc0",
+    "frontend\\consulta.js": "d27951122c7f340e96f487d2df46a1e9d1a11b0c3f78c1007c7355035705248d",
+    "frontend\\historico.css": "e590078195e997cfa0cb01072e9fd7f0ce887780da7edc7dc78e0cc2735fa8dd",
+    "frontend\\historico.js": "5c58ece121770dc3d5d1e0a432ef96fc75e5832189885ee2439aa32ca2b9ddfe",
+    "frontend\\index.html": "f3ed9769666a72f45486ed5dd65fc582be8664a5f88e1533dc316b6800552f31",
+    "frontend\\medicamento-placeholder.svg": "0b38dbc9de79393d9b02c83647d504609e84a64045479775444c553d482e36ff",
+    "frontend\\script.js": "8901af38a2877f3887f144329f5dc49823b3d4073c804a4d4cebe51f0cf77f97",
+    "frontend\\sobre.html": "f5dfa49642ce32ef24477bf4264bfb415f8c08b5e43336eccf9f7da5c9867615",
+    "frontend\\style.css": "5de3750f259e79436c5ad7723ce44108163c402cbc605434d8b472efa18ac67e",
+    "frontend\\tests\\consulta.test.cjs": "cb001480ece3c42178a20271c9d4e61adde1375963134d797b28c1f9b25bc781",
+    "frontend\\tests\\historico.test.cjs": "ab039c126737dbbd88ef1ba9508cda2b554c01fffa3c7f1f0b08176da839a269",
+    "frontend\\tests\\localizacao.test.cjs": "445f14bb6e58ff333815796730015a49e66b65969d924127e8148486c0975a1b",
+    "frontend\\vendor\\chart-4.4.8.umd.js": "e4cf4d144b222634f2e64ff707cd57b953f8de4b65b231cd5ac6bde114648e4d",
+    "frontend\\vendor\\Chart.js-LICENSE.md": "41a84aa2caba645f966a18d9c2056b73e6d3a81d80bc0046bc0011a2634d4cce",
+    "frontend\\assets\\medicamentos\\dipirona-1g.svg": "fdbe25ed16ea0afd5f2f73e06781672c1302ca3ca291d274e885c817e86eed67",
+    "frontend\\assets\\medicamentos\\dipirona-500.svg": "42c4039583f0d54993134d2aff93313defdbd72bbbe94f3cd98a4884c5310db6",
+    "frontend\\assets\\medicamentos\\ibuprofeno-400.svg": "ab1e97df67be70c6bdb0074204d1dc21200622cb68468741da9b37a24b8af964",
+    "frontend\\assets\\medicamentos\\loratadina-10.svg": "a1300f40c8100113f32cb67f5114f0feba89532b3c66dc8a05f43795e687ac3a",
+    "frontend\\assets\\medicamentos\\omeprazol-20.svg": "f803bea47a3663fc534dfadbcc746455d8df717978d23cc7d1bfb9b82ce3884e",
+    "frontend\\assets\\medicamentos\\paracetamol-750.svg": "7a1dd05e9c2b18dca14d7f07169220ff08ff46fb6929908318448a986b228ef0",
+    "frontend\\assets\\medicamentos\\README.md": "a98e793e163c858a545763e98bbfa46c97fdf485ba0e85b4a8ce9f1076db08bd"
+  }
+}

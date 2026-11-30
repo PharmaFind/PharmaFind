@@ -18,7 +18,7 @@ public class MedicamentoRepository {
             resultSet.getString("CATEGORIA"),
             resultSet.getString("DOSAGEM"),
             resultSet.getString("DESCRICAO"),
-            resultSet.getString("APRESENTACAO"));
+            resultSet.getString("APRESENTACAO"), resultSet.getString("IMAGEM_URL"));
 
     private final JdbcTemplate jdbcTemplate;
 
@@ -28,7 +28,7 @@ public class MedicamentoRepository {
 
     public List<Medicamento> buscarPorNome(String termo) {
         String sql = """
-                SELECT ID_MEDICAMENTO, NOME, PRINCIPIO_ATIVO, CATEGORIA, DOSAGEM, DESCRICAO, APRESENTACAO
+                SELECT ID_MEDICAMENTO, NOME, PRINCIPIO_ATIVO, CATEGORIA, DOSAGEM, DESCRICAO, APRESENTACAO, IMAGEM_URL
                 FROM MEDICAMENTO
                 WHERE LOWER(NOME) LIKE LOWER(?) ESCAPE '\\\\'
                 ORDER BY NOME, DOSAGEM, ID_MEDICAMENTO
@@ -41,7 +41,7 @@ public class MedicamentoRepository {
 
     public Optional<Medicamento> buscarPorId(int id) {
         String sql = """
-                SELECT ID_MEDICAMENTO, NOME, PRINCIPIO_ATIVO, CATEGORIA, DOSAGEM, DESCRICAO, APRESENTACAO
+                SELECT ID_MEDICAMENTO, NOME, PRINCIPIO_ATIVO, CATEGORIA, DOSAGEM, DESCRICAO, APRESENTACAO, IMAGEM_URL
                 FROM MEDICAMENTO
                 WHERE ID_MEDICAMENTO = ?
                 """;

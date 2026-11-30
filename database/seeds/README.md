@@ -1,7 +1,7 @@
 # Massa demonstrativa U01 / Issue #10
 
 `demonstracao.sql` é a carga versionada para MySQL com o esquema final da U01/#33 (003b). O MVP não possui autenticação nem cadastro e a instalação nova não cria USUARIO. São **6 apresentações,
-4 farmácias fictícias e 12 ofertas**, com IDs e valores fixos. O catálogo utiliza nomes
+4 farmácias fictícias e 12 ofertas na seed base U01**, antes da [extensão U09](#extensão-u09--30112026), com IDs e valores fixos. O catálogo utiliza nomes
 de medicamentos para demonstrar a pesquisa; não é orientação clínica. Nomes de farmácias,
 endereços, preços, disponibilidade, horários e datas são artificiais e não representam
 estabelecimentos nem ofertas comerciais reais. Os nomes de instituições nas fontes dos
@@ -133,3 +133,11 @@ O inicializador aceita também porta e opção explícita --sem-senha para uma i
 local descartável: `caminho_mysql --criar|--reaplicar clone_descartavel porta --sem-senha`.
 O padrão continua root/127.0.0.1:3306 com senha no prompt, sem armazenamento.
 Esta extensão foi usada apenas na instância temporária de teste; consulte RESULTADOS.md.
+
+## Extensão U09 — 30/11/2026
+
+`historico-imagens.sql`, após migração 004, complementa a seed U01: 6 imagens locais, oferta adicional 3013/1004/2001 por R$ 11,50 (autorizada pelo solicitante), total de 13 ofertas e 91 pontos (seis meses mais um ponto intramensal por oferta). Não muda os 12 preços/IDs anteriores. O cenário demonstrativo antigo de Ibuprofeno sem ofertas passa a fixture de teste separada; os registros históricos anteriores deste documento permanecem relatos da U01.
+
+A âncora da seed é o mês corrente em UTC−03; o backend usa America/Sao_Paulo. Datas mensais no dia 20 dos meses encerrados e dia 1 do corrente, com mínimo intramensal no dia 1 de dois meses atrás. Não há números aleatórios. Os preços finais equivalem aos atuais. Ofertas atualmente indisponíveis preservam seu histórico. Reexecução idêntica no mesmo mês não duplica dados; conteúdo divergente causa recusa transacional, sem sobrescrita. Ao avançar o mês, não reescreve silenciosamente observações antigas: conflitos exigem revisão da massa; a consulta continua dinâmica. Nunca reaplicar para forçar atualizações em base real.
+
+Imagens: seis SVGs originais em [frontend/assets/medicamentos](../../frontend/assets/medicamentos/README.md), genéricos e sem marca comercial. A associação nome/dosagem/apresentação/arquivo fica no MySQL. Comandos e evidências: [U09](../../docs/U09-HISTORICO-PRECOS.md).

@@ -1,0 +1,133 @@
+{
+  "checks": [
+    {
+      "name": "sem overflow 320",
+      "passed": true
+    },
+    {
+      "name": "sem overflow 390",
+      "passed": true
+    },
+    {
+      "name": "sem overflow 768",
+      "passed": true
+    },
+    {
+      "name": "sem overflow 1280",
+      "passed": true
+    },
+    {
+      "name": "sem overflow 1920",
+      "passed": true
+    }
+  ],
+  "network": [
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+      "status": 200
+    }
+  ],
+  "comparisons": {},
+  "existingFrontend": {
+    "url": "http://127.0.0.1:5501/",
+    "verifiedSourceHashes": {
+      "script.js": "8901af38a2877f3887f144329f5dc49823b3d4073c804a4d4cebe51f0cf77f97",
+      "consulta.js": "d27951122c7f340e96f487d2df46a1e9d1a11b0c3f78c1007c7355035705248d",
+      "style.css": "5de3750f259e79436c5ad7723ce44108163c402cbc605434d8b472efa18ac67e"
+    },
+    "serverPreserved": true,
+    "apiSourceOverride": false
+  },
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.92",
+    "revision": "@80c75da68097f674d782368eae87463b89d1720",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "executable": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+  "runtimeErrors": [],
+  "processesStopped": true,
+  "passed": 5,
+  "failed": 0
+}

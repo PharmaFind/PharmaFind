@@ -928,17 +928,14 @@
     </div>
 
 
-    <aside class="academic-notice">
-
-      <strong>
-        Protótipo acadêmico:
-      </strong>
-
-      os preços, farmácias e estoques apresentados
-      nesta página são fictícios e servem somente
-      para demonstração do funcionamento.
-
-    </aside>
+    <div id="academicNoticeSlot">
+      <aside id="academicNotice" class="academic-notice u09-academic-notice">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="9"/><path d="M12 11v6m0-10v1" stroke-linecap="round"/>
+        </svg>
+        <p><strong>Protótipo acadêmico:</strong> preços, farmácias e estoques são fictícios e servem apenas para demonstração.</p>
+      </aside>
+    </div>
 
 
     <footer class="container">
@@ -1087,6 +1084,9 @@
 
 
   <script src="script.js"></script>
+  <link rel="stylesheet" href="historico.css">
+  <script src="vendor/chart-4.4.8.umd.js"></script>
+  <script src="historico.js"></script>
   <script src="consulta.js"></script>
 
 </body>

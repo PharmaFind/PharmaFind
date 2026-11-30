@@ -1,5 +1,15 @@
 const API_BASE_URL = "http://localhost:8080/api/v1";
 
+function configurarImagem(imagem, medicamento) {
+  const referencia = medicamento.imagemUrl;
+  const segura = typeof referencia === "string" && /^assets\/medicamentos\/[a-z0-9-]+\.(svg|webp|png)$/.test(referencia);
+  imagem.width = 480;
+  imagem.height = 320;
+  imagem.alt = `Ilustração de ${medicamento.nome} ${medicamento.dosagem}, ${medicamento.apresentacao}`;
+  imagem.onerror = () => { imagem.onerror = null; imagem.src = "medicamento-placeholder.svg"; };
+  imagem.src = segura ? referencia : "medicamento-placeholder.svg";
+}
+
 const searchForm = document.getElementById("searchForm");
 const searchInput = document.getElementById("searchInput");
 const searchStep = document.getElementById("searchStep");
@@ -11,6 +21,8 @@ const loadingState = document.getElementById("loadingState");
 const errorState = document.getElementById("errorState");
 const resultsTitle = document.getElementById("resultsTitle");
 const comparisonPanel = document.getElementById("comparisonPanel");
+const avisoAcademico = document.getElementById("academicNotice");
+const avisoAcademicoSlot = document.getElementById("academicNoticeSlot");
 
 let buscaEmAndamento = null;
 let buscaAgendada = null;
@@ -261,6 +273,8 @@ function cancelarComparacao() {
 }
 
 function limparSelecao() {
+  if (avisoAcademico && avisoAcademicoSlot) avisoAcademicoSlot.append(avisoAcademico);
+  window.pharmafindHistorico?.limpar();
   cancelarComparacao();
   medicamentoSelecionado = null;
   ordenacaoSelecionada = "preco";
@@ -302,8 +316,7 @@ async function atualizarProdutos() {
       card.className = "product-card";
 
       const imagem = document.createElement("img");
-      imagem.src = "medicamento-placeholder.svg";
-      imagem.alt = "";
+      configurarImagem(imagem, medicamento);
       imagem.loading = "lazy";
 
       const conteudo = document.createElement("div");
@@ -354,6 +367,10 @@ function criarCabecalhoComparacao(medicamento) {
   cabecalho.className = "comparison-header";
 
   const identificacao = document.createElement("div");
+  const imagem = document.createElement("img");
+  imagem.className = "comparison-medicine-image";
+  configurarImagem(imagem, medicamento);
+  identificacao.append(imagem);
   const titulo = criarElemento("h2", "", `Ofertas — ${medicamento.nome} ${medicamento.dosagem}`);
   titulo.id = "comparisonTitle";
   identificacao.append(titulo, criarElemento("p", "", medicamento.apresentacao));
@@ -418,14 +435,15 @@ function adicionarResumo(resumo) {
   grade.className = "summary-grid";
 
   [
-    ["Ofertas cadastradas", String(resumo.totalOfertas), false],
-    ["Ofertas disponíveis", String(resumo.totalDisponiveis), false],
-    ["Menor preço", formatarPreco(resumo.menorPreco), true],
-    ["Média", formatarPreco(resumo.mediaPreco), true],
-    ["Economia potencial", formatarPreco(resumo.economiaPotencial), true]
-  ].forEach(([rotulo, valor, monetario]) => {
+    ["Ofertas cadastradas", String(resumo.totalOfertas), false, "count"],
+    ["Ofertas disponíveis", String(resumo.totalDisponiveis), false, "count"],
+    ["Menor preço", formatarPreco(resumo.menorPreco), true, resumo.menorPreco === null ? "neutral" : "best"],
+    ["Média", formatarPreco(resumo.mediaPreco), true, "average"],
+    ["Economia potencial", formatarPreco(resumo.economiaPotencial), true,
+      resumo.economiaPotencial === null || resumo.economiaPotencial === 0 ? "neutral" : "savings"]
+  ].forEach(([rotulo, valor, monetario, estilo]) => {
     const cartao = document.createElement("article");
-    cartao.className = "offer-card summary-card";
+    cartao.className = `offer-card summary-card summary-${estilo}`;
     cartao.append(
       criarElemento("h3", "", rotulo),
       criarElemento("p", monetario ? "product-price" : "", valor)
@@ -433,11 +451,13 @@ function adicionarResumo(resumo) {
     grade.appendChild(cartao);
   });
   comparisonContent.append(titulo, grade);
+  if (avisoAcademico) comparisonContent.append(avisoAcademico);
 }
 
 function criarCartaoOferta(oferta, maisProxima) {
   const card = document.createElement("article");
   card.className = `offer-card${oferta.disponivel ? "" : " unavailable"}`;
+  if (oferta.menorPreco && oferta.disponivel) card.classList.add("best-offer");
 
   const dados = document.createElement("div");
   dados.append(
@@ -460,6 +480,10 @@ function criarCartaoOferta(oferta, maisProxima) {
   }
 
   card.append(dados, criarElemento("strong", "product-price", formatarPreco(oferta.preco)));
+  if (window.pharmafindHistorico && medicamentoSelecionado) {
+    card.append(window.pharmafindHistorico.criar(oferta, medicamentoSelecionado, (id, farmaciaId, signal) =>
+      consultarApi(`${API_BASE_URL}/medicamentos/${id}/historico?farmaciaId=${farmaciaId}`, { signal })));
+  }
   return card;
 }
 
@@ -483,10 +507,12 @@ function renderizarComparacao(dados, medicamento) {
   comparisonContent.replaceChildren();
   adicionarResumo(dados.resumo);
 
-  if (dados.avisos.length) {
+  const avisosComplementares = dados.avisos.filter(aviso => !avisoAcademico
+    || aviso !== "Ofertas demonstrativas: farmácias e preços fictícios.");
+  if (avisosComplementares.length) {
     const avisos = document.createElement("ul");
     avisos.className = "api-notices";
-    dados.avisos.forEach((aviso) => avisos.appendChild(criarElemento("li", "", aviso)));
+    avisosComplementares.forEach((aviso) => avisos.appendChild(criarElemento("li", "", aviso)));
     comparisonContent.appendChild(avisos);
   }
 
@@ -512,6 +538,8 @@ function renderizarComparacao(dados, medicamento) {
 }
 
 async function consultarComparacao(medicamento) {
+  if (avisoAcademico && avisoAcademicoSlot) avisoAcademicoSlot.append(avisoAcademico);
+  window.pharmafindHistorico?.limpar();
   cancelarComparacao();
   const controller = new AbortController();
   comparacaoEmAndamento = controller;

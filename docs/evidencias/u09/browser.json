@@ -1,0 +1,155 @@
+{
+  "checks": [
+    {
+      "name": "imagens dinâmicas do catálogo",
+      "passed": true
+    },
+    {
+      "name": "histórico fechado sem requisição",
+      "passed": true
+    },
+    {
+      "name": "duas séries e cores segmentadas",
+      "passed": true
+    },
+    {
+      "name": "quatro indicadores",
+      "passed": true
+    },
+    {
+      "name": "reabertura usa cache",
+      "passed": true
+    },
+    {
+      "name": "cards independentes",
+      "passed": true
+    },
+    {
+      "name": "tooltip completo",
+      "passed": true
+    },
+    {
+      "name": "sem rolagem horizontal 320",
+      "passed": true
+    },
+    {
+      "name": "sem rolagem horizontal 390",
+      "passed": true
+    },
+    {
+      "name": "sem rolagem horizontal 768",
+      "passed": true
+    },
+    {
+      "name": "sem rolagem horizontal 1280",
+      "passed": true
+    },
+    {
+      "name": "gráficos destruídos ao voltar",
+      "passed": true
+    },
+    {
+      "name": "fallback para imagem ausente e insegura",
+      "passed": true
+    },
+    {
+      "name": "arquivo inexistente cai no fallback sem loop",
+      "passed": true
+    },
+    {
+      "name": "erro de comunicação permite nova tentativa",
+      "passed": true
+    },
+    {
+      "name": "fechamento durante requisição não cria gráfico",
+      "passed": true
+    },
+    {
+      "name": "estado vazio real sem gráfico inventado",
+      "passed": true
+    },
+    {
+      "name": "estado insuficiente real",
+      "passed": true
+    }
+  ],
+  "network": [
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos?termo=Dipi",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/1002/historico?farmaciaId=2004",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/1002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos?termo=QA%20sem%20hist%C3%B3rico",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/9002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/9002/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/9002/historico?farmaciaId=2001",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos?termo=QA%20vazio",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/9001/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/9001/comparacao",
+      "status": 200
+    },
+    {
+      "url": "http://localhost:60627/api/v1/medicamentos/9001/historico?farmaciaId=2001",
+      "status": 200
+    }
+  ],
+  "comparisons": {},
+  "version": {
+    "protocolVersion": "1.3",
+    "product": "Chrome/158.0.8127.92",
+    "revision": "@80c75da68097f674d782368eae87463b89d1720",
+    "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+    "jsVersion": "15.8.62.31"
+  },
+  "executable": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+  "runtimeErrors": [],
+  "processesStopped": true,
+  "passed": 18,
+  "failed": 0
+}

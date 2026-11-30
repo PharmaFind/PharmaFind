@@ -72,7 +72,8 @@ def main():
     project.mkdir()
     for file in ('Iniciar-PharmaFind.ps1', 'Parar-PharmaFind.ps1', 'scripts/PharmaFind.Local.ps1',
                  'database/PharmaFindDB.sql', 'database/Inicializar-Demonstracao.cmd',
-                 'database/seeds/demonstracao.sql', 'database/seeds/ceps-teste.json'):
+                 'database/seeds/demonstracao.sql', 'database/seeds/ceps-teste.json',
+                 'database/migrations/004-imagem-medicamento.sql', 'database/seeds/historico-imagens.sql'):
         destination = project / file
         destination.parent.mkdir(parents=True, exist_ok=True)
         shutil.copyfile(ROOT / file, destination)

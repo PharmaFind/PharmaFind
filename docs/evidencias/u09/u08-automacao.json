@@ -1,0 +1,67 @@
+{
+  "inicioUtc": "2026-11-30T14:11:31.844244+00:00",
+  "checks": [
+    "PowerShell 5.1 real",
+    "MySQL desligado: falha segura na porta isolada",
+    "MySQL real iniciado em loopback e datadir exclusivo",
+    "Credenciais incorretas recusadas sem vazar senha",
+    "Banco ausente: recusa sem confirmacao",
+    "Banco ausente continua ausente",
+    "Banco novo pelo inicializador oficial em MySQL descartavel",
+    "Esquema existente compativel com conta SELECT, sem escrita",
+    "Ferramenta Java ausente",
+    "Ferramenta Maven ausente",
+    "Ferramenta Python ausente",
+    "Ferramenta MySQL ausente",
+    "Esquema incompativel recusado",
+    "Porta 8080 ocupada: recusa e processo externo preservado",
+    "Porta 61830 ocupada: recusa e processo externo preservado",
+    "Dados preservados nas recusas",
+    "Inicializacao completa Java/MySQL/Python real com conta SELECT",
+    "Dois processos identificados, raiz independente do cwd",
+    "Consulta real da API: duas apresentacoes exatas",
+    "Comparacao real: menor 8.99, media 9.99 e economia 2.00",
+    "U05 integrada ao launcher U08: mapa no JAR e distancia por CEP",
+    "Frontend HTTP real",
+    "Repeticao nao duplica processos",
+    "Hashes das quatro tabelas preservados pela aplicacao",
+    "Execucao parcial recusada sem duplicar frontend",
+    "Encerramento seguro dos processos proprios",
+    "MySQL e processo externo preservados",
+    "Encerramento repetido sem erro",
+    "PID externo/registro divergente preservado",
+    "Registros de processos ja encerrados removidos",
+    "Registro corrompido recusado",
+    "Falha real de inicializacao Java limpa processos proprios",
+    "Timeout real de API sem resposta encerra Java proprio",
+    "Dados preservados apos falhas do backend",
+    "Nenhuma senha nos registros/saidas persistidos"
+  ],
+  "limitations": [
+    "SCM/UAC interativo nao acionado: servicos compartilhados preservados. MySQL ativo/inativo testado em instancia real descartavel.",
+    "Criacao oficial executada com --sem-senha somente na instancia isolada; prompts root interativos ainda exigem validacao humana.",
+    "Navegador suprimido com -NoBrowser nos testes; pagina e API verificadas por HTTP real.",
+    "Executado neste computador Windows; Windows 10 e onboarding por outro integrante nao comprovados.",
+    "Porta 5501 externa preservada. Fluxo completo testado em copia dos PS1 substituindo apenas essa literal; nao comprova execucao nas portas originais nem CORS/fluxo visual do navegador."
+  ],
+  "frontendPort": 61830,
+  "sourceOverrides": {
+    "5501": 61830,
+    "files": [
+      "Iniciar-PharmaFind.ps1",
+      "scripts/PharmaFind.Local.ps1"
+    ]
+  },
+  "sourceHashes": {
+    "Iniciar-PharmaFind.ps1": "456ebb25b5d6baf66a6b58e070e48c103934b8ed03699678ba7e446c1b240c72",
+    "Parar-PharmaFind.ps1": "5347177523dee9f021729d8d26cb03948a0b30cdc57e7bb46564075443efc9fa",
+    "scripts/PharmaFind.Local.ps1": "f6b7bdfc8ed76cb91296dc27a35701c5d70d0b51ba31ba75fa0d9d06e5f31625",
+    "scripts/tests/Test-AmbienteLocal.py": "3ccf1c78f726b565aee29f3f664a789050deb613dd09473a801ac605f2376552",
+    "backend/pom.xml": "16d8a2f870413eae606a3222e0e719721909ddb63ae9bf0160b1dd3b41c44cf1",
+    "database/seeds/ceps-teste.json": "4c130d8f15f2f3a54ccb442303580d891a4fa73a5ec907d0e963e51d744e9b15"
+  },
+  "mysqlPort": 61831,
+  "success": true,
+  "mysqlStopped": true,
+  "fimUtc": "2026-11-30T14:13:05.293674+00:00"
+}

@@ -1,0 +1,82 @@
+{
+  "medicamento": {
+    "id": 1001,
+    "nome": "Dipirona",
+    "dosagem": "500 mg",
+    "apresentacao": "20 comprimidos",
+    "categoria": "Analgésico",
+    "principioAtivo": "Dipirona sódica",
+    "descricao": "Apresentação demonstrativa fictícia: 20 comprimidos.",
+    "imagemUrl": "assets/medicamentos/dipirona-500.svg"
+  },
+  "localizacao": {
+    "origem": "cep",
+    "status": "calculavel"
+  },
+  "ordenacaoSolicitada": "distancia",
+  "ordenacaoAplicada": "distancia",
+  "resumo": {
+    "totalOfertas": 3,
+    "totalDisponiveis": 2,
+    "menorPreco": 8.99,
+    "mediaPreco": 9.99,
+    "economiaPotencial": 2.0
+  },
+  "ofertasDisponiveis": [
+    {
+      "ofertaId": 3002,
+      "farmaciaId": 2002,
+      "farmacia": {
+        "nome": "Farmácia Demo Gama Leste",
+        "endereco": "Endereço fictício 02 - Setor Leste, Gama/DF",
+        "cep": "72444240",
+        "horarioAbertura": "09:00",
+        "horarioFechamento": "21:00"
+      },
+      "preco": 10.99,
+      "disponivel": true,
+      "dataAtualizacao": "2026-11-12T12:00:00Z",
+      "distanciaKm": 0.25,
+      "menorPreco": false
+    },
+    {
+      "ofertaId": 3001,
+      "farmaciaId": 2001,
+      "farmacia": {
+        "nome": "Farmácia Demo Ponte Alta",
+        "endereco": "Endereço fictício 01 - Ponte Alta, Gama/DF",
+        "cep": "72429005",
+        "horarioAbertura": "08:00",
+        "horarioFechamento": "20:00"
+      },
+      "preco": 8.99,
+      "disponivel": true,
+      "dataAtualizacao": "2026-11-12T12:00:00Z",
+      "distanciaKm": 1.62,
+      "menorPreco": true
+    }
+  ],
+  "ofertasIndisponiveis": [
+    {
+      "ofertaId": 3003,
+      "farmaciaId": 2003,
+      "farmacia": {
+        "nome": "Farmácia Demo Recanto",
+        "endereco": "Endereço fictício 03 - Recanto das Emas/DF",
+        "cep": "72620100",
+        "horarioAbertura": "08:00",
+        "horarioFechamento": "18:00"
+      },
+      "preco": 7.5,
+      "disponivel": false,
+      "dataAtualizacao": "2026-11-12T12:00:00Z",
+      "distanciaKm": 8.94,
+      "menorPreco": false
+    }
+  ],
+  "avisos": [
+    "Ofertas demonstrativas: farmácias e preços fictícios.",
+    "Preço e disponibilidade podem mudar após a data informada.",
+    "Distância aproximada em linha reta; não representa rota ou tempo de viagem."
+  ]
+}

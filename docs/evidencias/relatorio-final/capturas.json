@@ -1,0 +1,314 @@
+{
+  "httpPort": 8080,
+  "commit": "d100c1314f4a4ed0b4b46cba006d3c282c265186",
+  "data": "2026-11-30T13:25:16.445805-03:00",
+  "ambiente": "Windows-11-10.0.26200-SP0",
+  "screenshots": [
+    {
+      "file": "home-desktop.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "sha256": "66c407b1f3dcc5d4451aa9f182acd6cd32eb90816c585fbf5d57bce65a584557"
+    },
+    {
+      "file": "selecao-medicamento.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "sha256": "5d0ef29f31e3bcae405b0e42e5ee98881ba92b9cb4fb277f8bfdfe63ba859a4f"
+    },
+    {
+      "file": "comparacao-precos.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1971,
+        "scale": 1
+      },
+      "sha256": "7f98b80b860ff2de2ebc27ed0e1af98f38149a3af88376ea3511e1eaf9390a72"
+    },
+    {
+      "file": "localizacao-cep.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 1080,
+        "scale": 1
+      },
+      "sha256": "97764b6e71def38161383c47d950d04e8e274c8237e2859570d9774630e59426"
+    },
+    {
+      "file": "comparacao-distancia.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1920,
+        "height": 2086,
+        "scale": 1
+      },
+      "sha256": "63389a60c2e57376c4bfc321de9a08d01b171ce48b7bcde79734ed7c69c3424b",
+      "recapturedAt": "2026-11-30T13:44:24.989183-03:00"
+    },
+    {
+      "file": "historico-precos.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "clip": {
+        "x": 377.5,
+        "y": 1187.046875,
+        "width": 1150,
+        "height": 912.171875,
+        "scale": 1
+      },
+      "sha256": "5abd409c2b018005cef01fd539a52a5b50656750cadd02bd4ad62ee8756e2428"
+    },
+    {
+      "file": "historico-tabela.png",
+      "viewport": [
+        1920,
+        1080
+      ],
+      "clip": {
+        "x": 401.5,
+        "y": 1965.75,
+        "width": 1102,
+        "height": 610.6875,
+        "scale": 1
+      },
+      "sha256": "5d15a0c6742b51ce562749409c3857faf822f5a649818fb4f0411b52552d6c42",
+      "recapturedAt": "2026-11-30T13:44:25.648352-03:00"
+    },
+    {
+      "file": "home-mobile.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "scale": 1
+      },
+      "sha256": "cc9a87bfad461d8f11d2a68167aa554169ef4231989dc0e6002ada425638b907"
+    },
+    {
+      "file": "home-tablet.png",
+      "viewport": [
+        768,
+        1024
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 768,
+        "height": 1024,
+        "scale": 1
+      },
+      "sha256": "b81bf48d02ceb535161936ad6026da5a5f5a4e19b90781f09c226d5117469b7e"
+    },
+    {
+      "file": "home-depois.png",
+      "viewport": [
+        1280,
+        900
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 900,
+        "scale": 1
+      },
+      "sha256": "fb8f211897590b82c388e151c96eb0e543c689535de1bc18e958fe964798ff55"
+    },
+    {
+      "file": "historico-mobile.png",
+      "viewport": [
+        390,
+        844
+      ],
+      "clip": {
+        "x": 25,
+        "y": 1343.28125,
+        "width": 325,
+        "height": 985.59375,
+        "scale": 1
+      },
+      "sha256": "422e387b5afbfd81acfc939fa7e8c3797c0204fc7d32b6c3000bbf74b2b1ed05"
+    },
+    {
+      "file": "home-antes.png",
+      "viewport": [
+        1280,
+        900
+      ],
+      "clip": {
+        "x": 0,
+        "y": 0,
+        "width": 1280,
+        "height": 900,
+        "scale": 1
+      },
+      "sha256": "5c590b2241a12f075f0ae090970c07e48b2ba903b8ce3e316db6f6c188a146c2"
+    }
+  ],
+  "existingServersPreserved": true,
+  "apiStubsUsed": false,
+  "gpsUsed": false,
+  "browser": {
+    "checks": [
+      {
+        "name": "Indicadores econômicos reais",
+        "passed": true
+      },
+      {
+        "name": "Gráfico corresponde à API real",
+        "passed": true
+      },
+      {
+        "name": "Sem rolagem horizontal na home 390",
+        "passed": true
+      },
+      {
+        "name": "Sem rolagem horizontal na home 768",
+        "passed": true
+      },
+      {
+        "name": "Sem rolagem horizontal na home 1280",
+        "passed": true
+      },
+      {
+        "name": "Sem rolagem horizontal no histórico mobile",
+        "passed": true
+      }
+    ],
+    "network": [
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1001/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos?termo=Dipi",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/comparacao",
+        "status": 200
+      },
+      {
+        "url": "http://localhost:8080/api/v1/medicamentos/1002/historico?farmaciaId=2001",
+        "status": 200
+      }
+    ],
+    "comparisons": {},
+    "existingFrontend": {
+      "url": "http://127.0.0.1:5501/",
+      "verifiedSourceHashes": {
+        "script.js": "8901af38a2877f3887f144329f5dc49823b3d4073c804a4d4cebe51f0cf77f97",
+        "consulta.js": "388adc1bc5242de250e44a27e2425c940feda3eda3fd854bdf3f13f1b2096ea8",
+        "style.css": "5de3750f259e79436c5ad7723ce44108163c402cbc605434d8b472efa18ac67e"
+      },
+      "serverPreserved": true,
+      "apiSourceOverride": false
+    },
+    "version": {
+      "protocolVersion": "1.3",
+      "product": "Chrome/158.0.8127.92",
+      "revision": "@80c75da68097f674d782368eae87463b89d1720",
+      "userAgent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) HeadlessChrome/158.0.0.0 Safari/537.36",
+      "jsVersion": "15.8.62.31"
+    },
+    "executable": "C:\\Program Files\\BraveSoftware\\Brave-Browser\\Application\\brave.exe",
+    "runtimeErrors": [],
+    "processesStopped": true,
+    "passed": 6,
+    "failed": 0
+  },
+  "historical": {
+    "commit": "23c01ff58990c8db81a8df8965733c9388813460",
+    "method": "git archive frontend, servidor temporário próprio; captura real em resolução 1280x900",
+    "sourceHashes": {
+      "auth.js": "fec8395ea3e009ae2c4d3c3453f6c4d332b884f744d166ec86ae18fe374f5bf4",
+      "como-funciona.html": "b97db7dd6d0fc124785d994743362299216fa29d233de1fba8a78773db8636dc",
+      "consulta.html": "7f5b7e078766e8a3c8b5237fba40c7525ceafb8bf4ea0171986b8347aaf9f4e7",
+      "consulta.js": "a1e65678f0991f8fc65dec947d25c65fa75ad2e1d1ed1059ea3edb4c79a408e2",
+      "conta.html": "9274adb24520662bc91c9c56c3e1834e5cc5ac76dfbd941abd636ceea4b5c719",
+      "conta.js": "8883e795c2526ec3bdd25e043524bd60c0c14a7ab27bd54a5d4cbd29bf545cb1",
+      "index.html": "4071a3af2fb69336efedbfcccc78d41f10e81d10efda39191fc97e762adf3be8",
+      "login.html": "651afea9ba1d2f42602fc2ae0a7fedf8bc234e00918433558142ab2bd53c8b32",
+      "login.js": "da4c6917f57f3f51346c24797b869a48b437bdc1f163eb2328ac2cd5ba3b80de",
+      "script.js": "7f6f21ce3296eeb800c41445f916bfff1fbfabc5df7d21680c69461155cef25d",
+      "sobre.html": "71542f24f7c49495323824ff426233cb9bfab939a4607653e725cfd4e95371c2",
+      "style.css": "84da4defa9385fd513546767e07f4d0342a888248d8409001e3689a515b412e8"
+    }
+  },
+  "apiResponsesUnchanged": true,
+  "success": true
+}

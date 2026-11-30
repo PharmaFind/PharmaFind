@@ -1,0 +1,380 @@
+{
+  "data": "2026-11-30T13:45:25.083712-03:00",
+  "localLinks": 155,
+  "anchors": 23,
+  "images": [
+    {
+      "file": "home-antes.png",
+      "size": [
+        1280,
+        900
+      ],
+      "valid": true
+    },
+    {
+      "file": "home-depois.png",
+      "size": [
+        1280,
+        900
+      ],
+      "valid": true
+    },
+    {
+      "file": "comparacao-precos.png",
+      "size": [
+        1920,
+        1971
+      ],
+      "valid": true
+    },
+    {
+      "file": "comparacao-distancia.png",
+      "size": [
+        1920,
+        2086
+      ],
+      "valid": true
+    },
+    {
+      "file": "historico-precos.png",
+      "size": [
+        1150,
+        912
+      ],
+      "valid": true
+    },
+    {
+      "file": "historico-tabela.png",
+      "size": [
+        1102,
+        611
+      ],
+      "valid": true
+    },
+    {
+      "file": "home-desktop.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "valid": true
+    },
+    {
+      "file": "selecao-medicamento.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "valid": true
+    },
+    {
+      "file": "localizacao-cep.png",
+      "size": [
+        1920,
+        1080
+      ],
+      "valid": true
+    },
+    {
+      "file": "home-mobile.png",
+      "size": [
+        390,
+        844
+      ],
+      "valid": true
+    },
+    {
+      "file": "home-tablet.png",
+      "size": [
+        768,
+        1024
+      ],
+      "valid": true
+    },
+    {
+      "file": "historico-mobile.png",
+      "size": [
+        325,
+        986
+      ],
+      "valid": true
+    }
+  ],
+  "errors": [],
+  "githubReferences": {
+    "consultadoEm": "2026-11-30",
+    "issues": [
+      {
+        "number": 2,
+        "title": "Documentar visão do PharmaFind e atualizar contexto consolidado",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/2",
+        "state": "closed"
+      },
+      {
+        "number": 10,
+        "title": "[U01] Ajustar esquema e massa demonstrativa",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/10",
+        "state": "closed"
+      },
+      {
+        "number": 11,
+        "title": "[U02] Inicializar backend Java e persistência",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/11",
+        "state": "closed"
+      },
+      {
+        "number": 12,
+        "title": "[U03] Implementar busca e seleção de medicamentos",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/12",
+        "state": "closed"
+      },
+      {
+        "number": 13,
+        "title": "[U04] Implementar ofertas e motor de comparação de preços",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/13",
+        "state": "closed"
+      },
+      {
+        "number": 14,
+        "title": "[U05] Implementar localização e distância opcional",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/14",
+        "state": "closed"
+      },
+      {
+        "number": 15,
+        "title": "[U06] Adaptar interface ao fluxo do MVP",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/15",
+        "state": "closed"
+      },
+      {
+        "number": 17,
+        "title": "[U08] Configurar ambiente e instruções de agente",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/17",
+        "state": "closed"
+      },
+      {
+        "number": 30,
+        "title": "[Governança] Plano de recuperação da avaliação de 23/11 — P0",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/30",
+        "state": "closed"
+      },
+      {
+        "number": 33,
+        "title": "[U01] Corrigir integridade do banco após avaliação de 23/11",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/33",
+        "state": "closed"
+      },
+      {
+        "number": 37,
+        "title": "docs: versionar Documento de Visão e evolução do PharmaFind",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/37",
+        "state": "closed"
+      },
+      {
+        "number": 44,
+        "title": "Automatizar inicialização do ambiente local de desenvolvimento",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/44",
+        "state": "closed"
+      },
+      {
+        "number": 47,
+        "title": "[U11] Elaborar relatório final de resultados e contribuições individuais",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/47",
+        "state": "open"
+      },
+      {
+        "number": 19,
+        "title": "[U09] Implementar histórico de preços e gráfico de evolução",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/19",
+        "state": "closed"
+      },
+      {
+        "number": 16,
+        "title": "[U07] Implementar testes, harness e evidências",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/16",
+        "state": "open"
+      },
+      {
+        "number": 20,
+        "title": "[U10] Auditar e corrigir todo o frontend conforme feedback do professor",
+        "url": "https://github.com/PharmaFind/PharmaFind/issues/20",
+        "state": "closed"
+      }
+    ],
+    "pullRequests": [
+      {
+        "number": 1,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/1",
+        "title": "chore: estrutura inicial de documentação",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "17a9cfdc61b70ba9f0ec74a5121e00f450879b5f"
+      },
+      {
+        "number": 5,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/5",
+        "title": "docs: consolidar README e contexto do PharmaFind",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "c75d5bde5bd123ef5c9e8314666fd6963d720344"
+      },
+      {
+        "number": 6,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/6",
+        "title": "docs: especificar MVP e contratos HTTP propostos",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "aa78498b517d4818e0e179e080d27ed1a6a9017d"
+      },
+      {
+        "number": 7,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/7",
+        "title": "docs: registrar ADRs, contribuição e templates de revisão",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "b438bd4e189649e34339d663fd650f8d0ea43627"
+      },
+      {
+        "number": 8,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/8",
+        "title": "docs: consolida contexto e corrige texto da SPEC após merges",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "92be996b68ed0df4a5d7221a03aac82bef0e16df"
+      },
+      {
+        "number": 32,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/32",
+        "title": "docs(arquitetura): oficializar HTML/JS + Spring Boot e manter escopo evolutivo",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "2045c94aa7970050c0dcd6775810293ee45c68fd"
+      },
+      {
+        "number": 34,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/34",
+        "title": "fix(U01): validar integridade e retirar USUARIO do MVP (#33)",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "53c7ae2cf179ed553d99c5fa21bc4cfb63e7d7bb"
+      },
+      {
+        "number": 36,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/36",
+        "title": "feat(backend): implement Java JDBC persistence foundation",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "0b4a38cfd20185f8024405f61ea2833c2f9cdb2c"
+      },
+      {
+        "number": 38,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/38",
+        "title": "docs(#37): versionar Documento de Visão e rastrear evolução",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "23c01ff58990c8db81a8df8965733c9388813460"
+      },
+      {
+        "number": 39,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/39",
+        "title": "feat(u03): implementar busca e seleção de medicamentos",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "46803f808bedd6998747e3b0f0e5c295f6369ad3"
+      },
+      {
+        "number": 40,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/40",
+        "title": "feat(U04): implementar comparação de ofertas e preços",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "4a36771b019b0619be1632b20d541489e3fe7799"
+      },
+      {
+        "number": 41,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/41",
+        "title": "fix(U03/U04): corrigir contratos e homologar backend com MySQL real",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "0f98b0c65da74ebddb1fe1a0bc2a6e43a3d0db5f"
+      },
+      {
+        "number": 43,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/43",
+        "title": "feat: integrar interface HTML à API de busca e comparação",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "92fd72dfcb629bdbba2217be2cf5f2c56c491f0a"
+      },
+      {
+        "number": 45,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/45",
+        "title": "[U05] Implementar localização e distância opcional",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "33b94999cf42dbb508c41e02c8b9ee1b26bc74ba"
+      },
+      {
+        "number": 46,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/46",
+        "title": "feat(u08): automatizar ambiente local Windows",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "499cc9836eac00f63cdbc809e55dd0661eaf8ef9"
+      },
+      {
+        "number": 35,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/35",
+        "title": "feat: realizar auditoria e correcoes do frontend U10",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "a61d7b630634a1bb5bececbd4ad11dde06c11ab0"
+      },
+      {
+        "number": 48,
+        "url": "https://github.com/PharmaFind/PharmaFind/pull/48",
+        "title": "feat(u09): histórico mensal de preços, indicadores e imagens dinâmicas",
+        "state": "closed",
+        "merged": true,
+        "base": "develop",
+        "merge_commit_sha": "d100c1314f4a4ed0b4b46cba006d3c282c265186"
+      }
+    ]
+  },
+  "mermaid": [
+    {
+      "valid": true,
+      "type": "flowchart-v2"
+    },
+    {
+      "valid": true,
+      "type": "flowchart-v2"
+    },
+    {
+      "valid": true,
+      "type": "er"
+    },
+    {
+      "valid": true,
+      "type": "flowchart-v2"
+    }
+  ],
+  "mermaidParser": "mermaid@11, pacote oficial distribuído pelo jsDelivr; parser executado no navegador isolado, sem enviar o relatório a serviço de renderização",
+  "success": true
+}

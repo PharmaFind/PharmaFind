@@ -24,7 +24,7 @@
 | Taina Amaral Melo | [@tainayyxy](https://github.com/tainayyxy) | Desenvolvedora Full Stack |
 | Júlia Gabrielle da Silva Lima | [@juhgsl](https://github.com/juhgsl) | Analista de requisitos |
 
-A U11 representa a consolidação coletiva dos seis integrantes. A publicação dos arquivos por uma conta não representa autoria individual exclusiva. Os nomes e as contribuições presenciais adotados neste relatório foram fornecidos pela coordenação; pequenas diferenças de grafia nos documentos históricos foram preservadas naqueles documentos. A conferência definitiva da equipe ocorrerá na revisão humana do PR.
+A U11 representa a consolidação coletiva dos seis integrantes. A publicação dos arquivos por uma conta não representa autoria individual exclusiva. A identificação dos integrantes segue os nomes informados pela coordenação, preservando as grafias originais nos documentos históricos.
 
 **Resumo**
 
@@ -239,7 +239,7 @@ Além da hierarquia da home, houve organização de cards e indicadores, separa�
 <a id="contribuicoes"></a>
 ### 10. Contribuições individuais e coletivas
 
-As atribuições a seguir têm como fonte a coordenação da equipe, incluindo trabalho presencial. Issues, PRs e arquivos fornecem rastreabilidade técnica complementar; seus autores de publicação não determinam sozinhos a autoria de todo o trabalho. Não se utiliza quantidade de commits como indicador de produtividade ou participação.
+As contribuições apresentadas nesta seção consideram as responsabilidades definidas nos Documentos de Visão, o relato da coordenação sobre as atividades realizadas e os registros técnicos do projeto. Issues, PRs e arquivos complementam esse relato, uma vez que parte do trabalho ocorreu presencialmente. A quantidade de commits não é utilizada como indicador de produtividade ou participação.
 
 #### 10.1. Roberto Carlos Martins — Product Owner
 
@@ -279,7 +279,7 @@ A matriz registra os principais vínculos informados, sem porcentagens ou hierar
 | Banco de dados | Lucas Marques: modelagem, massa, integridade e histórico; desenvolvedores: integração das consultas com a aplicação. |
 | Revisão e testes | Lucas Marques: homologações e revisão técnica; desenvolvedores: verificações das funcionalidades e revisões cruzadas registradas nos PRs. |
 
-Os desenvolvedores participaram tanto de frontend quanto de backend conforme as necessidades, e os seis integrantes contribuíram nas discussões e decisões compartilhadas. As atividades presenciais e a implementação conjunta não estão integralmente refletidas no GitHub. A U11 consolida essas contribuições como trabalho coletivo; a revisão humana deve conferir a narrativa e as atribuições antes da integração.
+Os desenvolvedores participaram tanto de frontend quanto de backend conforme as necessidades, e os seis integrantes contribuíram nas discussões e decisões compartilhadas. As atividades presenciais e a implementação conjunta não estão integralmente refletidas no GitHub. A U11 consolida essas contribuições em um registro coletivo da trajetória e dos resultados do projeto.
 
 <a id="parte-iii"></a>
 ## Parte III — Resultados e encerramento

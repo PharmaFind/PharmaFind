@@ -1,5 +1,15 @@
 const API_BASE_URL = "http://localhost:8080/api/v1";
 
+function configurarImagem(imagem, medicamento) {
+  const referencia = medicamento.imagemUrl;
+  const segura = typeof referencia === "string" && /^assets\/medicamentos\/[a-z0-9-]+\.(svg|webp|png)$/.test(referencia);
+  imagem.width = 480;
+  imagem.height = 320;
+  imagem.alt = `Ilustração de ${medicamento.nome} ${medicamento.dosagem}, ${medicamento.apresentacao}`;
+  imagem.onerror = () => { imagem.onerror = null; imagem.src = "medicamento-placeholder.svg"; };
+  imagem.src = segura ? referencia : "medicamento-placeholder.svg";
+}
+
 const searchForm = document.getElementById("searchForm");
 const searchInput = document.getElementById("searchInput");
 const searchStep = document.getElementById("searchStep");
@@ -261,6 +271,7 @@ function cancelarComparacao() {
 }
 
 function limparSelecao() {
+  window.pharmafindHistorico?.limpar();
   cancelarComparacao();
   medicamentoSelecionado = null;
   ordenacaoSelecionada = "preco";
@@ -302,8 +313,7 @@ async function atualizarProdutos() {
       card.className = "product-card";
 
       const imagem = document.createElement("img");
-      imagem.src = "medicamento-placeholder.svg";
-      imagem.alt = "";
+      configurarImagem(imagem, medicamento);
       imagem.loading = "lazy";
 
       const conteudo = document.createElement("div");
@@ -354,6 +364,10 @@ function criarCabecalhoComparacao(medicamento) {
   cabecalho.className = "comparison-header";
 
   const identificacao = document.createElement("div");
+  const imagem = document.createElement("img");
+  imagem.className = "comparison-medicine-image";
+  configurarImagem(imagem, medicamento);
+  identificacao.append(imagem);
   const titulo = criarElemento("h2", "", `Ofertas — ${medicamento.nome} ${medicamento.dosagem}`);
   titulo.id = "comparisonTitle";
   identificacao.append(titulo, criarElemento("p", "", medicamento.apresentacao));
@@ -460,6 +474,10 @@ function criarCartaoOferta(oferta, maisProxima) {
   }
 
   card.append(dados, criarElemento("strong", "product-price", formatarPreco(oferta.preco)));
+  if (window.pharmafindHistorico && medicamentoSelecionado) {
+    card.append(window.pharmafindHistorico.criar(oferta, medicamentoSelecionado, (id, farmaciaId, signal) =>
+      consultarApi(`${API_BASE_URL}/medicamentos/${id}/historico?farmaciaId=${farmaciaId}`, { signal })));
+  }
   return card;
 }
 
@@ -512,6 +530,7 @@ function renderizarComparacao(dados, medicamento) {
 }
 
 async function consultarComparacao(medicamento) {
+  window.pharmafindHistorico?.limpar();
   cancelarComparacao();
   const controller = new AbortController();
   comparacaoEmAndamento = controller;

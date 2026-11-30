@@ -12,6 +12,11 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 @RestControllerAdvice
 public class ApiExceptionHandler {
 
+    @ExceptionHandler(com.pharmafind.service.HistoricoService.NaoEncontradoException.class)
+    public ResponseEntity<ApiErrorResponse> historicoNaoEncontrado(com.pharmafind.service.HistoricoService.NaoEncontradoException exception) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ApiErrorResponse.of(exception.codigo(), exception.getMessage()));
+    }
+
     @ExceptionHandler(MedicamentoService.ParametroInvalidoException.class)
     public ResponseEntity<ApiErrorResponse> parametroInvalido(MedicamentoService.ParametroInvalidoException exception) {
         return ResponseEntity.badRequest()
@@ -31,8 +36,8 @@ public class ApiExceptionHandler {
                 .body(ApiErrorResponse.of("MEDICAMENTO_NAO_ENCONTRADO", exception.getMessage()));
     }
 
-    @ExceptionHandler(DataAccessResourceFailureException.class)
-    public ResponseEntity<ApiErrorResponse> dadosIndisponiveis(DataAccessResourceFailureException exception) {
+    @ExceptionHandler({DataAccessResourceFailureException.class, org.springframework.transaction.CannotCreateTransactionException.class})
+    public ResponseEntity<ApiErrorResponse> dadosIndisponiveis(RuntimeException exception) {
         return ResponseEntity.status(HttpStatus.SERVICE_UNAVAILABLE)
                 .body(ApiErrorResponse.of("DADOS_INDISPONIVEIS", "Não foi possível consultar os dados agora."));
     }
